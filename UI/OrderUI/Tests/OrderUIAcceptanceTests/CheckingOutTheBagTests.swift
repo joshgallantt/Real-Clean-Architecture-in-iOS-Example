@@ -62,6 +62,36 @@ struct CheckingOutTheBagTests {
         #expect(shopper.bag.bag.isEmpty == false)
     }
 
+    @Test("Trying again after the till could not be reached is the same payment, not a second one")
+    func retryingIsOnePayment() async {
+        let shopper = AShopper()
+        shopper.putInBag(1, at: 9.99)
+        shopper.till.outcome = .failure(.unavailable)
+        let button = shopper.checkoutButton()
+
+        await button.tapAndSettle()
+        shopper.till.outcome = .success(PaymentReference(rawValue: "ref"))
+        await button.tapAndSettle()
+
+        #expect(shopper.till.attemptsAskedAbout.count == 2)
+        #expect(Set(shopper.till.attemptsAskedAbout).count == 1)
+        #expect(shopper.orders.orders.all.count == 1)
+    }
+
+    @Test("A bag that changed before trying again is a new payment")
+    func aChangedBagIsANewPayment() async {
+        let shopper = AShopper()
+        shopper.putInBag(1, at: 9.99)
+        shopper.till.outcome = .failure(.unavailable)
+        let button = shopper.checkoutButton()
+
+        await button.tapAndSettle()
+        shopper.putInBag(2, at: 5)
+        await button.tapAndSettle()
+
+        #expect(Set(shopper.till.attemptsAskedAbout).count == 2)
+    }
+
     // MARK: - A bag the shop has changed since it was kept
 
     @Test("A shopper whose bag holds something that got dearer is charged the price they were shown")

@@ -97,4 +97,43 @@ struct BuyingFromAProductPageTests {
         #expect(shopper.snackbars.shown.first?.title == "That Didn't Go Through")
         #expect(shopper.snackbars.shown.first?.action != nil)
     }
+
+    @Test("Trying again after the till could not be reached is the same payment, not a second one")
+    func retryingIsOnePayment() async {
+        let shopper = AShopper()
+        shopper.till.outcome = .failure(.unavailable)
+        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+
+        await button.tapAndSettle()
+        shopper.till.outcome = .success(PaymentReference(rawValue: "ref"))
+        await button.tapAndSettle()
+
+        #expect(shopper.till.attemptsAskedAbout.count == 2)
+        #expect(Set(shopper.till.attemptsAskedAbout).count == 1)
+        #expect(shopper.orders.orders.all.count == 1)
+    }
+
+    @Test("Paying again after a decline is a new payment")
+    func afterADeclineIsANewPayment() async {
+        let shopper = AShopper()
+        shopper.till.outcome = .failure(.declined)
+        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+
+        await button.tapAndSettle()
+        await button.tapAndSettle()
+
+        #expect(Set(shopper.till.attemptsAskedAbout).count == 2)
+    }
+
+    @Test("Buying the same thing again after it went through is a new payment")
+    func buyingAgainIsANewPayment() async {
+        let shopper = AShopper()
+        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+
+        await button.tapAndSettle()
+        await button.tapAndSettle()
+
+        #expect(Set(shopper.till.attemptsAskedAbout).count == 2)
+        #expect(shopper.orders.orders.all.count == 2)
+    }
 }

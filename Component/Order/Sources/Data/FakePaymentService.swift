@@ -23,9 +23,9 @@ public struct FakePaymentService: PaymentService {
         self.outcome = outcome
     }
 
-    public func pay(_ amount: Money) async -> Result<PaymentReference, PaymentFailure> {
+    public func pay(_ amount: Money, attempt: PaymentAttempt) async -> Result<PaymentReference, PaymentFailure> {
         switch outcome {
-        case .succeeds: .success(PaymentReference(rawValue: UUID().uuidString))
+        case .succeeds: .success(PaymentReference(rawValue: attempt.rawValue))
         case .declines: .failure(.declined)
         case .unavailable: .failure(.unavailable)
         }

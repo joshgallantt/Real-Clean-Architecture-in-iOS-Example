@@ -6,6 +6,7 @@ public final class SpyPlaceOrderUseCase: PlaceOrderUseCase {
 
     public var result: Result<Order, OrderError> = .success(.fixture())
     public private(set) var calls: [[OrderLine]] = []
+    public private(set) var attempts: [PaymentAttempt] = []
 
     private var holdsTheNextOrderOpen = false
     private var releaseTheHeldOrder: CheckedContinuation<Void, Never>?
@@ -34,8 +35,9 @@ public final class SpyPlaceOrderUseCase: PlaceOrderUseCase {
         }
     }
 
-    public func callAsFunction(_ lines: [OrderLine]) async -> Result<Order, OrderError> {
+    public func callAsFunction(_ lines: [OrderLine], attempt: PaymentAttempt) async -> Result<Order, OrderError> {
         calls.append(lines)
+        attempts.append(attempt)
 
         if holdsTheNextOrderOpen {
             await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in

@@ -19,7 +19,7 @@ public struct DefaultPlaceOrderUseCase: PlaceOrderUseCase {
     }
 
     @MainActor
-    public func callAsFunction(_ lines: [OrderLine]) async -> Result<Order, OrderError> {
+    public func callAsFunction(_ lines: [OrderLine], attempt: PaymentAttempt) async -> Result<Order, OrderError> {
         /// An order has to belong to somebody. That is not something the lines can decide for
         /// themselves — they need the session — so the rule lives here rather than on the aggregate.
         guard getSession().isLoggedIn else { return .failure(.unauthenticated) }
@@ -28,7 +28,7 @@ public struct DefaultPlaceOrderUseCase: PlaceOrderUseCase {
             return .failure(.nothingToOrder)
         }
 
-        switch await payment.pay(amount) {
+        switch await payment.pay(amount, attempt: attempt) {
         case .failure(let failure):
             return .failure(Self.reason(failure))
 

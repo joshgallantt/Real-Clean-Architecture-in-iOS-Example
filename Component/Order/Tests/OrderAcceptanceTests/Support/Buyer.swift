@@ -48,7 +48,7 @@ final class Buyer {
 
     @discardableResult
     func buy(_ lines: OrderLine...) async -> Result<Order, OrderError> {
-        await di.placeOrderUseCase(lines)
+        await di.placeOrderUseCase(lines, attempt: PaymentAttempt())
     }
 
     func signIn(asUserId userId: Int) {

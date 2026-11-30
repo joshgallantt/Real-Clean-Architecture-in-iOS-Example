@@ -11,6 +11,7 @@ public final class SpyPaymentService: PaymentService {
     private struct State {
         var outcome: Result<PaymentReference, PaymentFailure> = .success(PaymentReference(rawValue: "ref"))
         var amountsAskedFor: [Money] = []
+        var attemptsAskedAbout: [PaymentAttempt] = []
     }
 
     private let state = Mutex(State())
@@ -24,9 +25,12 @@ public final class SpyPaymentService: PaymentService {
 
     public var amountsAskedFor: [Money] { state.withLock { $0.amountsAskedFor } }
 
-    public func pay(_ amount: Money) async -> Result<PaymentReference, PaymentFailure> {
+    public var attemptsAskedAbout: [PaymentAttempt] { state.withLock { $0.attemptsAskedAbout } }
+
+    public func pay(_ amount: Money, attempt: PaymentAttempt) async -> Result<PaymentReference, PaymentFailure> {
         state.withLock { state in
             state.amountsAskedFor.append(amount)
+            state.attemptsAskedAbout.append(attempt)
             return state.outcome
         }
     }

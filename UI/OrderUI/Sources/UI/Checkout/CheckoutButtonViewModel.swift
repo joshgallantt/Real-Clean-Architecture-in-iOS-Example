@@ -31,6 +31,7 @@ public final class CheckoutButtonViewModel {
     /// caller that started the work, not for anything drawn from it.
     @ObservationIgnored public private(set) var inFlight: Task<Void, Never>?
     private(set) var isPlacing = false
+    private var unsettled = UnsettledPayment()
 
     private let bag: @MainActor () -> Bag
     private let placeOrder: PlaceOrderUseCase
@@ -122,8 +123,10 @@ public final class CheckoutButtonViewModel {
     }
 
     private func checkOut(in context: TrackingContext) async {
-        switch await placeOrder(whatTheyAreBuying) {
+        let lines = whatTheyAreBuying
+        switch await placeOrder(lines, attempt: unsettled.attempt(for: lines)) {
         case .success(let order):
+            unsettled.settle()
             /// The order's own id goes with it, so a purchase reported twice is one purchase in the report.
             report(.orderCompleted, about: order.lines, properties: ["order_id": order.id.rawValue], in: context)
             emptyTheBag()
@@ -141,6 +144,7 @@ public final class CheckoutButtonViewModel {
             await checkOut(in: context)
 
         case .failure(.paymentDeclined):
+            unsettled.settle()
             show(Snackbar(
                 title: "Payment Declined",
                 message: "That card didn't go through. Your bag's still here.",
