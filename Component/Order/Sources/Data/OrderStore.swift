@@ -8,5 +8,5 @@ import Session
 /// from a server, a request — and nothing inward changes.
 public protocol OrderStore: Sendable {
     func getOrders(for owner: UserID?) -> Orders
-    func setOrders(_ orders: Orders, for owner: UserID?) async
+    func setOrders(_ orders: Orders, for owner: UserID?) async throws
 }

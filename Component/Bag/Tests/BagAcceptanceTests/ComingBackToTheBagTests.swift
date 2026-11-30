@@ -145,4 +145,19 @@ struct ComingBackToTheBagTests {
         #expect(shopper.bag.items.map(\.id) == [pid(1)])
         #expect(shopper.bag.total == usd(19.98))
     }
+
+    @Test("A bag that could not be written at first is kept once the disk allows it")
+    func aFailedWriteIsTriedAgain() async {
+        let shopper = Shopper(theDiskRefusesTheFirst: 2)
+
+        shopper.choose(productId: 1, atPrice: 9.99)
+        let returning = await shopper.leaveAndComeBack()
+
+        #expect(returning.bag.items.map(\.id) == [pid(1)])
+    }
+
+    @Test("A disk that cannot be written to says so rather than keeping quiet")
+    func aFailedWriteIsReported() async {
+        #expect(await aDiskThatCannotBeWrittenToSaysSo())
+    }
 }

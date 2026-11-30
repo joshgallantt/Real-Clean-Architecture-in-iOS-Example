@@ -26,20 +26,20 @@ public struct FileBagStore: BagStore, @unchecked Sendable {
         return dto.toDomain()
     }
 
-    public func setBag(_ bag: Bag, for session: Session) async {
+    public func setBag(_ bag: Bag, for session: Session) async throws {
         let dto = BagDTO(bag: bag)
         let directory = self.directory
         let url = url(for: session)
 
-        await Task.detached(priority: .utility) {
-            Self.write(dto, to: url, in: directory)
+        try await Task.detached(priority: .utility) {
+            try Self.write(dto, to: url, in: directory)
         }.value
     }
 
-    private static func write(_ dto: BagDTO, to url: URL, in directory: URL) {
-        guard let data = try? JSONEncoder().encode(dto) else { return }
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try? data.write(to: url, options: .atomic)
+    private static func write(_ dto: BagDTO, to url: URL, in directory: URL) throws {
+        let data = try JSONEncoder().encode(dto)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try data.write(to: url, options: .atomic)
     }
 
     private func url(for session: Session) -> URL {

@@ -34,6 +34,8 @@ struct DataAssembler {
     /// `FakeAuthClient`. Swapping it for a real gateway is a change to this line.
     let paymentClient: PaymentService
 
+    let retryWritesAfter: [Duration]
+
     /// Where tracking events go. Firebase and mParticle send nothing yet — their SDKs are not
     /// linked — and the logger writes every event to the unified log, where it can be watched in
     /// Console under `category:Tracking`.
@@ -63,6 +65,7 @@ struct DataAssembler {
         stockAlertStore = FileStockAlertStore()
         orderStore = FileOrderStore()
         paymentClient = FakePaymentService()
+        retryWritesAfter = [.milliseconds(200), .seconds(1)]
         firebaseClient = NoOpFirebaseClient()
         mParticleClient = NoOpMParticleClient()
         trackingLogger = OSLogLoggerClient(subsystem: Self.trackingSubsystem, category: "Tracking")

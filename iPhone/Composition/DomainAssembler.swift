@@ -71,7 +71,8 @@ struct DomainAssembler {
             getSession: session.getSessionUseCase,
             observeSession: session.observeSessionUseCase,
             lookUpProducts: catalog.lookUpProducts,
-            store: data.bagStore
+            store: data.bagStore,
+            retryWritesAfter: data.retryWritesAfter
         )
         settings = SettingsDI(
             getSession: session.getSessionUseCase,
@@ -88,7 +89,8 @@ struct DomainAssembler {
             getSession: session.getSessionUseCase,
             observeSession: session.observeSessionUseCase,
             store: data.orderStore,
-            payment: data.paymentClient
+            payment: data.paymentClient,
+            retryWritesAfter: data.retryWritesAfter
         )
     }
 }

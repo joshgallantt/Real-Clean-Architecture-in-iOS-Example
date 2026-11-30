@@ -29,21 +29,21 @@ public struct FileOrderStore: OrderStore, @unchecked Sendable {
         return Orders(dtos.compactMap { $0.toDomain() })
     }
 
-    public func setOrders(_ orders: Orders, for owner: UserID?) async {
+    public func setOrders(_ orders: Orders, for owner: UserID?) async throws {
         guard let key = Self.filename(for: owner) else { return }
         let dtos = orders.all.map(OrderDTO.init(from:))
         let directory = self.directory
         let url = url(for: key)
 
-        await Task.detached(priority: .utility) {
-            Self.write(dtos, to: url, in: directory)
+        try await Task.detached(priority: .utility) {
+            try Self.write(dtos, to: url, in: directory)
         }.value
     }
 
-    private static func write(_ dtos: [OrderDTO], to url: URL, in directory: URL) {
-        guard let data = try? JSONEncoder().encode(dtos) else { return }
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try? data.write(to: url, options: .atomic)
+    private static func write(_ dtos: [OrderDTO], to url: URL, in directory: URL) throws {
+        let data = try JSONEncoder().encode(dtos)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try data.write(to: url, options: .atomic)
     }
 
     private func url(for key: String) -> URL {

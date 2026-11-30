@@ -28,15 +28,17 @@ final class Buyer {
     init(
         in directory: URL = .newTemporaryDirectory,
         signedInAs userId: Int? = 1,
-        theShopTakesPayment outcome: FakePaymentService.Outcome = .succeeds
+        theShopTakesPayment outcome: FakePaymentService.Outcome = .succeeds,
+        theDiskRefusesTheFirst refusals: Int = 0
     ) {
         self.directory = directory
         self.sessions = CurrentValueSubject(Self.session(forUserId: userId))
         self.di = OrderDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
-            store: FileOrderStore(directory: directory),
-            payment: FakePaymentService(outcome)
+            store: FakeReluctantOrderStore(refusing: refusals, over: FileOrderStore(directory: directory)),
+            payment: FakePaymentService(outcome),
+            retryWritesAfter: [.milliseconds(20), .milliseconds(20)]
         )
 
         di.observeOrdersUseCase()
@@ -106,4 +108,15 @@ extension URL {
 /// One line of an order, as a shopper would describe it: this many of that thing, at that price.
 func item(_ id: Int, quantity: Int = 1, at price: Decimal) -> OrderLine {
     OrderLine(productId: pid(id), quantity: quantity, pricePaid: usd(price))
+}
+
+func aDiskThatCannotBeWrittenToSaysSo() async -> Bool {
+    let blocked = URL.newTemporaryDirectory
+    guard (try? Data().write(to: blocked)) != nil else { return false }
+    do {
+        try await FileOrderStore(directory: blocked).setOrders(Orders(), for: UserID(rawValue: 1))
+        return false
+    } catch {
+        return true
+    }
 }

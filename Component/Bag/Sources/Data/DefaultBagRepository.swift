@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import OSLog
 import Bag
 import Session
 
@@ -17,13 +18,17 @@ public final class DefaultBagRepository: BagRepository {
     private var session: Session
     private var cancellables = Set<AnyCancellable>()
     private var pendingWrite: Task<Void, Never>?
+    private let retryAfter: [Duration]
+    private let log = Logger(subsystem: "Bag", category: "Store")
 
     public init(
         store: BagStore,
         session: Session,
-        sessionPublisher: AnyPublisher<Session, Never>
+        sessionPublisher: AnyPublisher<Session, Never>,
+        retryAfter: [Duration]
     ) {
         self.store = store
+        self.retryAfter = retryAfter
         self.session = session
 
         self.bagSubject = CurrentValueSubject(store.getBag(for: session))
@@ -45,9 +50,20 @@ public final class DefaultBagRepository: BagRepository {
         let store = store
         let session = session
         let previous = pendingWrite
+        let waits = [.zero] + retryAfter
+        let log = log
         pendingWrite = Task {
             await previous?.value
-            await store.setBag(bag, for: session)
+            for wait in waits {
+                try? await Task.sleep(for: wait)
+                do {
+                    try await store.setBag(bag, for: session)
+                    return
+                } catch {
+                    continue
+                }
+            }
+            log.fault("Bag could not be written to this device after \(waits.count) tries")
         }
     }
 

@@ -23,7 +23,8 @@ public struct BagDI {
         getSession: GetSessionUseCase,
         observeSession: ObserveSessionUseCase,
         lookUpProducts: LookUpProductsUseCase,
-        store: BagStore = FileBagStore()
+        store: BagStore = FileBagStore(),
+        retryWritesAfter: [Duration]
     ) {
         /// Evans, *Domain-Driven Design* (2003), Ch. 14 — Bounded Context: the session reaches storage here, at the wiring
         /// boundary, and nowhere else decides whose data is live. What the repository receives is who the bag
@@ -33,7 +34,8 @@ public struct BagDI {
             session: getSession(),
             sessionPublisher: observeSession()
                 .removeDuplicates(by: { $0.user?.id == $1.user?.id })
-                .eraseToAnyPublisher()
+                .eraseToAnyPublisher(),
+            retryAfter: retryWritesAfter
         )
         self.repository = repository
 

@@ -7,5 +7,5 @@ import Session
 /// replaceable without anything inward moving.
 public protocol BagStore: Sendable {
     func getBag(for session: Session) -> Bag
-    func setBag(_ bag: Bag, for session: Session) async
+    func setBag(_ bag: Bag, for session: Session) async throws
 }

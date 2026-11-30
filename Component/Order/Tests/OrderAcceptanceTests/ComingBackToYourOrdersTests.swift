@@ -64,4 +64,19 @@ struct ComingBackToYourOrdersTests {
         #expect(buyer.orders.isEmpty)
         #expect(buyer.orders.mostRecent == nil)
     }
+
+    @Test("An order that could not be written at first is kept once the disk allows it")
+    func aFailedWriteIsTriedAgain() async {
+        let buyer = Buyer(theDiskRefusesTheFirst: 2)
+
+        await buyer.buy(item(1, at: 9.99))
+        let returning = await buyer.leaveAndComeBack()
+
+        #expect(returning.orders.count == 1)
+    }
+
+    @Test("A disk that cannot be written to says so rather than keeping quiet")
+    func aFailedWriteIsReported() async {
+        #expect(await aDiskThatCannotBeWrittenToSaysSo())
+    }
 }

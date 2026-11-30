@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import OSLog
 import Order
 import Session
 
@@ -15,13 +16,17 @@ public final class DefaultOrderRepository: OrderRepository {
     private var owner: UserID?
     private var cancellables = Set<AnyCancellable>()
     private var pendingWrite: Task<Void, Never>?
+    private let retryAfter: [Duration]
+    private let log = Logger(subsystem: "Orders", category: "Store")
 
     public init(
         store: OrderStore,
         owner: UserID?,
-        ownerPublisher: AnyPublisher<UserID?, Never>
+        ownerPublisher: AnyPublisher<UserID?, Never>,
+        retryAfter: [Duration]
     ) {
         self.store = store
+        self.retryAfter = retryAfter
         self.owner = owner
         self.ordersSubject = CurrentValueSubject(store.getOrders(for: owner))
 
@@ -41,9 +46,20 @@ public final class DefaultOrderRepository: OrderRepository {
         let store = store
         let owner = owner
         let previous = pendingWrite
+        let waits = [.zero] + retryAfter
+        let log = log
         pendingWrite = Task {
             await previous?.value
-            await store.setOrders(orders, for: owner)
+            for wait in waits {
+                try? await Task.sleep(for: wait)
+                do {
+                    try await store.setOrders(orders, for: owner)
+                    return
+                } catch {
+                    continue
+                }
+            }
+            log.fault("Orders could not be written to this device after \(waits.count) tries")
         }
     }
 

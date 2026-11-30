@@ -36,14 +36,19 @@ final class Shopper {
     /// changed about it. Nothing, until they look.
     private(set) var shown = Bag().checked(against: [], asked: [])
 
-    init(in directory: URL = .newTemporaryDirectory, signedInAs userId: Int? = nil) {
+    init(
+        in directory: URL = .newTemporaryDirectory,
+        signedInAs userId: Int? = nil,
+        theDiskRefusesTheFirst refusals: Int = 0
+    ) {
         self.directory = directory
         self.sessions = CurrentValueSubject(Self.session(forUserId: userId))
         self.di = BagDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             lookUpProducts: shop,
-            store: FileBagStore(directory: directory)
+            store: FakeReluctantBagStore(refusing: refusals, over: FileBagStore(directory: directory)),
+            retryWritesAfter: [.milliseconds(20), .milliseconds(20)]
         )
 
         di.observeBagUseCase()
@@ -185,4 +190,15 @@ private func product(_ id: Int, price: Decimal, availability: Availability) -> P
         thumbnail: "https://cdn.example.com/\(id).png",
         images: []
     )
+}
+
+func aDiskThatCannotBeWrittenToSaysSo() async -> Bool {
+    let blocked = URL.newTemporaryDirectory
+    guard (try? Data().write(to: blocked)) != nil else { return false }
+    do {
+        try await FileBagStore(directory: blocked).setBag(Bag(), for: .guest)
+        return false
+    } catch {
+        return true
+    }
 }
