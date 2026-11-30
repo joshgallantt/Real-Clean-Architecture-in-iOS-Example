@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import OSLog
 import Session
 
 @MainActor
@@ -7,19 +8,19 @@ public final class DefaultSessionStore: SessionStore {
     private var authToken: AuthToken?
     private var expiryTask: Task<Void, Never>?
     private let sessionSubject: CurrentValueSubject<Session, Never>
-    private let defaults: UserDefaults
-    private let storageKey = "session.current"
+    private let vault: SessionVault
+    private let log = Logger(subsystem: "Session", category: "Store")
 
-    public init(defaults: UserDefaults = .standard) {
-        self.defaults = defaults
+    public init(vault: SessionVault) {
+        self.vault = vault
 
-        if let restored = Self.loadSnapshot(from: defaults, key: storageKey), !restored.token.isExpired {
+        if let restored = Self.loadSnapshot(from: vault), !restored.token.isExpired {
             self.authToken = restored.token
             self.sessionSubject = CurrentValueSubject(.authenticated(restored.user))
         } else {
             self.authToken = nil
             self.sessionSubject = CurrentValueSubject(.guest)
-            defaults.removeObject(forKey: storageKey)
+            vault.remove()
         }
 
         if let token = authToken {
@@ -45,7 +46,7 @@ public final class DefaultSessionStore: SessionStore {
     public func clear() {
         self.authToken = nil
         sessionSubject.send(.guest)
-        defaults.removeObject(forKey: storageKey)
+        vault.remove()
         cancelExpiryTask()
     }
 
@@ -60,14 +61,16 @@ public final class DefaultSessionStore: SessionStore {
             tokenValue: token.value,
             expiresAt: token.expiresAt
         )
-        if let data = try? JSONEncoder().encode(snapshot) {
-            defaults.set(data, forKey: storageKey)
+        do {
+            try vault.write(JSONEncoder().encode(snapshot))
+        } catch {
+            log.fault("The session could not be kept on this device: \(String(describing: error), privacy: .public)")
         }
     }
 
-    private static func loadSnapshot(from defaults: UserDefaults, key: String) -> (user: User, token: AuthToken)? {
+    private static func loadSnapshot(from vault: SessionVault) -> (user: User, token: AuthToken)? {
         guard
-            let data = defaults.data(forKey: key),
+            let data = vault.read(),
             let snapshot = try? JSONDecoder().decode(SessionSnapshotDTO.self, from: data)
         else {
             return nil

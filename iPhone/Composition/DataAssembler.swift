@@ -53,7 +53,7 @@ struct DataAssembler {
     static let signInLasts: TimeInterval = 60 * 60 * 24 * 7
 
     init(defaults: UserDefaults = .standard) {
-        sessionStore = DefaultSessionStore(defaults: defaults)
+        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "io.flixly.iPhone"))
         authClient = FakeAuthClient(
             userStore: UserDefaultsUserStore(defaults: defaults),
             tokenLifetime: Self.signInLasts

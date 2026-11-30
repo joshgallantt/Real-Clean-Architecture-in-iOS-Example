@@ -23,7 +23,7 @@ final class Account {
         self.defaults = defaults
         self.tokenLifetime = tokenLifetime
         self.di = SessionDI(
-            sessionStore: DefaultSessionStore(defaults: defaults),
+            sessionStore: DefaultSessionStore(vault: UserDefaultsSessionVault(defaults: defaults)),
             authClient: FakeAuthClient(
                 userStore: UserDefaultsUserStore(defaults: defaults),
                 tokenLifetime: tokenLifetime
