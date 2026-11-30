@@ -30,7 +30,7 @@ let package = Package(
         .package(path: "../../Component/Money"),
         .package(path: "../OrderUI"),
         .package(path: "../ProductActionsUI"),
-        .package(url: "https://github.com/onevcat/Kingfisher.git", from: "8.0.0")
+        .package(url: "https://github.com/onevcat/Kingfisher.git", exact: "8.11.0")
     ],
     targets: [
         .target(

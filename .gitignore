@@ -94,3 +94,6 @@ fastlane/test_output
 .claude/
 
 .test-logs/
+
+## The lockfile is tracked, whatever a global ignore says
+!CleanArchitecture.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
