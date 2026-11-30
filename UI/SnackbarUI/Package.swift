@@ -21,7 +21,7 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.0")
+        .package(path: "../../Library/SnapshotTestSupport")
     ],
     targets: [
         .target(
@@ -46,7 +46,7 @@ let package = Package(
             dependencies: [
                 "SnackbarUI",
                 "SnackbarUIDI",
-                .product(name: "SnapshotTesting", package: "swift-snapshot-testing")
+                .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
             path: "Tests/SnackbarUISnapshotTests"
         )

@@ -433,6 +433,14 @@
         "identifier": "StockAlertUIUnitTests",
         "name": "StockAlertUIUnitTests"
       }
+    },
+    {
+      "parallelizable": true,
+      "target": {
+        "containerPath": "container:Library/SnapshotTestSupport",
+        "identifier": "SnapshotTestSupportUnitTests",
+        "name": "SnapshotTestSupportUnitTests"
+      }
     }
   ],
   "version": 1

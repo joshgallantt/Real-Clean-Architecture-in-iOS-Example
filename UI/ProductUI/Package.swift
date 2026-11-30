@@ -19,7 +19,7 @@ let package = Package(
     dependencies: [
         .package(path: "../TrackingUI"),
         .package(path: "../../Component/Tracking"),
-        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.0"),
+        .package(path: "../../Library/SnapshotTestSupport"),
         .package(path: "../../Component/Product"),
         .package(path: "../../Component/Money"),
         .package(path: "../OrderUI"),
@@ -72,7 +72,7 @@ let package = Package(
                 "ProductUI",
                 .product(name: "Product", package: "Product"),
                 .product(name: "Money", package: "Money"),
-                .product(name: "SnapshotTesting", package: "swift-snapshot-testing")
+                .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
             path: "Tests/ProductUISnapshotTests"
         )

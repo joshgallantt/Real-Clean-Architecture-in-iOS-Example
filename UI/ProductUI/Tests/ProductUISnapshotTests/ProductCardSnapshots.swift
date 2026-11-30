@@ -1,5 +1,5 @@
 import Product
-import SnapshotTesting
+import SnapshotTestSupport
 import SwiftUI
 import Testing
 @testable import ProductUI
@@ -9,7 +9,7 @@ import Testing
 func aProductCardShowsWhatIsOnOffer() {
     let card = ProductCardView(product: AProduct().build())
 
-    assertSnapshot(of: card.frame(width: 200), as: .image(layout: .sizeThatFits))
+    assertSnapshots(of: card.frame(width: 200), layout: .sizeThatFits)
 }
 
 @MainActor
@@ -17,5 +17,5 @@ func aProductCardShowsWhatIsOnOffer() {
 func aSoldOutCardSaysSoOnTheCard() {
     let card = ProductCardView(product: AProduct().named("Blender").soldOut().build())
 
-    assertSnapshot(of: card.frame(width: 200), as: .image(layout: .sizeThatFits))
+    assertSnapshots(of: card.frame(width: 200), layout: .sizeThatFits)
 }

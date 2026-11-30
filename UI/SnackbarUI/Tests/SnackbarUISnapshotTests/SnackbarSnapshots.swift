@@ -1,5 +1,5 @@
 import SnackbarUI
-import SnapshotTesting
+import SnapshotTestSupport
 import SwiftUI
 import Testing
 @testable import SnackbarUIDI
@@ -18,7 +18,7 @@ func aSnackbarOffersAWayToUndo() {
         onDismiss: {}
     )
 
-    assertSnapshot(of: snackbar.frame(width: 390), as: .image(layout: .sizeThatFits))
+    assertSnapshots(of: snackbar.frame(width: 390), layout: .sizeThatFits)
 }
 
 @MainActor
@@ -30,5 +30,5 @@ func aSnackbarWithoutAnActionJustSaysWhatHappened() {
         onDismiss: {}
     )
 
-    assertSnapshot(of: snackbar.frame(width: 390), as: .image(layout: .sizeThatFits))
+    assertSnapshots(of: snackbar.frame(width: 390), layout: .sizeThatFits)
 }

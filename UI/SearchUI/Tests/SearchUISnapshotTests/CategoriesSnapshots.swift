@@ -1,5 +1,5 @@
 import Product
-import SnapshotTesting
+import SnapshotTestSupport
 import SwiftUI
 import Testing
 @testable import SearchUI
@@ -19,7 +19,7 @@ func theCategoriesListOffersEveryCategory() {
         onSee: { _, _ in }
     )
 
-    assertSnapshot(of: categories, as: .image(layout: .device(config: .iPhone13)))
+    assertSnapshots(of: categories, layout: .device(config: .iPhone13))
 }
 
 @MainActor
@@ -27,5 +27,5 @@ func theCategoriesListOffersEveryCategory() {
 func anEmptyCategoriesListStillRenders() {
     let categories = CategoriesView(categories: [], onSelectAll: { _ in }, onSelect: { _, _ in }, onSeeAll: { _ in }, onSee: { _, _ in })
 
-    assertSnapshot(of: categories, as: .image(layout: .device(config: .iPhone13)))
+    assertSnapshots(of: categories, layout: .device(config: .iPhone13))
 }

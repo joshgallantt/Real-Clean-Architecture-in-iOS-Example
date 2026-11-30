@@ -2,7 +2,7 @@ import Settings
 import Tracking
 import TrackingTestSupport
 import SettingsTestSupport
-import SnapshotTesting
+import SnapshotTestSupport
 import SwiftUI
 import Testing
 @testable import SettingsUI
@@ -27,7 +27,7 @@ func theSettingsScreenListsEverySetting() {
         )
     )
 
-    assertSnapshot(of: screen, as: .image(layout: .device(config: .iPhone13)))
+    assertSnapshots(of: screen, layout: .device(config: .iPhone13))
 }
 
 @MainActor
@@ -42,5 +42,5 @@ func anEmptySettingsScreenStillRenders() {
         )
     )
 
-    assertSnapshot(of: screen, as: .image(layout: .device(config: .iPhone13)))
+    assertSnapshots(of: screen, layout: .device(config: .iPhone13))
 }

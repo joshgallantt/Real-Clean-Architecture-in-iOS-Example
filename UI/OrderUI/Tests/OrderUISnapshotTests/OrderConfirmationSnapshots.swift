@@ -2,7 +2,7 @@ import Foundation
 import Money
 import Order
 import Product
-import SnapshotTesting
+import SnapshotTestSupport
 import SwiftUI
 import Testing
 import Tracking
@@ -12,28 +12,28 @@ import TrackingTestSupport
 @MainActor
 @Test("A placed order is confirmed with its reference, date and total")
 func aPlacedOrderIsConfirmed() {
-    assertSnapshot(
+    assertSnapshots(
         of: OrderConfirmationView(viewModel: OrderConfirmationViewModel(
             order: OrderSummary(anOrder(quantity: 2)),
             done: {},
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )),
-        as: .image(layout: .device(config: .iPhone13))
+        layout: .device(config: .iPhone13)
     )
 }
 
 @MainActor
 @Test("A single item is confirmed in the singular, not as one items")
 func aSingleItemReadsAsSingular() {
-    assertSnapshot(
+    assertSnapshots(
         of: OrderConfirmationView(viewModel: OrderConfirmationViewModel(
             order: OrderSummary(anOrder(quantity: 1)),
             done: {},
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )),
-        as: .image(layout: .device(config: .iPhone13))
+        layout: .device(config: .iPhone13)
     )
 }
 

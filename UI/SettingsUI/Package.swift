@@ -19,7 +19,7 @@ let package = Package(
     dependencies: [
         .package(path: "../TrackingUI"),
         .package(path: "../../Component/Tracking"),
-        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.0"),
+        .package(path: "../../Library/SnapshotTestSupport"),
         .package(path: "../../Component/Settings")
     ],
     targets: [
@@ -74,7 +74,7 @@ let package = Package(
                 .product(name: "SettingsTestSupport", package: "Settings"),
                 "SettingsUI",
                 .product(name: "Settings", package: "Settings"),
-                .product(name: "SnapshotTesting", package: "swift-snapshot-testing")
+                .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
             path: "Tests/SettingsUISnapshotTests"
         )

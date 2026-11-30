@@ -1,4 +1,4 @@
-import SnapshotTesting
+import SnapshotTestSupport
 import SwiftUI
 import Testing
 @testable import OnboardingUI
@@ -16,5 +16,5 @@ import Testing
 func onboardingScreenOffersAWayToContinue() {
     let screen = OnboardingScreenView(onFinish: {})
 
-    assertSnapshot(of: screen, as: .image(layout: .device(config: .iPhone13)))
+    assertSnapshots(of: screen, layout: .device(config: .iPhone13))
 }

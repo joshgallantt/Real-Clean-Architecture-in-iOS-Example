@@ -4,7 +4,7 @@ import Foundation
 import Money
 import Product
 import SnackbarUITestSupport
-import SnapshotTesting
+import SnapshotTestSupport
 import SwiftUI
 import Testing
 import Tracking
@@ -28,7 +28,7 @@ func theBagButtonInvitesAFirstTap() {
         )
     )
 
-    assertSnapshot(of: button.frame(width: 200), as: .image(layout: .sizeThatFits))
+    assertSnapshots(of: button.frame(width: 200), layout: .sizeThatFits)
 }
 
 @MainActor
@@ -47,7 +47,7 @@ func theBagButtonShowsTheCount() {
         )
     )
 
-    assertSnapshot(of: button.frame(width: 200), as: .image(layout: .sizeThatFits))
+    assertSnapshots(of: button.frame(width: 200), layout: .sizeThatFits)
 }
 
 private func aProduct() -> Product {

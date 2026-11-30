@@ -1,7 +1,7 @@
 import Product
 import ProductTestSupport
 import SnackbarUITestSupport
-import SnapshotTesting
+import SnapshotTestSupport
 import SwiftUI
 import Testing
 import Tracking
@@ -34,5 +34,5 @@ func anEmptyWishlistExplainsItself() {
         leadingAccessory: { _ in AnyView(EmptyView()) }
     )
 
-    assertSnapshot(of: list, as: .image(layout: .device(config: .iPhone13)))
+    assertSnapshots(of: list, layout: .device(config: .iPhone13))
 }

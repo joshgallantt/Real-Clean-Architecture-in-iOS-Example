@@ -1,6 +1,6 @@
 import HomeTestSupport
 import Product
-import SnapshotTesting
+import SnapshotTestSupport
 import SwiftUI
 import Testing
 import Tracking
@@ -23,5 +23,5 @@ func theHomeScreenRendersBeforeTheFeedArrives() {
         bagButton: { _ in AnyView(EmptyView()) }
     )
 
-    assertSnapshot(of: screen, as: .image(layout: .device(config: .iPhone13)))
+    assertSnapshots(of: screen, layout: .device(config: .iPhone13))
 }

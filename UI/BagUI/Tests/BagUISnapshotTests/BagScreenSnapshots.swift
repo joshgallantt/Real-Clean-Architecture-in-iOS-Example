@@ -4,7 +4,7 @@ import Foundation
 import Product
 import ProductTestSupport
 import SettingsTestSupport
-import SnapshotTesting
+import SnapshotTestSupport
 import SwiftUI
 import Testing
 import Tracking
@@ -40,7 +40,7 @@ private func bagScreen(kept: Bag, shopSays products: [Product]) -> (BagScreenVie
 func anEmptyBagSaysSo() {
     let (screen, _) = bagScreen(kept: Bag(), shopSays: [])
 
-    assertSnapshot(of: screen, as: .image(layout: .device(config: .iPhone13)))
+    assertSnapshots(of: screen, layout: .device(config: .iPhone13))
 }
 
 @MainActor
@@ -63,5 +63,5 @@ func aChangedBagListsWhatChanged() async {
 
     await viewModel.onAppear()
 
-    assertSnapshot(of: screen, as: .image(layout: .device(config: .iPhone13)))
+    assertSnapshots(of: screen, layout: .device(config: .iPhone13))
 }
