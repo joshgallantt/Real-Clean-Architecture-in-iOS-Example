@@ -6,7 +6,7 @@ import Bag
 import Money
 
 @MainActor
-@Suite("Coming back to the bag")
+@Suite("Coming back to the bag", .timeLimit(.minutes(1)))
 /// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: the shopper leaves and returns,
 /// so what is asserted is what was actually written and read back — through the real store, the
 /// real DTOs and real JSON on disk. A fake store here would prove the bag survives a dictionary.

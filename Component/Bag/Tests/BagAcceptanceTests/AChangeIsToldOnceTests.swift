@@ -7,7 +7,7 @@ import Money
 import Product
 
 @MainActor
-@Suite("A change is told once")
+@Suite("A change is told once", .timeLimit(.minutes(1)))
 /// Nothing the shop changed is written down anywhere. What a shopper is told is the difference
 /// between the bag as it was kept and the bag as the shop says it is now — so keeping the bag as
 /// they just saw it is the whole of "they have been told".

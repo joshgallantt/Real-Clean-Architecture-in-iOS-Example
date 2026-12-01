@@ -23,6 +23,7 @@ final class Shopper {
     private let directory: URL
     private let sessions: CurrentValueSubject<Session, Never>
     private let di: BagDI
+    private let store: FakeReluctantBagStore
     private var cancellables = Set<AnyCancellable>()
 
     /// The catalog, which is the one thing here the app cannot own — it is somebody else's shop,
@@ -43,11 +44,13 @@ final class Shopper {
     ) {
         self.directory = directory
         self.sessions = CurrentValueSubject(Self.session(forUserId: userId))
+        let store = FakeReluctantBagStore(refusing: refusals, over: FileBagStore(directory: directory))
+        self.store = store
         self.di = BagDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             lookUpProducts: shop,
-            store: FakeReluctantBagStore(refusing: refusals, over: FileBagStore(directory: directory)),
+            store: store,
             retryWritesAfter: [.milliseconds(20), .milliseconds(20)]
         )
 
@@ -131,10 +134,7 @@ final class Shopper {
     }
 
     func writesToSettle() async {
-        let onDisk = FileBagStore(directory: directory)
-        for _ in 0..<100 where onDisk.getBag(for: sessions.value) != bag {
-            try? await Task.sleep(for: .milliseconds(10))
-        }
+        await store.untilKept(bag, for: sessions.value)
     }
 
     private var signedInUserId: Int? {
