@@ -25,8 +25,8 @@ public final class WishlistButtonViewModel {
     private let product: Product
     private let observeProductIsWishlisted: ObserveProductIsWishlistedUseCase
     private let setProductIsWishlisted: SetProductIsWishlistedUseCase
-    private let signIn: AuthPresenting
-    private let showSnackbar: SnackbarPresenting
+    private let authPresenter: AuthPresenting
+    private let snackbarPresenter: SnackbarPresenting
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
@@ -39,8 +39,8 @@ public final class WishlistButtonViewModel {
         product: Product,
         observeProductIsWishlisted: ObserveProductIsWishlistedUseCase,
         setProductIsWishlisted: SetProductIsWishlistedUseCase,
-        signIn: AuthPresenting,
-        showSnackbar: SnackbarPresenting,
+        authPresenter: AuthPresenting,
+        snackbarPresenter: SnackbarPresenting,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         trackEvent: TrackEventUseCase
@@ -48,8 +48,8 @@ public final class WishlistButtonViewModel {
         self.product = product
         self.observeProductIsWishlisted = observeProductIsWishlisted
         self.setProductIsWishlisted = setProductIsWishlisted
-        self.signIn = signIn
-        self.showSnackbar = showSnackbar
+        self.authPresenter = authPresenter
+        self.snackbarPresenter = snackbarPresenter
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
@@ -103,7 +103,7 @@ public final class WishlistButtonViewModel {
     /// Every snackbar this heart shows is seen, which is what makes a tap on its action a rate.
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
         trackElementView(snackbar.trackingName, about: item, in: context)
-        showSnackbar(snackbar)
+        snackbarPresenter.show(snackbar)
     }
 
     /// One tap at a time, in the order the shopper made them, so two taps are two decisions rather
@@ -123,7 +123,7 @@ public final class WishlistButtonViewModel {
             show(told(isWishlisted), in: context)
 
         case .failure(.unauthenticated):
-            guard await signIn(prompt(isWishlisted), on: context.screen) else { return }
+            guard await authPresenter.show(prompt(isWishlisted), on: context.screen) else { return }
             await apply(isWishlisted: isWishlisted, in: context)
 
         case .failure(.unavailable):

@@ -30,7 +30,7 @@ struct TrackingSearchTests {
         SearchTabScreenViewModel(
             browseCategories: browse,
             recordSearch: SpyRecordSearchUseCase(),
-            showSnackbar: SpySnackbarPresenting(),
+            snackbarPresenter: SpySnackbarPresenting(),
             trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps,
@@ -52,7 +52,7 @@ struct TrackingSearchTests {
         CatalogResultsViewModel(
             filter: filter,
             browseCatalog: browse,
-            showSnackbar: SpySnackbarPresenting(),
+            snackbarPresenter: SpySnackbarPresenting(),
             trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps

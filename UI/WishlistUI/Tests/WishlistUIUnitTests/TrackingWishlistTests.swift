@@ -36,7 +36,7 @@ struct TrackingWishlistTests {
             lookUpProducts: lookUp,
             setProductIsWishlisted: SpySetProductIsWishlistedUseCase(),
             navigation: navigation,
-            showSnackbar: SpySnackbarPresenting(),
+            snackbarPresenter: SpySnackbarPresenting(),
             trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps,
@@ -48,7 +48,7 @@ struct TrackingWishlistTests {
         WishlistScreenViewModel(
             observeSession: SpyObserveSessionUseCase(),
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            signIn: auth,
+            authPresenter: auth,
             trackScreenView: screens,
             trackElementInteraction: taps
         )

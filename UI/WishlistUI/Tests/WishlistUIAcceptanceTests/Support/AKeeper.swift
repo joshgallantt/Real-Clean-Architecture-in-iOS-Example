@@ -23,7 +23,7 @@ final class AKeeper {
         lookUpProducts: shop,
         setProductIsWishlisted: SpySetProductIsWishlistedUseCase(),
         navigation: SpyWishlistNavigation(),
-        showSnackbar: snackbars,
+        snackbarPresenter: snackbars,
         trackScreenView: SpyTrackScreenViewUseCase(),
         trackElementView: SpyTrackElementViewUseCase(),
         trackElementInteraction: SpyTrackElementInteractionUseCase(),

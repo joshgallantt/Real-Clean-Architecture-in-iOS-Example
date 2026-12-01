@@ -20,8 +20,8 @@ public struct OrderUIDI {
     private let placeOrder: PlaceOrderUseCase
     private let observeOrders: ObserveOrdersUseCase
     private let setBagItem: SetBagItemUseCase
-    private let signIn: AuthPresenting
-    private let showSnackbar: SnackbarPresenting
+    private let authPresenter: AuthPresenting
+    private let snackbarPresenter: SnackbarPresenting
     private let sheetPresenter: SheetPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
@@ -32,8 +32,8 @@ public struct OrderUIDI {
         placeOrder: PlaceOrderUseCase,
         observeOrders: ObserveOrdersUseCase,
         setBagItem: SetBagItemUseCase,
-        signIn: AuthPresenting,
-        showSnackbar: SnackbarPresenting,
+        authPresenter: AuthPresenting,
+        snackbarPresenter: SnackbarPresenting,
         sheetPresenter: SheetPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
@@ -43,8 +43,8 @@ public struct OrderUIDI {
         self.placeOrder = placeOrder
         self.observeOrders = observeOrders
         self.setBagItem = setBagItem
-        self.signIn = signIn
-        self.showSnackbar = showSnackbar
+        self.authPresenter = authPresenter
+        self.snackbarPresenter = snackbarPresenter
         self.sheetPresenter = sheetPresenter
         self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
@@ -59,8 +59,8 @@ public struct OrderUIDI {
             viewModel: BuyNowButtonViewModel(
                 product: product,
                 placeOrder: placeOrder,
-                signIn: signIn,
-                showSnackbar: showSnackbar,
+                authPresenter: authPresenter,
+                snackbarPresenter: snackbarPresenter,
                 confirm: confirm,
                 trackElementView: trackElementView,
                 trackElementInteraction: trackElementInteraction,
@@ -83,8 +83,8 @@ public struct OrderUIDI {
                 bag: bag,
                 placeOrder: placeOrder,
                 setBagItem: setBagItem,
-                signIn: signIn,
-                showSnackbar: showSnackbar,
+                authPresenter: authPresenter,
+                snackbarPresenter: snackbarPresenter,
                 confirm: confirm,
                 products: products,
                 trackElementView: trackElementView,

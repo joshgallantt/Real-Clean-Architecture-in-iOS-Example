@@ -19,7 +19,7 @@ public struct StockAlertUIDI {
     private let getStockAlertProducts: GetStockAlertProductsUseCase
     private let observeStockAlerts: ObserveStockAlertsUseCase
     private let setProductStockAlert: SetProductStockAlertUseCase
-    private let showSnackbar: SnackbarPresenting
+    private let snackbarPresenter: SnackbarPresenting
     private let productActionsUIDI: ProductActionsUIDI
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
@@ -30,7 +30,7 @@ public struct StockAlertUIDI {
         getStockAlertProducts: GetStockAlertProductsUseCase,
         observeStockAlerts: ObserveStockAlertsUseCase,
         setProductStockAlert: SetProductStockAlertUseCase,
-        showSnackbar: SnackbarPresenting,
+        snackbarPresenter: SnackbarPresenting,
         productActionsUIDI: ProductActionsUIDI,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
@@ -40,7 +40,7 @@ public struct StockAlertUIDI {
         self.getStockAlertProducts = getStockAlertProducts
         self.observeStockAlerts = observeStockAlerts
         self.setProductStockAlert = setProductStockAlert
-        self.showSnackbar = showSnackbar
+        self.snackbarPresenter = snackbarPresenter
         self.productActionsUIDI = productActionsUIDI
         self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
@@ -97,7 +97,7 @@ public struct StockAlertUIDI {
             observeStockAlerts: observeStockAlerts,
             setProductStockAlert: setProductStockAlert,
             navigation: navigation,
-            showSnackbar: showSnackbar,
+            snackbarPresenter: snackbarPresenter,
             trackScreenView: trackScreenView,
             trackElementView: trackElementView,
             trackElementInteraction: trackElementInteraction

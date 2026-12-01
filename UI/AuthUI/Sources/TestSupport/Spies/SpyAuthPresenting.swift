@@ -25,7 +25,7 @@ public final class SpyAuthPresenting: AuthPresenting {
         self.onSignIn = onSignIn
     }
 
-    public func callAsFunction(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool {
+    public func show(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool {
         timesAsked += 1
         screens.append(screen)
         onShown?()

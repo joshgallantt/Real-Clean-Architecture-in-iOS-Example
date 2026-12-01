@@ -22,7 +22,7 @@ public struct SearchUIDI {
     private let getSearchHistory: GetSearchHistoryUseCase
     private let recordSearch: RecordSearchUseCase
     private let clearSearchHistory: ClearSearchHistoryUseCase
-    private let showSnackbar: SnackbarPresenting
+    private let snackbarPresenter: SnackbarPresenting
     private let wishlistUIDI: WishlistUIDI
     private let productActionsUIDI: ProductActionsUIDI
     private let trackScreenView: TrackScreenViewUseCase
@@ -37,7 +37,7 @@ public struct SearchUIDI {
         getSearchHistory: GetSearchHistoryUseCase,
         recordSearch: RecordSearchUseCase,
         clearSearchHistory: ClearSearchHistoryUseCase,
-        showSnackbar: SnackbarPresenting,
+        snackbarPresenter: SnackbarPresenting,
         wishlistUIDI: WishlistUIDI,
         productActionsUIDI: ProductActionsUIDI,
         trackScreenView: TrackScreenViewUseCase,
@@ -51,7 +51,7 @@ public struct SearchUIDI {
         self.getSearchHistory = getSearchHistory
         self.recordSearch = recordSearch
         self.clearSearchHistory = clearSearchHistory
-        self.showSnackbar = showSnackbar
+        self.snackbarPresenter = snackbarPresenter
         self.wishlistUIDI = wishlistUIDI
         self.productActionsUIDI = productActionsUIDI
         self.trackScreenView = trackScreenView
@@ -66,7 +66,7 @@ public struct SearchUIDI {
             viewModel: SearchTabScreenViewModel(
                 browseCategories: browseCategories,
                 recordSearch: recordSearch,
-                showSnackbar: showSnackbar,
+                snackbarPresenter: snackbarPresenter,
                 trackScreenView: trackScreenView,
                 trackElementView: trackElementView,
                 trackElementInteraction: trackElementInteraction,
@@ -92,7 +92,7 @@ public struct SearchUIDI {
             viewModel: CatalogResultsViewModel(
                 filter: filter,
                 browseCatalog: browseCatalog,
-                showSnackbar: showSnackbar,
+                snackbarPresenter: snackbarPresenter,
                 trackScreenView: trackScreenView,
                 trackElementView: trackElementView,
                 trackElementInteraction: trackElementInteraction

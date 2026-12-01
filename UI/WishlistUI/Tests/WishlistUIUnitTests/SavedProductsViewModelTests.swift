@@ -24,7 +24,7 @@ struct SavedProductsViewModelTests {
             lookUpProducts: lookUpProducts,
             setProductIsWishlisted: setProductIsWishlisted,
             navigation: SpyWishlistNavigation(),
-            showSnackbar: snackbar,
+            snackbarPresenter: snackbar,
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),

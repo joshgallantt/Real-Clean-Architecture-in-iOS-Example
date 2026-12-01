@@ -25,7 +25,7 @@ struct StockAlertProductsViewModelTests {
             observeStockAlerts: observeStockAlerts,
             setProductStockAlert: setProductStockAlert,
             navigation: SpyStockAlertNavigation(),
-            showSnackbar: snackbar,
+            snackbarPresenter: snackbar,
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()

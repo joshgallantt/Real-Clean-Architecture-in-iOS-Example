@@ -42,7 +42,7 @@ public final class AuthPresenter: AuthPresenting {
     }
 
     @discardableResult
-    public func callAsFunction(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool {
+    public func show(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool {
         await authenticate(mode: .logIn, prompt: prompt, on: screen)
     }
 

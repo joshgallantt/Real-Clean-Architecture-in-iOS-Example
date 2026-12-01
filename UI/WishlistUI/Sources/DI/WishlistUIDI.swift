@@ -25,8 +25,8 @@ public struct WishlistUIDI {
     private let lookUpProducts: LookUpProductsUseCase
     private let observeSession: ObserveSessionUseCase
     private let observeSetting: ObserveSettingUseCase
-    private let signIn: AuthPresenting
-    private let showSnackbar: SnackbarPresenting
+    private let authPresenter: AuthPresenting
+    private let snackbarPresenter: SnackbarPresenting
     private let productActionsUIDI: ProductActionsUIDI
 
     /// The peer container itself, rather than a finished `AnyView` from the composition root: the
@@ -45,8 +45,8 @@ public struct WishlistUIDI {
         lookUpProducts: LookUpProductsUseCase,
         observeSession: ObserveSessionUseCase,
         observeSetting: ObserveSettingUseCase,
-        signIn: AuthPresenting,
-        showSnackbar: SnackbarPresenting,
+        authPresenter: AuthPresenting,
+        snackbarPresenter: SnackbarPresenting,
         productActionsUIDI: ProductActionsUIDI,
         stockAlertUIDI: StockAlertUIDI,
         trackScreenView: TrackScreenViewUseCase,
@@ -59,8 +59,8 @@ public struct WishlistUIDI {
         self.lookUpProducts = lookUpProducts
         self.observeSession = observeSession
         self.observeSetting = observeSetting
-        self.signIn = signIn
-        self.showSnackbar = showSnackbar
+        self.authPresenter = authPresenter
+        self.snackbarPresenter = snackbarPresenter
         self.productActionsUIDI = productActionsUIDI
         self.stockAlertUIDI = stockAlertUIDI
         self.trackScreenView = trackScreenView
@@ -81,7 +81,7 @@ public struct WishlistUIDI {
             session: WishlistScreenViewModel(
                 observeSession: observeSession,
                 observeSetting: observeSetting,
-                signIn: signIn,
+                authPresenter: authPresenter,
                 trackScreenView: trackScreenView,
                 trackElementInteraction: trackElementInteraction
             ),
@@ -142,7 +142,7 @@ public struct WishlistUIDI {
             lookUpProducts: lookUpProducts,
             setProductIsWishlisted: setProductIsWishlisted,
             navigation: navigation,
-            showSnackbar: showSnackbar,
+            snackbarPresenter: snackbarPresenter,
             trackScreenView: trackScreenView,
             trackElementView: trackElementView,
             trackElementInteraction: trackElementInteraction,

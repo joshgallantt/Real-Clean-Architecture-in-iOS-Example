@@ -19,7 +19,7 @@ struct SearchTabScreenViewModelTests {
         SearchTabScreenViewModel(
             browseCategories: browseCategories,
             recordSearch: recordSearch,
-            showSnackbar: snackbar,
+            snackbarPresenter: snackbar,
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),

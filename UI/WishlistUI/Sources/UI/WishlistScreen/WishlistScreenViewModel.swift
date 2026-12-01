@@ -23,7 +23,7 @@ public final class WishlistScreenViewModel {
 
     private let observeSession: ObserveSessionUseCase
     private let observeSetting: ObserveSettingUseCase
-    private let signIn: AuthPresenting
+    private let authPresenter: AuthPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private var cancellables = Set<AnyCancellable>()
@@ -31,13 +31,13 @@ public final class WishlistScreenViewModel {
     public init(
         observeSession: ObserveSessionUseCase,
         observeSetting: ObserveSettingUseCase,
-        signIn: AuthPresenting,
+        authPresenter: AuthPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase
     ) {
         self.observeSession = observeSession
         self.observeSetting = observeSetting
-        self.signIn = signIn
+        self.authPresenter = authPresenter
         self.trackScreenView = trackScreenView
         self.trackElementInteraction = trackElementInteraction
     }
@@ -59,7 +59,7 @@ public final class WishlistScreenViewModel {
     func didTapSignIn(in context: TrackingContext) {
         trackElementInteraction(WishlistTrackingPlan.signIn, in: context)
         inFlight = Task {
-            await signIn(AuthenticationPrompt(
+            await authPresenter.show(AuthenticationPrompt(
                 title: "Keep Your Faves",
                 message: "Sign in and everything you save sticks around.",
                 icon: "heart.fill"

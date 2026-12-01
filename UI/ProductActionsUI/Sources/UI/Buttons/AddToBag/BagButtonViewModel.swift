@@ -22,7 +22,7 @@ public final class BagButtonViewModel {
     private let observeBag: ObserveBagUseCase
     private let setBagItem: SetBagItemUseCase
     private let navigation: ProductActionsNavigation
-    private let showSnackbar: SnackbarPresenting
+    private let snackbarPresenter: SnackbarPresenting
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
@@ -33,7 +33,7 @@ public final class BagButtonViewModel {
         observeBag: ObserveBagUseCase,
         setBagItem: SetBagItemUseCase,
         navigation: ProductActionsNavigation,
-        showSnackbar: SnackbarPresenting,
+        snackbarPresenter: SnackbarPresenting,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         trackEvent: TrackEventUseCase
@@ -42,7 +42,7 @@ public final class BagButtonViewModel {
         self.observeBag = observeBag
         self.setBagItem = setBagItem
         self.navigation = navigation
-        self.showSnackbar = showSnackbar
+        self.snackbarPresenter = snackbarPresenter
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
@@ -94,7 +94,7 @@ public final class BagButtonViewModel {
             }
         )
         trackElementView(snackbar.trackingName, about: item, in: context)
-        showSnackbar(snackbar)
+        snackbarPresenter.show(snackbar)
     }
 
     /// The product added, read off the line the bag was handed — its price and how many — so a

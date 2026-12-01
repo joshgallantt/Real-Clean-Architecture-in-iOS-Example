@@ -31,7 +31,7 @@ struct TrackingStockAlertsTests {
             observeStockAlerts: StubObserveStockAlertsUseCase(),
             setProductStockAlert: SpySetProductStockAlertUseCase(),
             navigation: navigation,
-            showSnackbar: SpySnackbarPresenting(),
+            snackbarPresenter: SpySnackbarPresenting(),
             trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps

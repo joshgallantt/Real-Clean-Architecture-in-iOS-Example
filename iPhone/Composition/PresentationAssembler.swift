@@ -86,7 +86,7 @@ struct PresentationAssembler {
         )
         self.auth = auth
 
-        let navigator = Navigator(signIn: auth.presenter)
+        let navigator = Navigator(authPresenter: auth.presenter)
         self.navigator = navigator
 
         let productActions = ProductActionsUIDI(
@@ -97,8 +97,8 @@ struct PresentationAssembler {
             setBagItem: domain.bag.setBagItemUseCase,
             observeProductHasStockAlert: domain.stockAlerts.observeProductHasStockAlertUseCase,
             setProductStockAlert: domain.stockAlerts.setProductStockAlertUseCase,
-            signIn: auth.presenter,
-            showSnackbar: snackbar.presenter,
+            authPresenter: auth.presenter,
+            snackbarPresenter: snackbar.presenter,
             trackElementView: tracking.trackElementViewUseCase,
             trackElementInteraction: tracking.trackElementInteractionUseCase,
             trackEvent: tracking.trackEventUseCase
@@ -110,8 +110,8 @@ struct PresentationAssembler {
             placeOrder: domain.orders.placeOrderUseCase,
             observeOrders: domain.orders.observeOrdersUseCase,
             setBagItem: domain.bag.setBagItemUseCase,
-            signIn: auth.presenter,
-            showSnackbar: snackbar.presenter,
+            authPresenter: auth.presenter,
+            snackbarPresenter: snackbar.presenter,
             sheetPresenter: sheet.presenter,
             trackScreenView: tracking.trackScreenViewUseCase,
             trackElementView: tracking.trackElementViewUseCase,
@@ -140,7 +140,7 @@ struct PresentationAssembler {
             getStockAlertProducts: domain.stockAlerts.getStockAlertProductsUseCase,
             observeStockAlerts: domain.stockAlerts.observeStockAlertsUseCase,
             setProductStockAlert: domain.stockAlerts.setProductStockAlertUseCase,
-            showSnackbar: snackbar.presenter,
+            snackbarPresenter: snackbar.presenter,
             productActionsUIDI: productActions,
             trackScreenView: tracking.trackScreenViewUseCase,
             trackElementView: tracking.trackElementViewUseCase,
@@ -155,8 +155,8 @@ struct PresentationAssembler {
             lookUpProducts: catalog.lookUpProducts,
             observeSession: session.observeSessionUseCase,
             observeSetting: domain.settings.observeSettingUseCase,
-            signIn: auth.presenter,
-            showSnackbar: snackbar.presenter,
+            authPresenter: auth.presenter,
+            snackbarPresenter: snackbar.presenter,
             productActionsUIDI: productActions,
             stockAlertUIDI: stockAlert,
             trackScreenView: tracking.trackScreenViewUseCase,
@@ -187,7 +187,7 @@ struct PresentationAssembler {
             getSearchHistory: domain.searchHistory.getSearchHistoryUseCase,
             recordSearch: domain.searchHistory.recordSearchUseCase,
             clearSearchHistory: domain.searchHistory.clearSearchHistoryUseCase,
-            showSnackbar: snackbar.presenter,
+            snackbarPresenter: snackbar.presenter,
             wishlistUIDI: wishlist,
             productActionsUIDI: productActions,
             trackScreenView: tracking.trackScreenViewUseCase,

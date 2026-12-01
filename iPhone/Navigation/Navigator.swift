@@ -19,10 +19,10 @@ final class Navigator {
     var wishlistPath = NavigationPath()
     var accountPath = NavigationPath()
 
-    private let signIn: AuthPresenting
+    private let authPresenter: AuthPresenting
 
-    init(signIn: AuthPresenting) {
-        self.signIn = signIn
+    init(authPresenter: AuthPresenting) {
+        self.authPresenter = authPresenter
     }
 
     // MARK: - Single entry point for all navigation (taps, deep links)
@@ -41,7 +41,7 @@ final class Navigator {
             return
         }
         Task { [weak self] in
-            guard let self, await self.signIn(.default, on: screen) else { return }
+            guard let self, await self.authPresenter.show(.default, on: screen) else { return }
             self.push(destination, tab: nil)
         }
     }

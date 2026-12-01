@@ -45,7 +45,7 @@ Robert C. Martin collected the five principles that Michael Feathers subsequentl
 
 - **Liskov substitution** — this project has no class inheritance: there is no `override` in the tree. In this condition the principle applies to protocols, and Martin makes that reading explicit — *"the LSP can, and should, be extended to the level of architecture"* (Ch. 9), where the example in the chapter is a REST interface and not a subclass. The principle requires that a conforming type obeys the contract and does not make it smaller. The demo shop tests this in production code and not in a test. `DemoProductRepository` wraps the real `ProductRepository`, changes what the shop says between visits, and `Component/Bag` reacts to it as it reacts to the real one. Thus the decorator must hide a discontinued product from `getProduct(id:)` and not from the lists only. A shop that removed an item from its shelves but still supplied its page would break the bag, and the code says so at that method. The sign of a violation is a caller that must ask which implementation it holds.
 
-- **Interface segregation** — *"avoid depending on things that they don't use"* (Ch. 10). The load falls on the **client**, not on the implementer: a large protocol makes each caller compile against, replace in tests, and understand the methods that it never calls. `SnackbarPresenting` has one call only. Thus a feature says what occurred, and has no control of how long the message stays or how it goes away. Without that limit, a feature that only wants to report an event would also depend on dismissal and duration that it never calls.
+- **Interface segregation** — *"avoid depending on things that they don't use"* (Ch. 10). The load falls on the **client**, not on the implementer: a large protocol makes each caller compile against, replace in tests, and understand the methods that it never calls. `SnackbarPresenting` has one method only. Thus a feature says what occurred, and has no control of how long the message stays or how it goes away. Without that limit, a feature that only wants to report an event would also depend on dismissal and duration that it never calls.
 
 - **Dependency inversion** — *"source code dependencies refer only to abstractions, not to concretions"* (Ch. 11). High-level policy must not depend on a low-level detail. The high-level policy here is the use case. `DefaultLoginUseCase` is in `Sources/Domain`, and it depends on the `SessionRepository` **protocol, which is declared in `Sources/Domain` with it** — the domain owns the contract. `DefaultSessionRepository` implements that protocol from `Sources/Data`. Thus the import points from Data to Domain, while the calls go from Domain to Data. That opposition is the inversion, and Swift Package Manager makes it structural: `Session` has no dependency on `SessionData`, thus the compiler refuses the opposite direction. A repository implementation is a detail on the low side of that line, not a high-level module.
 
@@ -560,7 +560,7 @@ SnackbarUI/
 └── product `SnackbarUIDI` = SnackbarUIHost + SnackbarUIDI
 ```
 
-**A feature links the port. Only the composition root links the host.** `HomeUI` depends on `SnackbarUI` and can call `showSnackbar(_:)`. It cannot see `SnackbarPresenter`, `SnackbarView` or the `.snackbarHost(_:)` modifier, because those are in a product that `HomeUI` does not link. SwiftPM applies this boundary. Discipline does not.
+**A feature links the port. Only the composition root links the host.** `HomeUI` depends on `SnackbarUI` and can call `show(_:)`. It cannot see `SnackbarPresenter`, `SnackbarView` or the `.snackbarHost(_:)` modifier, because those are in a product that `HomeUI` does not link. SwiftPM applies this boundary. Discipline does not.
 
 ### SheetUI — the primitive
 
@@ -604,11 +604,11 @@ public struct Snackbar {
 @MainActor
 public protocol AuthPresenting: AnyObject {
     @discardableResult
-    func callAsFunction(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool
+    func show(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool
 }
 ```
 
-It is called as a use case is called. A view model is injected it as `signIn` and writes `await signIn(prompt, on: context.screen)`: the answer is `true` if the shopper is authenticated, and the screen is the one the sheet opens over and reports from. It is not named a use case, because it presents and decides nothing, and a use case belongs to a domain.
+It is a presenter and not a use case: it presents and decides nothing, and a use case belongs to a domain. A view model is injected it through its initialiser and writes `await authPresenter.show(prompt, on: context.screen)`. The answer is `true` if the shopper is authenticated, and the screen is the one the sheet opens over and reports from.
 
 A feature says *why* it needs an account, then waits for yes or no. It does not know that the flow is a chooser sheet that can continue into a login sheet or a create-account sheet. It does not know that the flow uses sheets at all. `AuthenticationPrompt` lets the question read as part of what the shopper was doing: the wishlist button asks "Log in or create an account to build your wishlist", not "Account Required".
 
@@ -624,12 +624,12 @@ The two sections above give the pattern that occurs through the full application
 ```swift
 switch await setProductIsWishlisted(productId: productId, isWishlisted: isWishlisted) {
 case .success:
-    showSnackbar(told(isWishlisted))
+    snackbarPresenter.show(told(isWishlisted))
 case .failure(.unauthenticated):
-    guard await signIn(prompt(isWishlisted), on: context.screen) else { return }
+    guard await authPresenter.show(prompt(isWishlisted), on: context.screen) else { return }
     await apply(isWishlisted: isWishlisted)   // authenticated now — resume what they asked for
 case .failure(.unavailable):
-    showSnackbar(Snackbar(
+    snackbarPresenter.show(Snackbar(
         title: isWishlisted ? "Didn't Save" : "Didn't Change",
         message: "That didn't stick. Try again?",
         icon: "heart.slash",
@@ -911,7 +911,7 @@ final class Navigator {
             return
         }
         Task { [weak self] in
-            guard let self, await self.signIn(.default, on: screen) else { return }
+            guard let self, await self.authPresenter.show(.default, on: screen) else { return }
             self.push(destination, tab: nil)
         }
     }

@@ -4,5 +4,5 @@
 /// whatever presents it.
 public protocol AuthPresenting: AnyObject {
     @discardableResult
-    func callAsFunction(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool
+    func show(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool
 }

@@ -37,8 +37,8 @@ public final class CheckoutButtonViewModel {
     private let placeOrder: PlaceOrderUseCase
     private let setBagItem: SetBagItemUseCase
     private let products: @MainActor () -> [ProductID: Product]
-    private let signIn: AuthPresenting
-    private let showSnackbar: SnackbarPresenting
+    private let authPresenter: AuthPresenting
+    private let snackbarPresenter: SnackbarPresenting
     private let confirm: (Order, String) -> Void
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
@@ -48,8 +48,8 @@ public final class CheckoutButtonViewModel {
         bag: @escaping @MainActor () -> Bag,
         placeOrder: PlaceOrderUseCase,
         setBagItem: SetBagItemUseCase,
-        signIn: AuthPresenting,
-        showSnackbar: SnackbarPresenting,
+        authPresenter: AuthPresenting,
+        snackbarPresenter: SnackbarPresenting,
         confirm: @escaping (Order, String) -> Void,
         products: @escaping @MainActor () -> [ProductID: Product],
         trackElementView: TrackElementViewUseCase,
@@ -60,8 +60,8 @@ public final class CheckoutButtonViewModel {
         self.placeOrder = placeOrder
         self.setBagItem = setBagItem
         self.products = products
-        self.signIn = signIn
-        self.showSnackbar = showSnackbar
+        self.authPresenter = authPresenter
+        self.snackbarPresenter = snackbarPresenter
         self.confirm = confirm
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
@@ -116,7 +116,7 @@ public final class CheckoutButtonViewModel {
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
         trackElementView(snackbar.trackingName, in: context)
-        showSnackbar(snackbar)
+        snackbarPresenter.show(snackbar)
     }
 
     private func checkOut(in context: TrackingContext) async {
@@ -130,7 +130,7 @@ public final class CheckoutButtonViewModel {
             confirm(order, context.screen)
 
         case .failure(.unauthenticated):
-            let signedIn = await signIn(AuthenticationPrompt(
+            let signedIn = await authPresenter.show(AuthenticationPrompt(
                 title: "Almost Yours",
                 message: "Sign in so we know where to send it.",
                 icon: "bag.fill"

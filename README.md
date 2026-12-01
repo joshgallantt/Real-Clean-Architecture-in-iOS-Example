@@ -62,8 +62,8 @@ public final class WishlistButtonViewModel {
     private(set) var isInWishlist = false
 
     private let setProductIsWishlisted: SetProductIsWishlistedUseCase
-    private let signIn: AuthPresenting
-    private let showSnackbar: SnackbarPresenting
+    private let authPresenter: AuthPresenting
+    private let snackbarPresenter: SnackbarPresenting
 ```
 
 Read what it holds. Not a repository. Not a network client. Not a database. Three protocols, each one a capability it actually calls — plus the fourth it subscribed to in its initialiser to know whether the heart is filled.
@@ -178,12 +178,12 @@ Now the path that shows why all of this was worth it. The shopper was **not sign
 ```swift
 switch await setProductIsWishlisted(productId: productId, isWishlisted: isWishlisted) {
 case .success:
-    showSnackbar(told(isWishlisted))
+    snackbarPresenter.show(told(isWishlisted))
 case .failure(.unauthenticated):
-    guard await signIn(prompt(isWishlisted), on: context.screen) else { return }
+    guard await authPresenter.show(prompt(isWishlisted), on: context.screen) else { return }
     await apply(isWishlisted: isWishlisted)   // signed in now — resume what they asked for
 case .failure(.unavailable):
-    showSnackbar(Snackbar(
+    snackbarPresenter.show(Snackbar(
         title: isWishlisted ? "Didn't Save" : "Didn't Change",
         message: "That didn't stick. Try again?",
         icon: "heart.slash",
@@ -199,7 +199,7 @@ Compare that with the alternative, which is what most codebases do: check `isLog
 Two smaller things, both deliberate:
 
 - **The switch is exhaustive.** No `default:` arm quietly swallows a case nobody thought about. Add a third `WishlistError` case and the build stops here, at the screen that has to decide what to say about it.
-- **`signIn` is a protocol with one call** that returns yes or no. The button does not know the flow is a sheet, that it can chain into a sign-in or a create-account sheet, or that sheets are involved at all. It says which screen it is on, so the sheet reports from that screen and not as a screen of its own.
+- **`authPresenter` is a protocol with one method** that returns yes or no. The button does not know the flow is a sheet, that it can chain into a sign-in or a create-account sheet, or that sheets are involved at all. It says which screen it is on, so the sheet reports from that screen and not as a screen of its own.
 
 ---
 

@@ -32,7 +32,7 @@ public final class StockAlertProductsViewModel {
     private let observeStockAlerts: ObserveStockAlertsUseCase
     private let setProductStockAlert: SetProductStockAlertUseCase
     private let navigation: StockAlertNavigation
-    private let showSnackbar: SnackbarPresenting
+    private let snackbarPresenter: SnackbarPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
@@ -45,7 +45,7 @@ public final class StockAlertProductsViewModel {
         observeStockAlerts: ObserveStockAlertsUseCase,
         setProductStockAlert: SetProductStockAlertUseCase,
         navigation: StockAlertNavigation,
-        showSnackbar: SnackbarPresenting,
+        snackbarPresenter: SnackbarPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase
@@ -54,7 +54,7 @@ public final class StockAlertProductsViewModel {
         self.observeStockAlerts = observeStockAlerts
         self.setProductStockAlert = setProductStockAlert
         self.navigation = navigation
-        self.showSnackbar = showSnackbar
+        self.snackbarPresenter = snackbarPresenter
         self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
@@ -126,7 +126,7 @@ public final class StockAlertProductsViewModel {
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
         trackElementView(snackbar.trackingName, in: context)
-        showSnackbar(snackbar)
+        snackbarPresenter.show(snackbar)
     }
 
     private func startReloading(in context: TrackingContext) {

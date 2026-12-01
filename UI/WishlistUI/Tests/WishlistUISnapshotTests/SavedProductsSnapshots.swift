@@ -19,7 +19,7 @@ func anEmptyWishlistExplainsItself() {
             lookUpProducts: SpyLookUpProductsUseCase(),
             setProductIsWishlisted: SpySetProductIsWishlistedUseCase(),
             navigation: SpyWishlistNavigation(),
-            showSnackbar: SpySnackbarPresenting(),
+            snackbarPresenter: SpySnackbarPresenting(),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
