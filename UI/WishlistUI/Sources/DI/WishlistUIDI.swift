@@ -25,7 +25,7 @@ public struct WishlistUIDI {
     private let lookUpProducts: LookUpProductsUseCase
     private let observeSession: ObserveSessionUseCase
     private let observeSetting: ObserveSettingUseCase
-    private let authPresenter: AuthPresenting
+    private let signIn: AuthPresenting
     private let showSnackbar: SnackbarPresenting
     private let productActionsUIDI: ProductActionsUIDI
 
@@ -45,7 +45,7 @@ public struct WishlistUIDI {
         lookUpProducts: LookUpProductsUseCase,
         observeSession: ObserveSessionUseCase,
         observeSetting: ObserveSettingUseCase,
-        authPresenter: AuthPresenting,
+        signIn: AuthPresenting,
         showSnackbar: SnackbarPresenting,
         productActionsUIDI: ProductActionsUIDI,
         stockAlertUIDI: StockAlertUIDI,
@@ -59,7 +59,7 @@ public struct WishlistUIDI {
         self.lookUpProducts = lookUpProducts
         self.observeSession = observeSession
         self.observeSetting = observeSetting
-        self.authPresenter = authPresenter
+        self.signIn = signIn
         self.showSnackbar = showSnackbar
         self.productActionsUIDI = productActionsUIDI
         self.stockAlertUIDI = stockAlertUIDI
@@ -81,7 +81,7 @@ public struct WishlistUIDI {
             session: WishlistScreenViewModel(
                 observeSession: observeSession,
                 observeSetting: observeSetting,
-                authPresenter: authPresenter,
+                signIn: signIn,
                 trackScreenView: trackScreenView,
                 trackElementInteraction: trackElementInteraction
             ),

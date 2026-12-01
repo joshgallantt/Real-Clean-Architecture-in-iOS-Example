@@ -18,7 +18,6 @@ func theWelcomeScreenOffersBothWaysIn() {
                 loginUseCase: SpyLoginUseCase(),
                 createAccountUseCase: SpyCreateAccountUseCase(),
                 getSession: StubGetSessionUseCase(.guest),
-                trackScreenView: SpyTrackScreenViewUseCase(),
                 trackElementView: SpyTrackElementViewUseCase(),
                 trackElementInteraction: SpyTrackElementInteractionUseCase(),
                 trackEvent: SpyTrackEventUseCase()

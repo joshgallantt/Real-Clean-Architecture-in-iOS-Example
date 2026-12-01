@@ -19,22 +19,30 @@ final class Navigator {
     var wishlistPath = NavigationPath()
     var accountPath = NavigationPath()
 
-    private let authPresenter: AuthPresenting
+    private let signIn: AuthPresenting
 
-    init(authPresenter: AuthPresenting) {
-        self.authPresenter = authPresenter
+    init(signIn: AuthPresenting) {
+        self.signIn = signIn
     }
 
     // MARK: - Single entry point for all navigation (taps, deep links)
 
     func open(_ destination: Destination, tab: Tabs? = nil) {
-        if destination.requiresAuthentication {
-            Task { [weak self] in
-                guard let self, await self.authPresenter.show(.default) else { return }
-                self.push(destination, tab: tab)
-            }
-        } else {
-            push(destination, tab: tab)
+        guard !destination.requiresAuthentication else {
+            assertionFailure("A destination that needs an account is opened from a screen, so the sign-in sheet has one to open over")
+            return
+        }
+        push(destination, tab: tab)
+    }
+
+    func open(_ destination: Destination, from screen: String) {
+        guard destination.requiresAuthentication else {
+            push(destination, tab: nil)
+            return
+        }
+        Task { [weak self] in
+            guard let self, await self.signIn(.default, on: screen) else { return }
+            self.push(destination, tab: nil)
         }
     }
 

@@ -1,7 +1,9 @@
 import SwiftUI
+import TrackingUI
 
 struct AuthFormView: View {
     @Bindable var viewModel: AuthViewModel
+    @Environment(\.trackingContext) private var trackingContext
 
     @FocusState private var focused: Field?
 
@@ -62,7 +64,7 @@ struct AuthFormView: View {
                 submitButton
 
                 Button {
-                    viewModel.switchToPeerMode()
+                    viewModel.switchToPeerMode(in: trackingContext)
                 } label: {
                     Text(viewModel.mode.peerLinkTitle)
                         .font(.subheadline.weight(.medium))
@@ -139,6 +141,6 @@ struct AuthFormView: View {
     private func submit() {
         guard viewModel.canSubmit else { return }
         focused = nil
-        Task { await viewModel.submit() }
+        Task { [trackingContext] in await viewModel.submit(in: trackingContext) }
     }
 }

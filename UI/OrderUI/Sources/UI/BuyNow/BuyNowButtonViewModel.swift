@@ -30,10 +30,9 @@ public final class BuyNowButtonViewModel {
 
     private let product: Product
     private let placeOrder: PlaceOrderUseCase
-    private let authPresenter: AuthPresenting
+    private let signIn: AuthPresenting
     private let showSnackbar: SnackbarPresenting
-    private let confirm: (Order) -> Void
-    private let trackScreenView: TrackScreenViewUseCase
+    private let confirm: (Order, String) -> Void
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
@@ -41,20 +40,18 @@ public final class BuyNowButtonViewModel {
     public init(
         product: Product,
         placeOrder: PlaceOrderUseCase,
-        authPresenter: AuthPresenting,
+        signIn: AuthPresenting,
         showSnackbar: SnackbarPresenting,
-        confirm: @escaping (Order) -> Void,
-        trackScreenView: TrackScreenViewUseCase,
+        confirm: @escaping (Order, String) -> Void,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         trackEvent: TrackEventUseCase
     ) {
         self.product = product
         self.placeOrder = placeOrder
-        self.authPresenter = authPresenter
+        self.signIn = signIn
         self.showSnackbar = showSnackbar
         self.confirm = confirm
-        self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
@@ -115,18 +112,16 @@ public final class BuyNowButtonViewModel {
             unsettled.settle()
             /// The order's own id goes with it, so a purchase reported twice is one purchase in the report.
             report(.orderCompleted, about: order.lines, properties: ["order_id": order.id.rawValue], in: context)
-            confirm(order)
+            confirm(order, context.screen)
 
         /// The same move the wishlist heart makes: ask at the moment it is actually needed, and
         /// carry on if they signed in. A shopper who backs out is left where they were.
         case .failure(.unauthenticated):
-            let signedIn = await authPresenter.show(AuthenticationPrompt(
+            let signedIn = await signIn(AuthenticationPrompt(
                 title: "Almost Yours",
                 message: "Sign in so we know where to send it.",
                 icon: "bag.fill"
-            ))
-            /// The sheet covered the screen; closing it does not make the screen appear again.
-            trackScreenView(context.screen)
+            ), on: context.screen)
             guard signedIn else { return }
             await buy(in: context)
 

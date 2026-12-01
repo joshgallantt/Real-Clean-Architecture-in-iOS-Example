@@ -21,7 +21,6 @@ struct LoggingInTests {
             loginUseCase: loginUseCase,
             createAccountUseCase: SpyCreateAccountUseCase(),
             getSession: getSession,
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),
@@ -37,7 +36,7 @@ struct LoggingInTests {
         let loginUseCase = SpyLoginUseCase()
         let viewModel = makeViewModel(loginUseCase: loginUseCase)
 
-        await viewModel.submit()
+        await viewModel.submit(in: .screen("home"))
 
         #expect(loginUseCase.calls.map(\.email) == [Email("ada@example.com")])
         #expect(loginUseCase.calls.map(\.password) == [Password("hunter2")])
@@ -48,7 +47,7 @@ struct LoggingInTests {
         var authenticated = false
         let viewModel = makeViewModel(loginUseCase: SpyLoginUseCase(), onAuthenticated: { authenticated = true })
 
-        await viewModel.submit()
+        await viewModel.submit(in: .screen("home"))
 
         #expect(authenticated)
         #expect(viewModel.confirmationMessage == "Welcome back.")
@@ -61,7 +60,7 @@ struct LoggingInTests {
         getSession.session = .authenticated(.fixture(first: "Ada"))
         let viewModel = makeViewModel(loginUseCase: SpyLoginUseCase(), getSession: getSession)
 
-        await viewModel.submit()
+        await viewModel.submit(in: .screen("home"))
 
         #expect(viewModel.confirmationMessage == "Welcome back, Ada.")
     }
@@ -73,7 +72,7 @@ struct LoggingInTests {
         var authenticated = false
         let viewModel = makeViewModel(loginUseCase: loginUseCase, onAuthenticated: { authenticated = true })
 
-        await viewModel.submit()
+        await viewModel.submit(in: .screen("home"))
 
         #expect(authenticated == false)
         #expect(viewModel.error == "Invalid email or password.")

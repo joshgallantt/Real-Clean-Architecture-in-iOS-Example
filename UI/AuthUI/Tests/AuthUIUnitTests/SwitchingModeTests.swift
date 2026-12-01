@@ -17,14 +17,13 @@ struct SwitchingModeTests {
             loginUseCase: SpyLoginUseCase(),
             createAccountUseCase: SpyCreateAccountUseCase(),
             getSession: StubGetSessionUseCase(),
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),
             onAuthenticated: {}
         )
 
-        viewModel.switchToPeerMode()
+        viewModel.switchToPeerMode(in: .screen("home"))
 
         #expect(viewModel.mode == .createAccount)
     }
@@ -39,7 +38,6 @@ struct SwitchingModeTests {
             loginUseCase: loginUseCase,
             createAccountUseCase: SpyCreateAccountUseCase(),
             getSession: StubGetSessionUseCase(),
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),
@@ -47,10 +45,10 @@ struct SwitchingModeTests {
         )
         viewModel.email = "ada@example.com"
         viewModel.password = "hunter2"
-        await viewModel.submit()
+        await viewModel.submit(in: .screen("home"))
         #expect(viewModel.error != nil)
 
-        viewModel.switchToPeerMode()
+        viewModel.switchToPeerMode(in: .screen("home"))
 
         #expect(viewModel.error == nil)
     }

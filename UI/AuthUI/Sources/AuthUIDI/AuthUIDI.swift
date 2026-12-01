@@ -32,7 +32,6 @@ public struct AuthUIDI {
             loginUseCase: loginUseCase,
             createAccountUseCase: createAccountUseCase,
             getSession: getSessionUseCase,
-            trackScreenView: trackScreenView,
             trackElementView: trackElementView,
             trackElementInteraction: trackElementInteraction,
             trackEvent: trackEvent
@@ -48,7 +47,7 @@ public struct AuthUIDI {
         AuthEntryButton(
             viewModel: AuthEntryButtonViewModel(
                 element: AuthTrackingPlan.logIn,
-                authenticate: { [presenter] in await presenter.logIn() },
+                authenticate: { [presenter] screen in await presenter.logIn(on: screen) },
                 trackElementInteraction: trackElementInteraction,
                 onAuthenticated: onAuthenticated
             ),

@@ -86,7 +86,7 @@ struct PresentationAssembler {
         )
         self.auth = auth
 
-        let navigator = Navigator(authPresenter: auth.presenter)
+        let navigator = Navigator(signIn: auth.presenter)
         self.navigator = navigator
 
         let productActions = ProductActionsUIDI(
@@ -97,9 +97,8 @@ struct PresentationAssembler {
             setBagItem: domain.bag.setBagItemUseCase,
             observeProductHasStockAlert: domain.stockAlerts.observeProductHasStockAlertUseCase,
             setProductStockAlert: domain.stockAlerts.setProductStockAlertUseCase,
-            authPresenter: auth.presenter,
+            signIn: auth.presenter,
             showSnackbar: snackbar.presenter,
-            trackScreenView: tracking.trackScreenViewUseCase,
             trackElementView: tracking.trackElementViewUseCase,
             trackElementInteraction: tracking.trackElementInteractionUseCase,
             trackEvent: tracking.trackEventUseCase
@@ -111,7 +110,7 @@ struct PresentationAssembler {
             placeOrder: domain.orders.placeOrderUseCase,
             observeOrders: domain.orders.observeOrdersUseCase,
             setBagItem: domain.bag.setBagItemUseCase,
-            authPresenter: auth.presenter,
+            signIn: auth.presenter,
             showSnackbar: snackbar.presenter,
             sheetPresenter: sheet.presenter,
             trackScreenView: tracking.trackScreenViewUseCase,
@@ -156,7 +155,7 @@ struct PresentationAssembler {
             lookUpProducts: catalog.lookUpProducts,
             observeSession: session.observeSessionUseCase,
             observeSetting: domain.settings.observeSettingUseCase,
-            authPresenter: auth.presenter,
+            signIn: auth.presenter,
             showSnackbar: snackbar.presenter,
             productActionsUIDI: productActions,
             stockAlertUIDI: stockAlert,

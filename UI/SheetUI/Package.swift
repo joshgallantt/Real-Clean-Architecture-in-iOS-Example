@@ -20,6 +20,9 @@ let package = Package(
             targets: ["SheetUIDI"]
         )
     ],
+    dependencies: [
+        .package(path: "../TrackingUI")
+    ],
     targets: [
         .target(
             name: "SheetUITestSupport",
@@ -35,7 +38,10 @@ let package = Package(
         ),
         .target(
             name: "SheetUIDI",
-            dependencies: ["SheetUI"],
+            dependencies: [
+                "SheetUI",
+                .product(name: "TrackingUI", package: "TrackingUI")
+            ],
             path: "Sources",
             exclude: ["SheetUI", "TestSupport"],
             sources: ["SheetUIHost", "SheetUIDI"]

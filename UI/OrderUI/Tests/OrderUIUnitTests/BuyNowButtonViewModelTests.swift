@@ -26,10 +26,9 @@ struct BuyNowButtonViewModelTests {
         BuyNowButtonViewModel(
             product: product,
             placeOrder: placeOrder,
-            authPresenter: authPresenter,
+            signIn: authPresenter,
             showSnackbar: snackbarPresenter,
-            confirm: confirm,
-            trackScreenView: SpyTrackScreenViewUseCase(),
+            confirm: { order, _ in confirm(order) },
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()

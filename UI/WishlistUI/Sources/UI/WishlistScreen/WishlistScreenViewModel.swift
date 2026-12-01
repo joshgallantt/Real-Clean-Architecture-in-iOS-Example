@@ -23,7 +23,7 @@ public final class WishlistScreenViewModel {
 
     private let observeSession: ObserveSessionUseCase
     private let observeSetting: ObserveSettingUseCase
-    private let authPresenter: AuthPresenting
+    private let signIn: AuthPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private var cancellables = Set<AnyCancellable>()
@@ -31,13 +31,13 @@ public final class WishlistScreenViewModel {
     public init(
         observeSession: ObserveSessionUseCase,
         observeSetting: ObserveSettingUseCase,
-        authPresenter: AuthPresenting,
+        signIn: AuthPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase
     ) {
         self.observeSession = observeSession
         self.observeSetting = observeSetting
-        self.authPresenter = authPresenter
+        self.signIn = signIn
         self.trackScreenView = trackScreenView
         self.trackElementInteraction = trackElementInteraction
     }
@@ -56,17 +56,14 @@ public final class WishlistScreenViewModel {
         trackElementInteraction(WishlistTrackingPlan.viewAll, about: WishlistTrackingPlan.item(WishlistTrackingPlan.faves), in: context)
     }
 
-    /// The sheet covers the tab, and closing it does not make the tab appear again — so the tab is
-    /// reported again here, by the one thing that knows a sheet was in the way.
     func didTapSignIn(in context: TrackingContext) {
         trackElementInteraction(WishlistTrackingPlan.signIn, in: context)
         inFlight = Task {
-            await authPresenter.show(AuthenticationPrompt(
+            await signIn(AuthenticationPrompt(
                 title: "Keep Your Faves",
                 message: "Sign in and everything you save sticks around.",
                 icon: "heart.fill"
-            ))
-            trackScreenView(context.screen)
+            ), on: context.screen)
         }
     }
 

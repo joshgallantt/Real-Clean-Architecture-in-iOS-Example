@@ -23,9 +23,8 @@ struct WishlistButtonViewModelTests {
             product: product,
             observeProductIsWishlisted: observeProductIsWishlisted,
             setProductIsWishlisted: setProductIsWishlisted,
-            authPresenter: authPresenter,
+            signIn: authPresenter,
             showSnackbar: snackbarPresenter,
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()

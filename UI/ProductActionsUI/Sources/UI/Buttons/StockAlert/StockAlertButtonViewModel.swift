@@ -29,9 +29,8 @@ public final class StockAlertButtonViewModel {
     private let product: Product
     private let observeProductHasStockAlert: ObserveProductHasStockAlertUseCase
     private let setProductStockAlert: SetProductStockAlertUseCase
-    private let authPresenter: AuthPresenting
+    private let signIn: AuthPresenting
     private let showSnackbar: SnackbarPresenting
-    private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private var cancellables = Set<AnyCancellable>()
@@ -43,18 +42,16 @@ public final class StockAlertButtonViewModel {
         product: Product,
         observeProductHasStockAlert: ObserveProductHasStockAlertUseCase,
         setProductStockAlert: SetProductStockAlertUseCase,
-        authPresenter: AuthPresenting,
+        signIn: AuthPresenting,
         showSnackbar: SnackbarPresenting,
-        trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase
     ) {
         self.product = product
         self.observeProductHasStockAlert = observeProductHasStockAlert
         self.setProductStockAlert = setProductStockAlert
-        self.authPresenter = authPresenter
+        self.signIn = signIn
         self.showSnackbar = showSnackbar
-        self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
     }
@@ -119,9 +116,7 @@ public final class StockAlertButtonViewModel {
             show(told(isOn), in: context)
 
         case .failure(.unauthenticated):
-            let signedIn = await authPresenter.show(prompt(isOn))
-            trackScreenView(context.screen)
-            guard signedIn else { return }
+            guard await signIn(prompt(isOn), on: context.screen) else { return }
             await apply(isOn: isOn, in: context)
 
         case .failure(.unavailable):

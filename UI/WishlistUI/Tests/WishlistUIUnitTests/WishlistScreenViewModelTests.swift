@@ -18,7 +18,7 @@ struct WishlistScreenViewModelTests {
         let viewModel = WishlistScreenViewModel(
             observeSession: SpyObserveSessionUseCase(),
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: SpyAuthPresenting(),
+            signIn: SpyAuthPresenting(),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
@@ -33,7 +33,7 @@ struct WishlistScreenViewModelTests {
         let viewModel = WishlistScreenViewModel(
             observeSession: SpyObserveSessionUseCase(initial: .authenticated(.fixture())),
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: SpyAuthPresenting(),
+            signIn: SpyAuthPresenting(),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
@@ -49,7 +49,7 @@ struct WishlistScreenViewModelTests {
         let viewModel = WishlistScreenViewModel(
             observeSession: observeSession,
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: SpyAuthPresenting(),
+            signIn: SpyAuthPresenting(),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
@@ -66,7 +66,7 @@ struct WishlistScreenViewModelTests {
         let viewModel = WishlistScreenViewModel(
             observeSession: observeSession,
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: SpyAuthPresenting(),
+            signIn: SpyAuthPresenting(),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
@@ -83,7 +83,7 @@ struct WishlistScreenViewModelTests {
         let viewModel = WishlistScreenViewModel(
             observeSession: observeSession,
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: SpyAuthPresenting(),
+            signIn: SpyAuthPresenting(),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
@@ -101,7 +101,7 @@ struct WishlistScreenViewModelTests {
         WishlistScreenViewModel(
             observeSession: SpyObserveSessionUseCase(initial: .authenticated(.fixture())),
             observeSetting: settings,
-            authPresenter: SpyAuthPresenting(),
+            signIn: SpyAuthPresenting(),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )

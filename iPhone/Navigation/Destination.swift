@@ -61,8 +61,8 @@ public enum Destination: Hashable {
 
 extension Navigator: HomeNavigation, SearchNavigation, WishlistNavigation, StockAlertNavigation,
                      BagNavigation, ProductActionsNavigation, AccountNavigation {
-    func openOrderHistory() {
-        open(.orderHistory)
+    func openOrderHistory(from screen: String) {
+        open(.orderHistory, from: screen)
     }
 
     func openSettings() {
@@ -77,12 +77,12 @@ extension Navigator: HomeNavigation, SearchNavigation, WishlistNavigation, Stock
         open(.productDetails(product))
     }
 
-    func openAllFaves() {
-        open(.allFaves)
+    func openAllFaves(from screen: String) {
+        open(.allFaves, from: screen)
     }
 
-    func openAllStockAlerts() {
-        open(.allStockAlerts)
+    func openAllStockAlerts(from screen: String) {
+        open(.allStockAlerts, from: screen)
     }
 
     func switchToBagTab() {

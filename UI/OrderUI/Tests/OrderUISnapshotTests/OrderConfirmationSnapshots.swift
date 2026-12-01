@@ -15,8 +15,7 @@ func aPlacedOrderIsConfirmed() {
     assertSnapshots(
         of: OrderConfirmationView(viewModel: OrderConfirmationViewModel(
             order: OrderSummary(anOrder(quantity: 2)),
-            done: {},
-            trackScreenView: SpyTrackScreenViewUseCase(),
+            trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )),
         layout: .device(config: .iPhone13)
@@ -29,8 +28,7 @@ func aSingleItemReadsAsSingular() {
     assertSnapshots(
         of: OrderConfirmationView(viewModel: OrderConfirmationViewModel(
             order: OrderSummary(anOrder(quantity: 1)),
-            done: {},
-            trackScreenView: SpyTrackScreenViewUseCase(),
+            trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )),
         layout: .device(config: .iPhone13)

@@ -16,7 +16,7 @@ public final class SpyAccountNavigation: AccountNavigation {
     /// `nonisolated` with `assumeIsolated`, matching the other navigation
     /// doubles: the protocol is not isolated, but everything that calls it is
     /// on the main actor and the counters are only ever read from a test there.
-    public nonisolated func openOrderHistory() {
+    public nonisolated func openOrderHistory(from screen: String) {
         MainActor.assumeIsolated { openedOrderHistory += 1 }
     }
 

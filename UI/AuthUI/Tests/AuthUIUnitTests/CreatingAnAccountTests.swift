@@ -19,7 +19,6 @@ struct CreatingAnAccountTests {
             loginUseCase: SpyLoginUseCase(),
             createAccountUseCase: createAccountUseCase,
             getSession: StubGetSessionUseCase(),
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),
@@ -37,7 +36,7 @@ struct CreatingAnAccountTests {
         let createAccountUseCase = SpyCreateAccountUseCase()
         let viewModel = makeViewModel(createAccountUseCase: createAccountUseCase)
 
-        await viewModel.submit()
+        await viewModel.submit(in: .screen("home"))
 
         #expect(createAccountUseCase.calls.map(\.name) == [PersonName(first: "Ada", last: "Lovelace")])
         #expect(createAccountUseCase.calls.map(\.email) == [Email("ada@example.com")])
@@ -50,7 +49,7 @@ struct CreatingAnAccountTests {
         var authenticated = false
         let viewModel = makeViewModel(createAccountUseCase: createAccountUseCase, onAuthenticated: { authenticated = true })
 
-        await viewModel.submit()
+        await viewModel.submit(in: .screen("home"))
 
         #expect(authenticated == false)
         #expect(viewModel.error == "An account with this email already exists.")

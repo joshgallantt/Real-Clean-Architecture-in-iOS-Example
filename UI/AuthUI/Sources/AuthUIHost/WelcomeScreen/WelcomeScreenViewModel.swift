@@ -45,14 +45,14 @@ public final class WelcomeScreenViewModel {
     func didTapLogIn(in context: TrackingContext) {
         trackElementInteraction(AuthTrackingPlan.logIn, in: context)
         inFlight = Task {
-            if await presenter.logIn() { onAuthenticated() }
+            if await presenter.logIn(on: context.screen) { onAuthenticated() }
         }
     }
 
     func didTapCreateAccount(in context: TrackingContext) {
         trackElementInteraction(AuthTrackingPlan.createAccount, in: context)
         inFlight = Task {
-            if await presenter.createAccount() { onAuthenticated() }
+            if await presenter.createAccount(on: context.screen) { onAuthenticated() }
         }
     }
 

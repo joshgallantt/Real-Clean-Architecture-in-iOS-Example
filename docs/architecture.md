@@ -45,7 +45,7 @@ Robert C. Martin collected the five principles that Michael Feathers subsequentl
 
 - **Liskov substitution** — this project has no class inheritance: there is no `override` in the tree. In this condition the principle applies to protocols, and Martin makes that reading explicit — *"the LSP can, and should, be extended to the level of architecture"* (Ch. 9), where the example in the chapter is a REST interface and not a subclass. The principle requires that a conforming type obeys the contract and does not make it smaller. The demo shop tests this in production code and not in a test. `DemoProductRepository` wraps the real `ProductRepository`, changes what the shop says between visits, and `Component/Bag` reacts to it as it reacts to the real one. Thus the decorator must hide a discontinued product from `getProduct(id:)` and not from the lists only. A shop that removed an item from its shelves but still supplied its page would break the bag, and the code says so at that method. The sign of a violation is a caller that must ask which implementation it holds.
 
-- **Interface segregation** — *"avoid depending on things that they don't use"* (Ch. 10). The load falls on the **client**, not on the implementer: a large protocol makes each caller compile against, replace in tests, and understand the methods that it never calls. `SnackbarPresenting` has one method only. Thus a feature says what occurred, and has no control of how long the message stays or how it goes away. Without that limit, a feature that only wants to report an event would also depend on dismissal and duration that it never calls.
+- **Interface segregation** — *"avoid depending on things that they don't use"* (Ch. 10). The load falls on the **client**, not on the implementer: a large protocol makes each caller compile against, replace in tests, and understand the methods that it never calls. `SnackbarPresenting` has one call only. Thus a feature says what occurred, and has no control of how long the message stays or how it goes away. Without that limit, a feature that only wants to report an event would also depend on dismissal and duration that it never calls.
 
 - **Dependency inversion** — *"source code dependencies refer only to abstractions, not to concretions"* (Ch. 11). High-level policy must not depend on a low-level detail. The high-level policy here is the use case. `DefaultLoginUseCase` is in `Sources/Domain`, and it depends on the `SessionRepository` **protocol, which is declared in `Sources/Domain` with it** — the domain owns the contract. `DefaultSessionRepository` implements that protocol from `Sources/Data`. Thus the import points from Data to Domain, while the calls go from Domain to Data. That opposition is the inversion, and Swift Package Manager makes it structural: `Session` has no dependency on `SessionData`, thus the compiler refuses the opposite direction. A repository implementation is a detail on the low side of that line, not a high-level module.
 
@@ -560,7 +560,7 @@ SnackbarUI/
 └── product `SnackbarUIDI` = SnackbarUIHost + SnackbarUIDI
 ```
 
-**A feature links the port. Only the composition root links the host.** `HomeUI` depends on `SnackbarUI` and can call `show(_:)`. It cannot see `SnackbarPresenter`, `SnackbarView` or the `.snackbarHost(_:)` modifier, because those are in a product that `HomeUI` does not link. SwiftPM applies this boundary. Discipline does not.
+**A feature links the port. Only the composition root links the host.** `HomeUI` depends on `SnackbarUI` and can call `showSnackbar(_:)`. It cannot see `SnackbarPresenter`, `SnackbarView` or the `.snackbarHost(_:)` modifier, because those are in a product that `HomeUI` does not link. SwiftPM applies this boundary. Discipline does not.
 
 ### SheetUI — the primitive
 
@@ -568,10 +568,14 @@ SnackbarUI/
 ```swift
 @MainActor
 public protocol SheetPresenting: AnyObject {
-    func present<Content: View>(onDismiss: (() -> Void)?, @ViewBuilder content: () -> Content)
+    func present<Content: View>(on screen: String, onDismiss: (() -> Void)?, @ViewBuilder content: () -> Content)
     func dismiss()
 }
 ```
+
+**A sheet is not a screen.** It is opened over a screen, and that screen is still there when the sheet closes: SwiftUI does not make it appear again, and on iPad it stays visible around the sheet. Thus a sheet reports no screen view. Whoever opens a sheet says which screen it is opened over, `SheetPresenter` gives that screen to the content with `.trackingScreen(_:)`, and everything in the sheet reads `\.trackingContext` and reports from there, as any view on that screen does. The sign-in sheet is an element seen on Home, and the order confirmation is an element seen on the bag.
+
+No view model opens a sheet. A feature container does it for them: `OrderUIDI` hands its buttons a closure that takes the order and the screen it was placed from, and the closure presents the confirmation over that screen.
 
 `SheetPresenter` makes sure that only one sheet is on the screen at a time. If a caller presents a sheet while a sheet is open, `SheetPresenter` puts the new sheet in a queue and lets the open sheet complete its dismissal. Thus SwiftUI receives a clean pair of one dismissal and one presentation. `onDismiss` occurs *only* when the shopper ends the sheet. It does not occur when a chained sheet replaces that sheet, and it does not occur on a `dismiss()` from code. That difference is what permits a flow that carries an outcome.
 
@@ -599,12 +603,12 @@ public struct Snackbar {
 ```swift
 @MainActor
 public protocol AuthPresenting: AnyObject {
-    /// - Returns: `true` if the user is authenticated — they already were, or they just
-    ///   completed the flow. `false` if they dismissed it first.
     @discardableResult
-    func show(_ prompt: AuthenticationPrompt) async -> Bool
+    func callAsFunction(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool
 }
 ```
+
+It is called as a use case is called. A view model is injected it as `signIn` and writes `await signIn(prompt, on: context.screen)`: the answer is `true` if the shopper is authenticated, and the screen is the one the sheet opens over and reports from. It is not named a use case, because it presents and decides nothing, and a use case belongs to a domain.
 
 A feature says *why* it needs an account, then waits for yes or no. It does not know that the flow is a chooser sheet that can continue into a login sheet or a create-account sheet. It does not know that the flow uses sheets at all. `AuthenticationPrompt` lets the question read as part of what the shopper was doing: the wishlist button asks "Log in or create an account to build your wishlist", not "Account Required".
 
@@ -620,12 +624,12 @@ The two sections above give the pattern that occurs through the full application
 ```swift
 switch await setProductIsWishlisted(productId: productId, isWishlisted: isWishlisted) {
 case .success:
-    snackbarPresenter.show(told(isWishlisted))
+    showSnackbar(told(isWishlisted))
 case .failure(.unauthenticated):
-    guard await authPresenter.show(prompt(isWishlisted)) else { return }
+    guard await signIn(prompt(isWishlisted), on: context.screen) else { return }
     await apply(isWishlisted: isWishlisted)   // authenticated now — resume what they asked for
 case .failure(.unavailable):
-    snackbarPresenter.show(Snackbar(
+    showSnackbar(Snackbar(
         title: isWishlisted ? "Didn't Save" : "Didn't Change",
         message: "That didn't stick. Try again?",
         icon: "heart.slash",
@@ -901,21 +905,20 @@ final class Navigator {
     var bagPath = NavigationPath()
     var wishlistPath = NavigationPath()
 
-    /// Single entry point for all navigation — taps and deep links alike.
-    func open(_ destination: Destination, tab: Tabs? = nil) {
-        if destination.requiresAuthentication {
-            Task { [weak self] in
-                guard let self, await self.authPresenter.show(.default) else { return }
-                self.push(destination, tab: tab)
-            }
-        } else {
-            push(destination, tab: tab)
+    func open(_ destination: Destination, from screen: String) {
+        guard destination.requiresAuthentication else {
+            push(destination, tab: nil)
+            return
+        }
+        Task { [weak self] in
+            guard let self, await self.signIn(.default, on: screen) else { return }
+            self.push(destination, tab: nil)
         }
     }
 }
 ```
 
-`open` is the only entry, thus a new call site cannot go around the gate. This is the same principle as the authentication check in the wishlist use case rather than at each caller. `Account` has no `NavigationPath` of its own, because it is one screen with no push destinations. Thus the `push` and `pop` switches do not include it, and it carries no unused cases.
+A destination that needs an account is opened from a screen, because the sign-in sheet opens over one and reports from it. The `open` without a screen refuses such a destination, thus a new call site cannot go around the gate. This is the same principle as the authentication check in the wishlist use case rather than at each caller. `Account` has no `NavigationPath` of its own, because it is one screen with no push destinations. Thus the `push` and `pop` switches do not include it, and it carries no unused cases.
 
 ### Sequence of a navigation
 

@@ -20,7 +20,7 @@ public struct OrderUIDI {
     private let placeOrder: PlaceOrderUseCase
     private let observeOrders: ObserveOrdersUseCase
     private let setBagItem: SetBagItemUseCase
-    private let authPresenter: AuthPresenting
+    private let signIn: AuthPresenting
     private let showSnackbar: SnackbarPresenting
     private let sheetPresenter: SheetPresenting
     private let trackScreenView: TrackScreenViewUseCase
@@ -32,7 +32,7 @@ public struct OrderUIDI {
         placeOrder: PlaceOrderUseCase,
         observeOrders: ObserveOrdersUseCase,
         setBagItem: SetBagItemUseCase,
-        authPresenter: AuthPresenting,
+        signIn: AuthPresenting,
         showSnackbar: SnackbarPresenting,
         sheetPresenter: SheetPresenting,
         trackScreenView: TrackScreenViewUseCase,
@@ -43,7 +43,7 @@ public struct OrderUIDI {
         self.placeOrder = placeOrder
         self.observeOrders = observeOrders
         self.setBagItem = setBagItem
-        self.authPresenter = authPresenter
+        self.signIn = signIn
         self.showSnackbar = showSnackbar
         self.sheetPresenter = sheetPresenter
         self.trackScreenView = trackScreenView
@@ -59,10 +59,9 @@ public struct OrderUIDI {
             viewModel: BuyNowButtonViewModel(
                 product: product,
                 placeOrder: placeOrder,
-                authPresenter: authPresenter,
+                signIn: signIn,
                 showSnackbar: showSnackbar,
                 confirm: confirm,
-                trackScreenView: trackScreenView,
                 trackElementView: trackElementView,
                 trackElementInteraction: trackElementInteraction,
                 trackEvent: trackEvent
@@ -84,11 +83,10 @@ public struct OrderUIDI {
                 bag: bag,
                 placeOrder: placeOrder,
                 setBagItem: setBagItem,
-                authPresenter: authPresenter,
+                signIn: signIn,
                 showSnackbar: showSnackbar,
                 confirm: confirm,
                 products: products,
-                trackScreenView: trackScreenView,
                 trackElementView: trackElementView,
                 trackElementInteraction: trackElementInteraction,
                 trackEvent: trackEvent
@@ -103,25 +101,21 @@ public struct OrderUIDI {
     }
 
     /// Martin, *Clean Architecture* (2017), Ch. 11 — Dependency Inversion Principle: the view models
-    /// are handed a closure that takes an order, so neither of them imports SwiftUI or learns how a
-    /// confirmation gets on screen.
+    /// are handed a closure that takes an order and the screen it was placed from, so neither of
+    /// them imports SwiftUI or learns how a confirmation gets on screen.
     ///
     /// It goes through the app's sheet host rather than a `.sheet` on the button, because checking
     /// out empties the bag — the button that started it is gone by the time the confirmation would
     /// appear, and a sheet anchored to it would go with it.
     @MainActor
-    private var confirm: (Order) -> Void {
-        { order in
-            sheetPresenter.present {
+    private var confirm: (Order, String) -> Void {
+        { order, screen in
+            sheetPresenter.present(on: screen) {
                 OrderConfirmationView(viewModel: OrderConfirmationViewModel(
                     order: OrderSummary(order),
-                    done: { sheetPresenter.dismiss() },
-                    trackScreenView: trackScreenView,
+                    trackElementView: trackElementView,
                     trackElementInteraction: trackElementInteraction
                 ))
-                /// Presented by the app's sheet host, above every screen, so nothing above it says
-                /// where it is: it says so itself.
-                .trackingScreen(OrderTrackingPlan.confirmation)
             }
         }
     }

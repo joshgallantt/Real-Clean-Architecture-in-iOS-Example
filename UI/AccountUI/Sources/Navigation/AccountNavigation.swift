@@ -12,6 +12,6 @@
 /// and no test could say that tapping the row went anywhere, because the row was
 /// opaque to the suite as well as to the screen.
 public protocol AccountNavigation: AnyObject {
-    func openOrderHistory()
+    func openOrderHistory(from screen: String)
     func openSettings()
 }

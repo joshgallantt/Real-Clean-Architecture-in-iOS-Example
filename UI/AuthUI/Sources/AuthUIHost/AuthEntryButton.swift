@@ -12,13 +12,13 @@ final class AuthEntryButtonViewModel {
     @ObservationIgnored private(set) var inFlight: Task<Void, Never>?
 
     private let element: String
-    private let authenticate: @MainActor () async -> Bool
+    private let authenticate: @MainActor (String) async -> Bool
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let onAuthenticated: () -> Void
 
     init(
         element: String,
-        authenticate: @escaping @MainActor () async -> Bool,
+        authenticate: @escaping @MainActor (String) async -> Bool,
         trackElementInteraction: TrackElementInteractionUseCase,
         onAuthenticated: @escaping () -> Void
     ) {
@@ -31,7 +31,7 @@ final class AuthEntryButtonViewModel {
     func didTap(in context: TrackingContext) {
         trackElementInteraction(element, in: context)
         inFlight = Task {
-            if await authenticate() { onAuthenticated() }
+            if await authenticate(context.screen) { onAuthenticated() }
         }
     }
 }

@@ -16,7 +16,6 @@ struct HasUnsavedInputTests {
             loginUseCase: SpyLoginUseCase(),
             createAccountUseCase: SpyCreateAccountUseCase(),
             getSession: StubGetSessionUseCase(),
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),
@@ -42,7 +41,7 @@ struct HasUnsavedInputTests {
         viewModel.email = "ada@example.com"
         viewModel.password = "hunter2"
 
-        await viewModel.submit()
+        await viewModel.submit(in: .screen("home"))
 
         #expect(viewModel.hasUnsavedInput == false)
     }

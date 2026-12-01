@@ -70,7 +70,7 @@ public struct WishlistScreenView: View {
                     whenEmpty: .explained("Tap the heart on anything you like the look of."),
                     onSelect: { faves.didSelect($0, in: $1) },
                     onSeen: { faves.didSee($0, in: $1) },
-                    onViewAll: { session.didTapViewAllFaves(in: $0); navigation.openAllFaves() },
+                    onViewAll: { session.didTapViewAllFaves(in: $0); navigation.openAllFaves(from: $0.screen) },
                     accessory: favesAccessories.trailing,
                     leadingAccessory: favesAccessories.leading
                 )

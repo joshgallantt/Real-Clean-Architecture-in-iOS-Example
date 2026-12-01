@@ -35,10 +35,9 @@ struct TrackingOrdersTests {
         BuyNowButtonViewModel(
             product: product,
             placeOrder: placeOrder,
-            authPresenter: auth,
+            signIn: auth,
             showSnackbar: SpySnackbarPresenting(),
-            confirm: { _ in },
-            trackScreenView: screens,
+            confirm: { _, _ in },
             trackElementView: views,
             trackElementInteraction: taps,
             trackEvent: reported
@@ -57,11 +56,10 @@ struct TrackingOrdersTests {
             bag: { bag },
             placeOrder: placeOrder,
             setBagItem: setBagItem,
-            authPresenter: SpyAuthPresenting(),
+            signIn: SpyAuthPresenting(),
             showSnackbar: SpySnackbarPresenting(),
-            confirm: { _ in },
+            confirm: { _, _ in },
             products: products,
-            trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps,
             trackEvent: reported
@@ -139,7 +137,7 @@ struct TrackingOrdersTests {
         #expect(views.events == [TrackingEvent(name: .elementViewed, context: onTheProductPage, items: [item], properties: ["element": "payment_declined"])])
     }
 
-    @Test("Signing in part-way through is still the one tap and the one checkout, and the page behind the sheet is viewed again")
+    @Test("Signing in part-way through is still the one tap and the one checkout, and the sheet is opened over the page the button is on")
     func buyNowAfterSigningIn() async {
         let order = placedOrder("A1B2", lines: [OrderLine(productId: pid(1), quantity: 1, pricePaid: usd(9.99))])
         let placeOrder = SpyPlaceOrderUseCase()
@@ -157,7 +155,7 @@ struct TrackingOrdersTests {
             TrackingEvent(name: .checkoutStarted, context: onTheProductPage, items: [item], properties: [:]),
             TrackingEvent(name: .orderCompleted, context: onTheProductPage, items: [item], properties: ["order_id": "A1B2"])
         ])
-        #expect(screens.events == [TrackingEvent(name: .screenViewed, context: .screen("product_details"), items: [], properties: [:])])
+        #expect(auth.screens == ["product_details"])
     }
 
     // MARK: - Checking out
@@ -272,22 +270,18 @@ struct TrackingOrdersTests {
         #expect(screens.events == [TrackingEvent(name: .screenViewed, context: .screen("order_history"), items: [], properties: [:]), TrackingEvent(name: .screenViewed, context: .screen("order_history"), items: [], properties: [:])])
     }
 
-    @Test("The confirmation reports its screen, and Done as a tap on it")
+    @Test("The confirmation is seen on the screen the order was placed from, and Done is a tap there")
     func confirmation() {
-        var dismissed = false
         let viewModel = OrderConfirmationViewModel(
             order: OrderSummary(.fixture()),
-            done: { dismissed = true },
-            trackScreenView: screens,
+            trackElementView: views,
             trackElementInteraction: taps
         )
-        let confirmation = TrackingContext.screen("order_confirmation")
 
-        viewModel.didAppear(in: confirmation)
-        viewModel.didTapDone(in: confirmation)
+        viewModel.didAppear(in: inTheBag)
+        viewModel.didTapDone(in: inTheBag)
 
-        #expect(screens.events == [TrackingEvent(name: .screenViewed, context: .screen("order_confirmation"), items: [], properties: [:])])
-        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: confirmation, items: [], properties: ["element": "done"])])
-        #expect(dismissed)
+        #expect(views.events == [TrackingEvent(name: .elementViewed, context: inTheBag, items: [], properties: ["element": "order_confirmation"])])
+        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: inTheBag, items: [], properties: ["element": "order_confirmation_done"])])
     }
 }

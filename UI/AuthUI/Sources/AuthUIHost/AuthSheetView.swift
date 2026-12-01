@@ -1,8 +1,10 @@
 import SwiftUI
+import TrackingUI
 
 struct AuthSheetView: View {
     @State private var viewModel: AuthViewModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.trackingContext) private var trackingContext
     @State private var isConfirmingDiscard = false
 
     init(viewModel: @autoclosure @escaping () -> AuthViewModel) {
@@ -39,7 +41,7 @@ struct AuthSheetView: View {
             Button("Discard", role: .destructive) { dismiss() }
             Button("Keep Editing", role: .cancel) {}
         }
-        .onAppear { viewModel.didAppear() }
+        .onAppear { viewModel.didAppear(in: trackingContext) }
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
     }

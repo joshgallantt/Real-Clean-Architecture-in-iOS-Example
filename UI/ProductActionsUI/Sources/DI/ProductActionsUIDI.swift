@@ -29,10 +29,9 @@ public struct ProductActionsUIDI {
     private let observeProductHasStockAlert: ObserveProductHasStockAlertUseCase
     private let setProductStockAlert: SetProductStockAlertUseCase
 
-    private let authPresenter: AuthPresenting
+    private let signIn: AuthPresenting
     private let showSnackbar: SnackbarPresenting
 
-    private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
@@ -45,9 +44,8 @@ public struct ProductActionsUIDI {
         setBagItem: SetBagItemUseCase,
         observeProductHasStockAlert: ObserveProductHasStockAlertUseCase,
         setProductStockAlert: SetProductStockAlertUseCase,
-        authPresenter: AuthPresenting,
+        signIn: AuthPresenting,
         showSnackbar: SnackbarPresenting,
-        trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         trackEvent: TrackEventUseCase
@@ -59,9 +57,8 @@ public struct ProductActionsUIDI {
         self.setBagItem = setBagItem
         self.observeProductHasStockAlert = observeProductHasStockAlert
         self.setProductStockAlert = setProductStockAlert
-        self.authPresenter = authPresenter
+        self.signIn = signIn
         self.showSnackbar = showSnackbar
-        self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
@@ -123,9 +120,8 @@ public struct ProductActionsUIDI {
             product: product,
             observeProductIsWishlisted: observeProductIsWishlisted,
             setProductIsWishlisted: setProductIsWishlisted,
-            authPresenter: authPresenter,
+            signIn: signIn,
             showSnackbar: showSnackbar,
-            trackScreenView: trackScreenView,
             trackElementView: trackElementView,
             trackElementInteraction: trackElementInteraction,
             trackEvent: trackEvent
@@ -152,9 +148,8 @@ public struct ProductActionsUIDI {
             product: product,
             observeProductHasStockAlert: observeProductHasStockAlert,
             setProductStockAlert: setProductStockAlert,
-            authPresenter: authPresenter,
+            signIn: signIn,
             showSnackbar: showSnackbar,
-            trackScreenView: trackScreenView,
             trackElementView: trackElementView,
             trackElementInteraction: trackElementInteraction
         )

@@ -16,7 +16,6 @@ public final class AuthPresenter: AuthPresenting {
     private let loginUseCase: LoginUseCase
     private let createAccountUseCase: CreateAccountUseCase
     private let getSession: GetSessionUseCase
-    private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
@@ -29,7 +28,6 @@ public final class AuthPresenter: AuthPresenting {
         loginUseCase: LoginUseCase,
         createAccountUseCase: CreateAccountUseCase,
         getSession: GetSessionUseCase,
-        trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         trackEvent: TrackEventUseCase
@@ -38,28 +36,27 @@ public final class AuthPresenter: AuthPresenting {
         self.loginUseCase = loginUseCase
         self.createAccountUseCase = createAccountUseCase
         self.getSession = getSession
-        self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
     }
 
     @discardableResult
-    public func show(_ prompt: AuthenticationPrompt) async -> Bool {
-        await authenticate(mode: .logIn, prompt: prompt)
+    public func callAsFunction(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool {
+        await authenticate(mode: .logIn, prompt: prompt, on: screen)
     }
 
     @discardableResult
-    func logIn() async -> Bool {
-        await authenticate(mode: .logIn, prompt: nil)
+    func logIn(on screen: String) async -> Bool {
+        await authenticate(mode: .logIn, prompt: nil, on: screen)
     }
 
     @discardableResult
-    func createAccount() async -> Bool {
-        await authenticate(mode: .createAccount, prompt: nil)
+    func createAccount(on screen: String) async -> Bool {
+        await authenticate(mode: .createAccount, prompt: nil, on: screen)
     }
 
-    private func authenticate(mode: AuthMode, prompt: AuthenticationPrompt?) async -> Bool {
+    private func authenticate(mode: AuthMode, prompt: AuthenticationPrompt?, on screen: String) async -> Bool {
         if getSession().isLoggedIn {
             return true
         }
@@ -68,20 +65,20 @@ public final class AuthPresenter: AuthPresenting {
         }
         return await withCheckedContinuation { continuation in
             waiting.append(continuation)
-            present(mode: mode, prompt: prompt)
+            present(mode: mode, prompt: prompt, on: screen)
         }
     }
 
-    private func present(mode: AuthMode, prompt: AuthenticationPrompt?) {
+    private func present(mode: AuthMode, prompt: AuthenticationPrompt?, on screen: String) {
         let loginUseCase = loginUseCase
         let createAccountUseCase = createAccountUseCase
         let getSession = getSession
-        let trackScreenView = trackScreenView
         let trackElementView = trackElementView
         let trackElementInteraction = trackElementInteraction
         let trackEvent = trackEvent
 
         sheetPresenting.present(
+            on: screen,
             onDismiss: { [weak self] in self?.sheetWasDismissedByUser() },
             content: {
                 AuthSheetView(viewModel: AuthViewModel(
@@ -90,7 +87,6 @@ public final class AuthPresenter: AuthPresenting {
                     loginUseCase: loginUseCase,
                     createAccountUseCase: createAccountUseCase,
                     getSession: getSession,
-                    trackScreenView: trackScreenView,
                     trackElementView: trackElementView,
                     trackElementInteraction: trackElementInteraction,
                     trackEvent: trackEvent,

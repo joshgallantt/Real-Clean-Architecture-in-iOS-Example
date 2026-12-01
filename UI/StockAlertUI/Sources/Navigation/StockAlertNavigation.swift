@@ -11,5 +11,5 @@ public protocol StockAlertNavigation: AnyObject {
     func openProductDetails(product: Product)
 
     /// View All, for the one list this feature owns.
-    func openAllStockAlerts()
+    func openAllStockAlerts(from screen: String)
 }

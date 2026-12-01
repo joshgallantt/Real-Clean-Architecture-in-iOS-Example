@@ -10,7 +10,7 @@ final class SpyStockAlertNavigation: StockAlertNavigation {
         MainActor.assumeIsolated { openedProducts.append(product) }
     }
 
-    nonisolated func openAllStockAlerts() {
+    nonisolated func openAllStockAlerts(from screen: String) {
         MainActor.assumeIsolated { openedAllStockAlerts += 1 }
     }
 }

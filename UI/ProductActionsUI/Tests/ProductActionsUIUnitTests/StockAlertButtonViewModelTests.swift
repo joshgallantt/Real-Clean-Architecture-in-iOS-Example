@@ -23,9 +23,8 @@ struct StockAlertButtonViewModelTests {
             product: product,
             observeProductHasStockAlert: observeProductHasStockAlert,
             setProductStockAlert: setProductStockAlert,
-            authPresenter: authPresenter,
+            signIn: authPresenter,
             showSnackbar: snackbarPresenter,
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )

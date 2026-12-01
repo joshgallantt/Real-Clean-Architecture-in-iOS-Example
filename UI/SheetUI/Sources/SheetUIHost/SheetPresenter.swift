@@ -1,5 +1,6 @@
 import SwiftUI
 import SheetUI
+import TrackingUI
 
 @MainActor
 @Observable
@@ -11,8 +12,8 @@ public final class SheetPresenter: SheetPresenting {
 
     public init() {}
 
-    public func present<Content: View>(onDismiss: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
-        let next = SheetPresentation(content: AnyView(content()), onDismiss: onDismiss)
+    public func present<Content: View>(on screen: String, onDismiss: (() -> Void)?, @ViewBuilder content: () -> Content) {
+        let next = SheetPresentation(content: AnyView(content().trackingScreen(screen)), onDismiss: onDismiss)
 
         guard presentation != nil else {
             show(next)

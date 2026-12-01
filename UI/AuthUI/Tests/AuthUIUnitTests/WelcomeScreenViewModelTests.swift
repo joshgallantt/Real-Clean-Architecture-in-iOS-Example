@@ -21,7 +21,6 @@ struct WelcomeScreenViewModelTests {
             loginUseCase: SpyLoginUseCase(),
             createAccountUseCase: SpyCreateAccountUseCase(),
             getSession: getSession,
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()
@@ -87,6 +86,7 @@ struct WelcomeScreenViewModelTests {
         await viewModel.inFlight?.value
 
         #expect(sheetPresenting.presentCount == 1)
+        #expect(sheetPresenting.screens == ["welcome"])
         #expect(authenticated == false)
     }
 

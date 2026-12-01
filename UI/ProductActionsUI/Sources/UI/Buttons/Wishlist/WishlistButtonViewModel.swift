@@ -25,9 +25,8 @@ public final class WishlistButtonViewModel {
     private let product: Product
     private let observeProductIsWishlisted: ObserveProductIsWishlistedUseCase
     private let setProductIsWishlisted: SetProductIsWishlistedUseCase
-    private let authPresenter: AuthPresenting
+    private let signIn: AuthPresenting
     private let showSnackbar: SnackbarPresenting
-    private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
@@ -40,9 +39,8 @@ public final class WishlistButtonViewModel {
         product: Product,
         observeProductIsWishlisted: ObserveProductIsWishlistedUseCase,
         setProductIsWishlisted: SetProductIsWishlistedUseCase,
-        authPresenter: AuthPresenting,
+        signIn: AuthPresenting,
         showSnackbar: SnackbarPresenting,
-        trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         trackEvent: TrackEventUseCase
@@ -50,9 +48,8 @@ public final class WishlistButtonViewModel {
         self.product = product
         self.observeProductIsWishlisted = observeProductIsWishlisted
         self.setProductIsWishlisted = setProductIsWishlisted
-        self.authPresenter = authPresenter
+        self.signIn = signIn
         self.showSnackbar = showSnackbar
-        self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
@@ -126,11 +123,7 @@ public final class WishlistButtonViewModel {
             show(told(isWishlisted), in: context)
 
         case .failure(.unauthenticated):
-            let signedIn = await authPresenter.show(prompt(isWishlisted))
-            /// The sheet covered the screen; closing it does not make the screen appear again, so it
-            /// is said here — by the one thing that knows a sheet was in the way.
-            trackScreenView(context.screen)
-            guard signedIn else { return }
+            guard await signIn(prompt(isWishlisted), on: context.screen) else { return }
             await apply(isWishlisted: isWishlisted, in: context)
 
         case .failure(.unavailable):

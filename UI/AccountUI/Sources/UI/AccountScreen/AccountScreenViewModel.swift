@@ -66,7 +66,7 @@ public final class AccountScreenViewModel {
     /// both navigates and is counted — and a test can say both happened.
     func didTapOrders(in context: TrackingContext) {
         trackElementInteraction(AccountTrackingPlan.orders, in: context)
-        navigation.openOrderHistory()
+        navigation.openOrderHistory(from: context.screen)
     }
 
     func didTapSettings(in context: TrackingContext) {

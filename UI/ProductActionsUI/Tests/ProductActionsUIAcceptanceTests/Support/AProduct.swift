@@ -70,9 +70,8 @@ final class AProduct {
                 repository: stockAlertRepository,
                 getSession: session
             ),
-            authPresenter: auth,
+            signIn: auth,
             showSnackbar: snackbars,
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )

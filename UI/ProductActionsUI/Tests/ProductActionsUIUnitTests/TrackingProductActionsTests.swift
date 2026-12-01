@@ -19,7 +19,6 @@ import WishlistTestSupport
 /// Each button reports wherever its view says it is drawn — the third card in a carousel, or a
 /// product page — and never knows which screen that is.
 struct TrackingProductActionsTests {
-    private let screens = SpyTrackScreenViewUseCase()
     private let views = SpyTrackElementViewUseCase()
     private let taps = SpyTrackElementInteractionUseCase()
     private let reported = SpyTrackEventUseCase()
@@ -38,9 +37,8 @@ struct TrackingProductActionsTests {
             product: product,
             observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(isSaved),
             setProductIsWishlisted: set,
-            authPresenter: auth,
+            signIn: auth,
             showSnackbar: SpySnackbarPresenting(),
-            trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps,
             trackEvent: reported
@@ -111,7 +109,7 @@ struct TrackingProductActionsTests {
         #expect(reported.events.isEmpty)
     }
 
-    @Test("Signing in part-way through is one tap and one save, and the screen behind the sheet is viewed again")
+    @Test("Signing in part-way through is one tap and one save, and the sheet is opened over the screen the heart is on")
     func signingIn() async {
         let set = SpySetProductIsWishlistedUseCase()
         set.result = .failure(.unauthenticated)
@@ -127,7 +125,7 @@ struct TrackingProductActionsTests {
         #expect(reported.events == [
             TrackingEvent(name: .productAddedToWishlist, context: onTheThirdCard, items: [TrackedProduct.item(product)], properties: [:])
         ])
-        #expect(screens.events == [TrackingEvent(name: .screenViewed, context: .screen("home"), items: [], properties: [:])])
+        #expect(auth.screens == ["home"])
     }
 
     @Test("The snackbar the heart shows is seen where the heart was")
@@ -190,9 +188,8 @@ struct TrackingProductActionsTests {
             product: product,
             observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(false),
             setProductStockAlert: SpySetProductStockAlertUseCase(),
-            authPresenter: SpyAuthPresenting(),
+            signIn: SpyAuthPresenting(),
             showSnackbar: SpySnackbarPresenting(),
-            trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps
         )
@@ -215,9 +212,8 @@ struct TrackingProductActionsTests {
             product: product,
             observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(true),
             setProductStockAlert: SpySetProductStockAlertUseCase(),
-            authPresenter: SpyAuthPresenting(),
+            signIn: SpyAuthPresenting(),
             showSnackbar: SpySnackbarPresenting(),
-            trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps
         )

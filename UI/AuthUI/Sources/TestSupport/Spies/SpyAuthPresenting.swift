@@ -5,13 +5,12 @@ import AuthUI
 /// `signsIn` is what they do when the prompt appears.
 ///
 /// A spy rather than a stub, because being asked is the thing the tests using it
-/// assert about. There were two of these — a `SpyAuthPresenting` and a
-/// `SpyAuthPresenting` — and both recorded, both answered from a flag, and only
-/// one of them said so in its name.
+/// assert about.
 public final class SpyAuthPresenting: AuthPresenting {
     /// What the shopper does when asked.
     public var signsIn = false
     public private(set) var timesAsked = 0
+    public private(set) var screens: [String] = []
 
     /// Runs whenever the prompt is shown, signed in or not.
     public var onShown: (() -> Void)?
@@ -26,8 +25,9 @@ public final class SpyAuthPresenting: AuthPresenting {
         self.onSignIn = onSignIn
     }
 
-    public func show(_ prompt: AuthenticationPrompt) async -> Bool {
+    public func callAsFunction(_ prompt: AuthenticationPrompt, on screen: String) async -> Bool {
         timesAsked += 1
+        screens.append(screen)
         onShown?()
         if signsIn { onSignIn() }
         return signsIn

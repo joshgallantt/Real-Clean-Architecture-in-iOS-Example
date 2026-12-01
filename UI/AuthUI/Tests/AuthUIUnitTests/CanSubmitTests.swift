@@ -21,7 +21,6 @@ struct CanSubmitTests {
             loginUseCase: loginUseCase,
             createAccountUseCase: createAccountUseCase,
             getSession: getSession,
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),
@@ -61,7 +60,7 @@ struct CanSubmitTests {
         viewModel.password = "hunter2"
 
         #expect(viewModel.canSubmit)
-        await viewModel.submit()
+        await viewModel.submit(in: .screen("home"))
         #expect(viewModel.canSubmit)
     }
 }

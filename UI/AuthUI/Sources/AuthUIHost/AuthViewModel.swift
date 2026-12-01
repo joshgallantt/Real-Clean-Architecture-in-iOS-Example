@@ -27,7 +27,6 @@ final class AuthViewModel {
     private let loginUseCase: LoginUseCase
     private let createAccountUseCase: CreateAccountUseCase
     private let getSession: GetSessionUseCase
-    private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
@@ -39,7 +38,6 @@ final class AuthViewModel {
         loginUseCase: LoginUseCase,
         createAccountUseCase: CreateAccountUseCase,
         getSession: GetSessionUseCase,
-        trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         trackEvent: TrackEventUseCase,
@@ -51,7 +49,6 @@ final class AuthViewModel {
         self.loginUseCase = loginUseCase
         self.createAccountUseCase = createAccountUseCase
         self.getSession = getSession
-        self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
@@ -87,23 +84,13 @@ final class AuthViewModel {
             (!firstName.isEmpty || !lastName.isEmpty || !email.isEmpty || !password.isEmpty)
     }
 
-    /// The screen the sheet is showing, which is the mode it is in.
-    ///
-    /// The sheet is its own screen, and says so itself: it is presented over whatever was there, so
-    /// nothing above it in the view tree knows which of the two it is showing.
-    private var screen: String { AuthTrackingPlan.screen(for: mode) }
-
-    private var context: TrackingContext { .screen(screen) }
-
-    func didAppear() {
-        trackScreenView(screen)
+    func didAppear(in context: TrackingContext) {
+        trackElementView(AuthTrackingPlan.sheet(for: mode), in: context)
     }
 
-    /// The tap is on the screen being left; the view that follows is of the one arrived at. The
-    /// sheet does not appear again for a change of mode, so this is the only place that can say so.
-    func switchToPeerMode() {
+    func switchToPeerMode(in context: TrackingContext) {
         trackElementInteraction(AuthTrackingPlan.switchMode(to: mode.peer), in: context)
-        defer { trackScreenView(screen) }
+        defer { trackElementView(AuthTrackingPlan.sheet(for: mode), in: context) }
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
@@ -112,9 +99,9 @@ final class AuthViewModel {
         }
     }
 
-    func submit() async {
+    func submit(in context: TrackingContext) async {
         guard canSubmit else { return }
-        trackElementInteraction(AuthTrackingPlan.submit, in: context)
+        trackElementInteraction(AuthTrackingPlan.submit(for: mode), in: context)
         error = nil
         isLoading = true
         defer { isLoading = false }
@@ -123,7 +110,7 @@ final class AuthViewModel {
         case .logIn:
             switch await loginUseCase(email: Email(email), password: Password(password)) {
             case .success:
-                trackEvent(authenticated(.signedIn))
+                trackEvent(authenticated(.signedIn, in: context))
                 confirmationMessage = greeting("Welcome back")
                 onAuthenticated()
             case .failure(let failure):
@@ -138,7 +125,7 @@ final class AuthViewModel {
             )
             switch result {
             case .success:
-                trackEvent(authenticated(.signedUp))
+                trackEvent(authenticated(.signedUp, in: context))
                 confirmationMessage = greeting("Welcome")
                 onAuthenticated()
             case .failure(let failure):
@@ -150,7 +137,7 @@ final class AuthViewModel {
 
     /// A shopper got in. Logging in and creating an account are two events, and the name says
     /// which; how they got in is the same for both, because this sheet has one way.
-    private func authenticated(_ name: EventName) -> TrackingEvent {
+    private func authenticated(_ name: EventName, in context: TrackingContext) -> TrackingEvent {
         TrackingEvent(name: name, context: context, items: [], properties: ["method": AuthTrackingPlan.Method.email.rawValue])
     }
 

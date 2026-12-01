@@ -11,6 +11,7 @@ import TrackingUI
 /// that went looking for product names would break for anything since withdrawn.
 public struct OrderConfirmationView: View {
     @Environment(\.trackingContext) private var trackingContext
+    @Environment(\.dismiss) private var dismiss
     private let viewModel: OrderConfirmationViewModel
 
     public init(viewModel: OrderConfirmationViewModel) {
@@ -46,7 +47,10 @@ public struct OrderConfirmationView: View {
 
             Spacer()
 
-            Button("Done") { viewModel.didTapDone(in: trackingContext) }
+            Button("Done") {
+                viewModel.didTapDone(in: trackingContext)
+                dismiss()
+            }
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity)
                 .buttonStyle(.borderedProminent)

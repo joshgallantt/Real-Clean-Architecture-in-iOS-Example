@@ -11,5 +11,5 @@ public protocol WishlistNavigation: AnyObject {
     func openProductDetails(product: Product)
 
     /// View All, for the one list this feature owns.
-    func openAllFaves()
+    func openAllFaves(from screen: String)
 }

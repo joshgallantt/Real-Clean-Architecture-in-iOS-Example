@@ -36,11 +36,10 @@ public final class CheckoutButtonViewModel {
     private let bag: @MainActor () -> Bag
     private let placeOrder: PlaceOrderUseCase
     private let setBagItem: SetBagItemUseCase
-    private let authPresenter: AuthPresenting
-    private let showSnackbar: SnackbarPresenting
-    private let confirm: (Order) -> Void
     private let products: @MainActor () -> [ProductID: Product]
-    private let trackScreenView: TrackScreenViewUseCase
+    private let signIn: AuthPresenting
+    private let showSnackbar: SnackbarPresenting
+    private let confirm: (Order, String) -> Void
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
@@ -49,11 +48,10 @@ public final class CheckoutButtonViewModel {
         bag: @escaping @MainActor () -> Bag,
         placeOrder: PlaceOrderUseCase,
         setBagItem: SetBagItemUseCase,
-        authPresenter: AuthPresenting,
+        signIn: AuthPresenting,
         showSnackbar: SnackbarPresenting,
-        confirm: @escaping (Order) -> Void,
+        confirm: @escaping (Order, String) -> Void,
         products: @escaping @MainActor () -> [ProductID: Product],
-        trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         trackEvent: TrackEventUseCase
@@ -61,11 +59,10 @@ public final class CheckoutButtonViewModel {
         self.bag = bag
         self.placeOrder = placeOrder
         self.setBagItem = setBagItem
-        self.authPresenter = authPresenter
+        self.products = products
+        self.signIn = signIn
         self.showSnackbar = showSnackbar
         self.confirm = confirm
-        self.products = products
-        self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
@@ -130,16 +127,14 @@ public final class CheckoutButtonViewModel {
             /// The order's own id goes with it, so a purchase reported twice is one purchase in the report.
             report(.orderCompleted, about: order.lines, properties: ["order_id": order.id.rawValue], in: context)
             emptyTheBag()
-            confirm(order)
+            confirm(order, context.screen)
 
         case .failure(.unauthenticated):
-            let signedIn = await authPresenter.show(AuthenticationPrompt(
+            let signedIn = await signIn(AuthenticationPrompt(
                 title: "Almost Yours",
                 message: "Sign in so we know where to send it.",
                 icon: "bag.fill"
-            ))
-            /// The sheet covered the screen; closing it does not make the screen appear again.
-            trackScreenView(context.screen)
+            ), on: context.screen)
             guard signedIn else { return }
             await checkOut(in: context)
 

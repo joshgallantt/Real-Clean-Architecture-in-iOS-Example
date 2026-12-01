@@ -73,10 +73,9 @@ final class AShopper {
         BuyNowButtonViewModel(
             product: product,
             placeOrder: placeOrder,
-            authPresenter: signIn,
+            signIn: signIn,
             showSnackbar: snackbars,
-            confirm: { [weak self] in self?.confirmed.append($0) },
-            trackScreenView: SpyTrackScreenViewUseCase(),
+            confirm: { [weak self] order, _ in self?.confirmed.append(order) },
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()
@@ -90,11 +89,10 @@ final class AShopper {
             bag: { [unowned self] in bagOnScreen },
             placeOrder: placeOrder,
             setBagItem: DefaultSetBagItemUseCase(repository: bag),
-            authPresenter: signIn,
+            signIn: signIn,
             showSnackbar: snackbars,
-            confirm: { [weak self] in self?.confirmed.append($0) },
+            confirm: { [weak self] order, _ in self?.confirmed.append(order) },
             products: { [:] },
-            trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()

@@ -9,5 +9,5 @@ final class SpyWishlistNavigation: WishlistNavigation {
         MainActor.assumeIsolated { openedProducts.append(product) }
     }
 
-    nonisolated func openAllFaves() {}
+    nonisolated func openAllFaves(from screen: String) {}
 }

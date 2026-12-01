@@ -48,7 +48,7 @@ struct TrackingWishlistTests {
         WishlistScreenViewModel(
             observeSession: SpyObserveSessionUseCase(),
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: auth,
+            signIn: auth,
             trackScreenView: screens,
             trackElementInteraction: taps
         )
@@ -110,14 +110,16 @@ struct TrackingWishlistTests {
         #expect(views.events == [TrackingEvent(name: .elementViewed, context: tab, items: [], properties: ["element": "faves_won_t_load"])])
     }
 
-    @Test("Signing in from the guest prompt is a tap, and the tab is viewed again once the sheet closes")
+    @Test("Signing in from the guest prompt is a tap, and the sheet is opened over the tab without the tab being viewed again")
     func signIn() async {
-        let viewModel = theTab(auth: SpyAuthPresenting())
+        let auth = SpyAuthPresenting()
+        let viewModel = theTab(auth: auth)
 
         viewModel.didTapSignIn(in: tab)
         await viewModel.inFlight?.value
 
         #expect(taps.events == [TrackingEvent(name: .elementSelected, context: tab, items: [], properties: ["element": "sign_in"])])
-        #expect(screens.events == [TrackingEvent(name: .screenViewed, context: .screen("wishlist"), items: [], properties: [:])])
+        #expect(auth.screens == ["wishlist"])
+        #expect(screens.events.isEmpty)
     }
 }

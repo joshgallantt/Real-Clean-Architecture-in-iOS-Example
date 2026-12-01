@@ -11,7 +11,6 @@ import Session
 @MainActor
 @Suite("What signing in tells the shop")
 struct TrackingSigningInTests {
-    private let screens = SpyTrackScreenViewUseCase()
     private let views = SpyTrackElementViewUseCase()
     private let taps = SpyTrackElementInteractionUseCase()
     private let reported = SpyTrackEventUseCase()
@@ -27,7 +26,6 @@ struct TrackingSigningInTests {
             loginUseCase: login,
             createAccountUseCase: createAccount,
             getSession: StubGetSessionUseCase(),
-            trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps,
             trackEvent: reported,
@@ -39,43 +37,43 @@ struct TrackingSigningInTests {
         return viewModel
     }
 
-    private let logIn = "auth_log_in"
-    private let createAccount = "auth_create_account"
+    private let home = TrackingContext.screen("home")
 
-    @Test("The sheet opened to log in is a view of the log in screen")
-    func logInScreen() {
-        sheet(.logIn, login: SpyLoginUseCase(), createAccount: SpyCreateAccountUseCase()).didAppear()
+    @Test("The sheet opened to log in is seen on the screen it was opened over, and is not a screen itself")
+    func logInSheet() {
+        sheet(.logIn, login: SpyLoginUseCase(), createAccount: SpyCreateAccountUseCase()).didAppear(in: home)
 
-        #expect(screens.events == [TrackingEvent(name: .screenViewed, context: .screen(logIn), items: [], properties: [:])])
+        #expect(views.events == [TrackingEvent(name: .elementViewed, context: home, items: [], properties: ["element": "auth_log_in"])])
     }
 
-    @Test("Switching to creating an account is a tap on the way there, then a view of where it went")
+    @Test("Switching to creating an account is a tap on the way there, then a view of what it became")
     func switchingMode() {
         let viewModel = sheet(.logIn, login: SpyLoginUseCase(), createAccount: SpyCreateAccountUseCase())
 
-        viewModel.switchToPeerMode()
+        viewModel.switchToPeerMode(in: home)
 
-        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: .screen(logIn), items: [], properties: ["element": "switch_to_create_account"])])
-        #expect(screens.events == [TrackingEvent(name: .screenViewed, context: .screen(createAccount), items: [], properties: [:])])
+        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: home, items: [], properties: ["element": "switch_to_create_account"])])
+        #expect(views.events == [TrackingEvent(name: .elementViewed, context: home, items: [], properties: ["element": "auth_create_account"])])
     }
 
     @Test("A shopper who logs in is a submit, then a login by email")
     func loggingIn() async {
-        await sheet(.logIn, login: SpyLoginUseCase(), createAccount: SpyCreateAccountUseCase()).submit()
+        await sheet(.logIn, login: SpyLoginUseCase(), createAccount: SpyCreateAccountUseCase()).submit(in: home)
 
-        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: .screen(logIn), items: [], properties: ["element": "submit"])])
+        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: home, items: [], properties: ["element": "log_in_submit"])])
         #expect(reported.events == [
-            TrackingEvent(name: .signedIn, context: .screen(logIn), items: [], properties: ["method": "email"])
+            TrackingEvent(name: .signedIn, context: home, items: [], properties: ["method": "email"])
         ])
         #expect(views.events.isEmpty)
     }
 
     @Test("A shopper who creates an account is a sign-up by email, not a login")
     func signingUp() async {
-        await sheet(.createAccount, login: SpyLoginUseCase(), createAccount: SpyCreateAccountUseCase()).submit()
+        await sheet(.createAccount, login: SpyLoginUseCase(), createAccount: SpyCreateAccountUseCase()).submit(in: home)
 
+        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: home, items: [], properties: ["element": "create_account_submit"])])
         #expect(reported.events == [
-            TrackingEvent(name: .signedUp, context: .screen(createAccount), items: [], properties: ["method": "email"])
+            TrackingEvent(name: .signedUp, context: home, items: [], properties: ["method": "email"])
         ])
     }
 
@@ -84,10 +82,10 @@ struct TrackingSigningInTests {
         let login = SpyLoginUseCase()
         login.result = .failure(.invalidCredentials)
 
-        await sheet(.logIn, login: login, createAccount: SpyCreateAccountUseCase()).submit()
+        await sheet(.logIn, login: login, createAccount: SpyCreateAccountUseCase()).submit(in: home)
 
-        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: .screen(logIn), items: [], properties: ["element": "submit"])])
-        #expect(views.events == [TrackingEvent(name: .elementViewed, context: .screen(logIn), items: [], properties: ["element": "auth_error"])])
+        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: home, items: [], properties: ["element": "log_in_submit"])])
+        #expect(views.events == [TrackingEvent(name: .elementViewed, context: home, items: [], properties: ["element": "auth_error"])])
         #expect(reported.events.isEmpty)
     }
 
@@ -96,7 +94,7 @@ struct TrackingSigningInTests {
         let viewModel = sheet(.logIn, login: SpyLoginUseCase(), createAccount: SpyCreateAccountUseCase())
         viewModel.password = ""
 
-        await viewModel.submit()
+        await viewModel.submit(in: home)
 
         #expect(taps.events.isEmpty)
     }
@@ -116,7 +114,6 @@ struct TrackingTheWelcomeScreenTests {
                 loginUseCase: SpyLoginUseCase(),
                 createAccountUseCase: SpyCreateAccountUseCase(),
                 getSession: StubGetSessionUseCase(.authenticated(.fixture())),
-                trackScreenView: SpyTrackScreenViewUseCase(),
                 trackElementView: SpyTrackElementViewUseCase(),
                 trackElementInteraction: SpyTrackElementInteractionUseCase(),
                 trackEvent: SpyTrackEventUseCase()

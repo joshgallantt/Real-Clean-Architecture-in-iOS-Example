@@ -102,7 +102,7 @@ public final class StockAlertProductsViewModel {
     /// View All opens the list's own screen; what the tap is about is the list.
     func didTapViewAll(in context: TrackingContext) {
         trackElementInteraction(StockAlertTrackingPlan.viewAll, about: StockAlertTrackingPlan.listItem, in: context)
-        navigation.openAllStockAlerts()
+        navigation.openAllStockAlerts(from: context.screen)
     }
 
     // MARK: - What the shopper saw and did

@@ -6,6 +6,7 @@ public final class SpySheetPresenting: SheetPresenting {
     public init() {}
 
     public private(set) var presentCount = 0
+    public private(set) var screens: [String] = []
     private var lastOnDismiss: (() -> Void)?
     private var announcePresented: CheckedContinuation<Void, Never>?
 
@@ -22,8 +23,9 @@ public final class SpySheetPresenting: SheetPresenting {
         }
     }
 
-    public func present<Content: View>(onDismiss: (() -> Void)?, content: () -> Content) {
+    public func present<Content: View>(on screen: String, onDismiss: (() -> Void)?, content: () -> Content) {
         presentCount += 1
+        screens.append(screen)
         lastOnDismiss = onDismiss
         announcePresented?.resume()
         announcePresented = nil
