@@ -26,7 +26,7 @@ public final class WishlistButtonViewModel {
     private let observeProductIsWishlisted: ObserveProductIsWishlistedUseCase
     private let setProductIsWishlisted: SetProductIsWishlistedUseCase
     private let authPresenter: AuthPresenting
-    private let snackbarPresenter: SnackbarPresenting
+    private let showSnackbar: SnackbarPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
@@ -41,7 +41,7 @@ public final class WishlistButtonViewModel {
         observeProductIsWishlisted: ObserveProductIsWishlistedUseCase,
         setProductIsWishlisted: SetProductIsWishlistedUseCase,
         authPresenter: AuthPresenting,
-        snackbarPresenter: SnackbarPresenting,
+        showSnackbar: SnackbarPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
@@ -51,7 +51,7 @@ public final class WishlistButtonViewModel {
         self.observeProductIsWishlisted = observeProductIsWishlisted
         self.setProductIsWishlisted = setProductIsWishlisted
         self.authPresenter = authPresenter
-        self.snackbarPresenter = snackbarPresenter
+        self.showSnackbar = showSnackbar
         self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
@@ -106,7 +106,7 @@ public final class WishlistButtonViewModel {
     /// Every snackbar this heart shows is seen, which is what makes a tap on its action a rate.
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
         trackElementView(snackbar.trackingName, about: item, in: context)
-        snackbarPresenter.show(snackbar)
+        showSnackbar(snackbar)
     }
 
     /// One tap at a time, in the order the shopper made them, so two taps are two decisions rather

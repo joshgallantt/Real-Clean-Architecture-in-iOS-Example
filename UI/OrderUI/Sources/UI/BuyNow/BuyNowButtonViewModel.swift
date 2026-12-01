@@ -31,7 +31,7 @@ public final class BuyNowButtonViewModel {
     private let product: Product
     private let placeOrder: PlaceOrderUseCase
     private let authPresenter: AuthPresenting
-    private let snackbarPresenter: SnackbarPresenting
+    private let showSnackbar: SnackbarPresenting
     private let confirm: (Order) -> Void
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
@@ -42,7 +42,7 @@ public final class BuyNowButtonViewModel {
         product: Product,
         placeOrder: PlaceOrderUseCase,
         authPresenter: AuthPresenting,
-        snackbarPresenter: SnackbarPresenting,
+        showSnackbar: SnackbarPresenting,
         confirm: @escaping (Order) -> Void,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
@@ -52,7 +52,7 @@ public final class BuyNowButtonViewModel {
         self.product = product
         self.placeOrder = placeOrder
         self.authPresenter = authPresenter
-        self.snackbarPresenter = snackbarPresenter
+        self.showSnackbar = showSnackbar
         self.confirm = confirm
         self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
@@ -105,7 +105,7 @@ public final class BuyNowButtonViewModel {
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
         trackElementView(snackbar.trackingName, about: item, in: context)
-        snackbarPresenter.show(snackbar)
+        showSnackbar(snackbar)
     }
 
     private func buy(in context: TrackingContext) async {

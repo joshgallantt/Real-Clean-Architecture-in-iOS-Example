@@ -26,7 +26,7 @@ struct BagButtonViewModelTests {
             observeBag: observeBag,
             setBagItem: setBagItem,
             navigation: navigation,
-            snackbarPresenter: snackbarPresenter,
+            showSnackbar: snackbarPresenter,
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()

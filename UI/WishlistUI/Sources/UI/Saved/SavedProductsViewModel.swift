@@ -37,7 +37,7 @@ public final class SavedProductsViewModel {
     private let lookUpProducts: LookUpProductsUseCase
     private let setProductIsWishlisted: SetProductIsWishlistedUseCase
     private let navigation: WishlistNavigation
-    private let snackbar: SnackbarPresenting
+    private let showSnackbar: SnackbarPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
@@ -53,7 +53,7 @@ public final class SavedProductsViewModel {
         lookUpProducts: LookUpProductsUseCase,
         setProductIsWishlisted: SetProductIsWishlistedUseCase,
         navigation: WishlistNavigation,
-        snackbar: SnackbarPresenting,
+        showSnackbar: SnackbarPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
@@ -63,7 +63,7 @@ public final class SavedProductsViewModel {
         self.lookUpProducts = lookUpProducts
         self.setProductIsWishlisted = setProductIsWishlisted
         self.navigation = navigation
-        self.snackbar = snackbar
+        self.showSnackbar = showSnackbar
         self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
@@ -112,7 +112,7 @@ public final class SavedProductsViewModel {
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
         trackElementView(snackbar.trackingName, in: context)
-        self.snackbar.show(snackbar)
+        showSnackbar(snackbar)
     }
 
     func onAppear(in context: TrackingContext) {

@@ -37,7 +37,7 @@ public final class CheckoutButtonViewModel {
     private let placeOrder: PlaceOrderUseCase
     private let setBagItem: SetBagItemUseCase
     private let authPresenter: AuthPresenting
-    private let snackbarPresenter: SnackbarPresenting
+    private let showSnackbar: SnackbarPresenting
     private let confirm: (Order) -> Void
     private let products: @MainActor () -> [ProductID: Product]
     private let trackScreenView: TrackScreenViewUseCase
@@ -50,7 +50,7 @@ public final class CheckoutButtonViewModel {
         placeOrder: PlaceOrderUseCase,
         setBagItem: SetBagItemUseCase,
         authPresenter: AuthPresenting,
-        snackbarPresenter: SnackbarPresenting,
+        showSnackbar: SnackbarPresenting,
         confirm: @escaping (Order) -> Void,
         products: @escaping @MainActor () -> [ProductID: Product],
         trackScreenView: TrackScreenViewUseCase,
@@ -62,7 +62,7 @@ public final class CheckoutButtonViewModel {
         self.placeOrder = placeOrder
         self.setBagItem = setBagItem
         self.authPresenter = authPresenter
-        self.snackbarPresenter = snackbarPresenter
+        self.showSnackbar = showSnackbar
         self.confirm = confirm
         self.products = products
         self.trackScreenView = trackScreenView
@@ -119,7 +119,7 @@ public final class CheckoutButtonViewModel {
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
         trackElementView(snackbar.trackingName, in: context)
-        snackbarPresenter.show(snackbar)
+        showSnackbar(snackbar)
     }
 
     private func checkOut(in context: TrackingContext) async {

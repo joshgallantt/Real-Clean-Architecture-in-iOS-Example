@@ -26,7 +26,7 @@ public struct WishlistUIDI {
     private let observeSession: ObserveSessionUseCase
     private let observeSetting: ObserveSettingUseCase
     private let authPresenter: AuthPresenting
-    private let snackbarPresenter: SnackbarPresenting
+    private let showSnackbar: SnackbarPresenting
     private let productActionsUIDI: ProductActionsUIDI
 
     /// The peer container itself, rather than a finished `AnyView` from the composition root: the
@@ -46,7 +46,7 @@ public struct WishlistUIDI {
         observeSession: ObserveSessionUseCase,
         observeSetting: ObserveSettingUseCase,
         authPresenter: AuthPresenting,
-        snackbarPresenter: SnackbarPresenting,
+        showSnackbar: SnackbarPresenting,
         productActionsUIDI: ProductActionsUIDI,
         stockAlertUIDI: StockAlertUIDI,
         trackScreenView: TrackScreenViewUseCase,
@@ -60,7 +60,7 @@ public struct WishlistUIDI {
         self.observeSession = observeSession
         self.observeSetting = observeSetting
         self.authPresenter = authPresenter
-        self.snackbarPresenter = snackbarPresenter
+        self.showSnackbar = showSnackbar
         self.productActionsUIDI = productActionsUIDI
         self.stockAlertUIDI = stockAlertUIDI
         self.trackScreenView = trackScreenView
@@ -142,7 +142,7 @@ public struct WishlistUIDI {
             lookUpProducts: lookUpProducts,
             setProductIsWishlisted: setProductIsWishlisted,
             navigation: navigation,
-            snackbar: snackbarPresenter,
+            showSnackbar: showSnackbar,
             trackScreenView: trackScreenView,
             trackElementView: trackElementView,
             trackElementInteraction: trackElementInteraction,

@@ -26,7 +26,7 @@ final class AWaiter {
         observeStockAlerts: DefaultObserveStockAlertsUseCase(repository: repository),
         setProductStockAlert: clearing,
         navigation: SpyStockAlertNavigation(),
-        snackbar: snackbars,
+        showSnackbar: snackbars,
         trackScreenView: SpyTrackScreenViewUseCase(),
         trackElementView: SpyTrackElementViewUseCase(),
         trackElementInteraction: SpyTrackElementInteractionUseCase()

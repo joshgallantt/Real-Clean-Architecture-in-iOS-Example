@@ -53,7 +53,7 @@ final class AProduct {
             observeBag: DefaultObserveBagUseCase(repository: bagRepository),
             setBagItem: DefaultSetBagItemUseCase(repository: bagRepository),
             navigation: navigation,
-            snackbarPresenter: snackbars,
+            showSnackbar: snackbars,
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()
@@ -71,7 +71,7 @@ final class AProduct {
                 getSession: session
             ),
             authPresenter: auth,
-            snackbarPresenter: snackbars,
+            showSnackbar: snackbars,
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()

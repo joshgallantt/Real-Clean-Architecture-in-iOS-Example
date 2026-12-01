@@ -12,7 +12,7 @@ public final class SnackbarPresenter: SnackbarPresenting {
 
     public init() {}
 
-    public func show(_ snackbar: Snackbar) {
+    public func callAsFunction(_ snackbar: Snackbar) {
         hideTask?.cancel()
 
         withAnimation(Self.transition) {

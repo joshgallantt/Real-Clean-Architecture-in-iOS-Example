@@ -28,7 +28,7 @@ public final class SearchTabScreenViewModel {
 
     private let browseCategories: BrowseCategoriesUseCase
     private let recordSearch: RecordSearchUseCase
-    private let snackbar: SnackbarPresenting
+    private let showSnackbar: SnackbarPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
@@ -37,7 +37,7 @@ public final class SearchTabScreenViewModel {
     public init(
         browseCategories: BrowseCategoriesUseCase,
         recordSearch: RecordSearchUseCase,
-        snackbar: SnackbarPresenting,
+        showSnackbar: SnackbarPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
@@ -45,7 +45,7 @@ public final class SearchTabScreenViewModel {
     ) {
         self.browseCategories = browseCategories
         self.recordSearch = recordSearch
-        self.snackbar = snackbar
+        self.showSnackbar = showSnackbar
         self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
@@ -110,6 +110,6 @@ public final class SearchTabScreenViewModel {
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
         trackElementView(snackbar.trackingName, in: context)
-        self.snackbar.show(snackbar)
+        showSnackbar(snackbar)
     }
 }

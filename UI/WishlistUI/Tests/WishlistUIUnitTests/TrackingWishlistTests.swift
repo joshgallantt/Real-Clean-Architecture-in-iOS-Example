@@ -36,7 +36,7 @@ struct TrackingWishlistTests {
             lookUpProducts: lookUp,
             setProductIsWishlisted: SpySetProductIsWishlistedUseCase(),
             navigation: navigation,
-            snackbar: SpySnackbarPresenting(),
+            showSnackbar: SpySnackbarPresenting(),
             trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps,

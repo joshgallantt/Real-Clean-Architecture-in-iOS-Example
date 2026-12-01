@@ -30,7 +30,7 @@ public final class StockAlertButtonViewModel {
     private let observeProductHasStockAlert: ObserveProductHasStockAlertUseCase
     private let setProductStockAlert: SetProductStockAlertUseCase
     private let authPresenter: AuthPresenting
-    private let snackbarPresenter: SnackbarPresenting
+    private let showSnackbar: SnackbarPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
@@ -44,7 +44,7 @@ public final class StockAlertButtonViewModel {
         observeProductHasStockAlert: ObserveProductHasStockAlertUseCase,
         setProductStockAlert: SetProductStockAlertUseCase,
         authPresenter: AuthPresenting,
-        snackbarPresenter: SnackbarPresenting,
+        showSnackbar: SnackbarPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase
@@ -53,7 +53,7 @@ public final class StockAlertButtonViewModel {
         self.observeProductHasStockAlert = observeProductHasStockAlert
         self.setProductStockAlert = setProductStockAlert
         self.authPresenter = authPresenter
-        self.snackbarPresenter = snackbarPresenter
+        self.showSnackbar = showSnackbar
         self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
@@ -100,7 +100,7 @@ public final class StockAlertButtonViewModel {
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
         trackElementView(snackbar.trackingName, about: item, in: context)
-        snackbarPresenter.show(snackbar)
+        showSnackbar(snackbar)
     }
 
     /// One tap at a time, in the order the shopper made them, so two taps are two decisions rather

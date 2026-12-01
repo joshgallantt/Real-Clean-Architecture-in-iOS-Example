@@ -28,7 +28,7 @@ public final class CatalogResultsViewModel {
     private(set) var isLoadingMore = false
 
     private let browseCatalog: BrowseCatalogUseCase
-    private let snackbar: SnackbarPresenting
+    private let showSnackbar: SnackbarPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
     private let cardTracking: ProductCardTracking
@@ -40,14 +40,14 @@ public final class CatalogResultsViewModel {
     public init(
         filter: CatalogFilter,
         browseCatalog: BrowseCatalogUseCase,
-        snackbar: SnackbarPresenting,
+        showSnackbar: SnackbarPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase
     ) {
         self.filter = filter
         self.browseCatalog = browseCatalog
-        self.snackbar = snackbar
+        self.showSnackbar = showSnackbar
         self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
         self.cardTracking = ProductCardTracking(trackElementView: trackElementView, trackElementInteraction: trackElementInteraction)
@@ -122,7 +122,7 @@ public final class CatalogResultsViewModel {
                 }
             )
             trackElementView(snackbar.trackingName, in: context)
-            self.snackbar.show(snackbar)
+            showSnackbar(snackbar)
         }
     }
 

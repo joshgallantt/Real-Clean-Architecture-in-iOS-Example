@@ -39,7 +39,7 @@ struct TrackingProductActionsTests {
             observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(isSaved),
             setProductIsWishlisted: set,
             authPresenter: auth,
-            snackbarPresenter: SpySnackbarPresenting(),
+            showSnackbar: SpySnackbarPresenting(),
             trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps,
@@ -55,7 +55,7 @@ struct TrackingProductActionsTests {
             observeBag: StubObserveBagUseCase(Bag(items: [])),
             setBagItem: bag,
             navigation: SpyProductActionsNavigation(),
-            snackbarPresenter: snackbars,
+            showSnackbar: snackbars,
             trackElementView: views,
             trackElementInteraction: taps,
             trackEvent: reported
@@ -191,7 +191,7 @@ struct TrackingProductActionsTests {
             observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(false),
             setProductStockAlert: SpySetProductStockAlertUseCase(),
             authPresenter: SpyAuthPresenting(),
-            snackbarPresenter: SpySnackbarPresenting(),
+            showSnackbar: SpySnackbarPresenting(),
             trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps
@@ -216,7 +216,7 @@ struct TrackingProductActionsTests {
             observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(true),
             setProductStockAlert: SpySetProductStockAlertUseCase(),
             authPresenter: SpyAuthPresenting(),
-            snackbarPresenter: SpySnackbarPresenting(),
+            showSnackbar: SpySnackbarPresenting(),
             trackScreenView: screens,
             trackElementView: views,
             trackElementInteraction: taps

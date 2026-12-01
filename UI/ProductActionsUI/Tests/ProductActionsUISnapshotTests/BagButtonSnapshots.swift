@@ -21,7 +21,7 @@ func theBagButtonInvitesAFirstTap() {
             observeBag: StubObserveBagUseCase(Bag(items: [])),
             setBagItem: SpySetBagItemUseCase(),
             navigation: SpyProductActionsNavigation(),
-            snackbarPresenter: SpySnackbarPresenting(),
+            showSnackbar: SpySnackbarPresenting(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()
@@ -40,7 +40,7 @@ func theBagButtonShowsTheCount() {
             observeBag: StubObserveBagUseCase(Bag(items: [BagItem(productId: ProductID(rawValue: 1), quantity: 3, lastKnownPrice: Money(amount: 24.99, currency: .usd), dateAdded: .distantPast)])),
             setBagItem: SpySetBagItemUseCase(),
             navigation: SpyProductActionsNavigation(),
-            snackbarPresenter: SpySnackbarPresenting(),
+            showSnackbar: SpySnackbarPresenting(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()

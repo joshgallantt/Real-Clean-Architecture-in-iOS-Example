@@ -18,7 +18,7 @@ struct CatalogResultsViewModelTests {
         CatalogResultsViewModel(
             filter: filter,
             browseCatalog: browseCatalog,
-            snackbar: snackbar,
+            showSnackbar: snackbar,
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()

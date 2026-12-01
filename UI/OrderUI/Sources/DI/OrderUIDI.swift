@@ -21,7 +21,7 @@ public struct OrderUIDI {
     private let observeOrders: ObserveOrdersUseCase
     private let setBagItem: SetBagItemUseCase
     private let authPresenter: AuthPresenting
-    private let snackbarPresenter: SnackbarPresenting
+    private let showSnackbar: SnackbarPresenting
     private let sheetPresenter: SheetPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementView: TrackElementViewUseCase
@@ -33,7 +33,7 @@ public struct OrderUIDI {
         observeOrders: ObserveOrdersUseCase,
         setBagItem: SetBagItemUseCase,
         authPresenter: AuthPresenting,
-        snackbarPresenter: SnackbarPresenting,
+        showSnackbar: SnackbarPresenting,
         sheetPresenter: SheetPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
@@ -44,7 +44,7 @@ public struct OrderUIDI {
         self.observeOrders = observeOrders
         self.setBagItem = setBagItem
         self.authPresenter = authPresenter
-        self.snackbarPresenter = snackbarPresenter
+        self.showSnackbar = showSnackbar
         self.sheetPresenter = sheetPresenter
         self.trackScreenView = trackScreenView
         self.trackElementView = trackElementView
@@ -60,7 +60,7 @@ public struct OrderUIDI {
                 product: product,
                 placeOrder: placeOrder,
                 authPresenter: authPresenter,
-                snackbarPresenter: snackbarPresenter,
+                showSnackbar: showSnackbar,
                 confirm: confirm,
                 trackScreenView: trackScreenView,
                 trackElementView: trackElementView,
@@ -85,7 +85,7 @@ public struct OrderUIDI {
                 placeOrder: placeOrder,
                 setBagItem: setBagItem,
                 authPresenter: authPresenter,
-                snackbarPresenter: snackbarPresenter,
+                showSnackbar: showSnackbar,
                 confirm: confirm,
                 products: products,
                 trackScreenView: trackScreenView,
