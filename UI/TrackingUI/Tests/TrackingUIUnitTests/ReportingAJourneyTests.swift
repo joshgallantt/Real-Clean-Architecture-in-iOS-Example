@@ -11,6 +11,7 @@ private final class Journey {
     var path: [Int] = []
     var screens: [String] = []
     var cardsSeen = 0
+    var isSignedIn = false
 }
 
 /// The shape the app has: tabs, each a navigation stack pushed by its path, a screen that reports
@@ -40,6 +41,17 @@ private struct Shop: View {
                 Text("bag")
                     .onScreenAppear { journey.screens.append($0.screen) }
                     .trackingScreen("bag")
+            }
+            Tab("Wishlist", systemImage: "heart", value: 2) {
+                Group {
+                    if journey.isSignedIn {
+                        ScrollView { Text("faves") }
+                    } else {
+                        Text("sign in")
+                    }
+                }
+                .onScreenAppear { journey.screens.append($0.screen) }
+                .trackingScreen("wishlist")
             }
         }
     }
@@ -98,5 +110,31 @@ struct ReportingAJourneyTests {
 
         #expect(journey.screens == ["home", "bag", "home"])
         #expect(journey.cardsSeen == 2)
+    }
+
+    @Test("A screen that changes what it shows while the shopper is on another tab is not viewed")
+    func changingOutOfSight() async {
+        await show()
+        journey.tab = 2
+        await settle()
+        journey.tab = 0
+        await settle()
+
+        journey.isSignedIn = true
+        await settle()
+
+        #expect(journey.screens == ["home", "wishlist", "home"])
+    }
+
+    @Test("A screen that changes what it shows in front of the shopper is not viewed a second time")
+    func changingInSight() async {
+        await show()
+        journey.tab = 2
+        await settle()
+
+        journey.isSignedIn = true
+        await settle()
+
+        #expect(journey.screens == ["home", "wishlist"])
     }
 }

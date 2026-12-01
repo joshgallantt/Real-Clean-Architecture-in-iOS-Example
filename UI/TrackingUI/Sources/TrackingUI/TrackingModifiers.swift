@@ -43,11 +43,13 @@ private struct ScreenAppearModifier: ViewModifier {
     @State private var presence = Presence()
 
     func body(content: Content) -> some View {
-        content
-            .onAppear {
-                if presence.isArrival(at: .now) { action(context) }
-            }
-            .onDisappear { presence.left(at: .now) }
+        ZStack { content }.background {
+            Color.clear
+                .onAppear {
+                    if presence.isArrival(at: .now) { action(context) }
+                }
+                .onDisappear { presence.left(at: .now) }
+        }
     }
 }
 
