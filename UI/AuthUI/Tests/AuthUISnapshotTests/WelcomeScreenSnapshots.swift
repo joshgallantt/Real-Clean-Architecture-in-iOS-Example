@@ -6,6 +6,7 @@ import SwiftUI
 import Testing
 import Tracking
 import TrackingTestSupport
+import SnapshotTesting
 @testable import AuthUIDI
 
 @MainActor

@@ -1,6 +1,7 @@
-import SwiftUI
-import Product
+public import SwiftUI
+public import Product
 import Kingfisher
+import Money
 
 public struct ProductCardView: View {
     private let product: Product

@@ -1,7 +1,7 @@
-import SwiftUI
-import Product
+public import SwiftUI
+public import Product
 import ProductUI
-import Tracking
+public import Tracking
 import TrackingUI
 
 /// The tab a shopper keeps an eye on things from. Their faves are this feature's; above them sit

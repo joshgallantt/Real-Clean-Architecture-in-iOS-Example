@@ -1,4 +1,4 @@
-import Product
+public import Product
 
 @MainActor
 public final class SpyBrowseCatalogUseCase: BrowseCatalogUseCase {

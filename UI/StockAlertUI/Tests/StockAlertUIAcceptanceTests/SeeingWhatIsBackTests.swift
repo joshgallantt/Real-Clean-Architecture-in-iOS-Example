@@ -4,6 +4,8 @@ import ProductTestSupport
 import Testing
 import Product
 @testable import StockAlertUI
+import SnackbarUI
+import SnackbarUITestSupport
 
 @MainActor
 @Suite("Seeing what is back, and what is not yet", .serialized)

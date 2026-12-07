@@ -1,8 +1,8 @@
-import Foundation
-import Product
-import SnackbarUI
+public import Foundation
+public import Product
+public import SnackbarUI
 import ProductUI
-import Tracking
+public import Tracking
 
 @MainActor
 @Observable

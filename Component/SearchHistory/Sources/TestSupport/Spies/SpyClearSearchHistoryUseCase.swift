@@ -1,4 +1,4 @@
-import SearchHistory
+public import SearchHistory
 
 @MainActor
 public final class SpyClearSearchHistoryUseCase: ClearSearchHistoryUseCase {

@@ -1,5 +1,5 @@
-import Session
-import Wishlist
+public import Session
+public import Wishlist
 
 /// Fowler, *PoEAA* (2002) — Gateway: wraps one external system behind a domain-shaped call.
 ///

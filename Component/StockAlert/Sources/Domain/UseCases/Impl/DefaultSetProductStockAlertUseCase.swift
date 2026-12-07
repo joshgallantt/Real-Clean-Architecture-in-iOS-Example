@@ -1,5 +1,5 @@
-import Product
-import Session
+public import Product
+public import Session
 
 /// Martin, *Clean Architecture* (2017), Ch. 20 — Business Rules: being told when something returns
 /// needs somewhere to tell them, which a guest has not given. The set of alerts cannot decide that for

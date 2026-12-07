@@ -1,5 +1,5 @@
-import SwiftUI
-import Tracking
+public import SwiftUI
+public import Tracking
 
 /// The view side of tracking: declaring where a view is, and saying when it appeared or was seen.
 /// None of these report anything themselves — each hands a `TrackingContext` to a closure, and the

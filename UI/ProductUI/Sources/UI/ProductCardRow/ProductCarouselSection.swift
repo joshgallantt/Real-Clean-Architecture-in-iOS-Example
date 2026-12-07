@@ -1,6 +1,6 @@
-import SwiftUI
-import Product
-import Tracking
+public import SwiftUI
+public import Product
+public import Tracking
 import TrackingUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: a heading, a row of

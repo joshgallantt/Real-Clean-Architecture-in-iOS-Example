@@ -1,6 +1,6 @@
-import Foundation
-import Session
-import Wishlist
+public import Foundation
+public import Session
+public import Wishlist
 
 public struct FileWishlistStore: WishlistStore, @unchecked Sendable {
     private let directory: URL

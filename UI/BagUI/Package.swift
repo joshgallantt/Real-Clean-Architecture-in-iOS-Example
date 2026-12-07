@@ -46,7 +46,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI"],
-            sources: ["UI", "Navigation"]
+            sources: ["UI", "Navigation"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "BagUIDI",
@@ -60,7 +64,11 @@ let package = Package(
                 .product(name: "OrderUIDI", package: "OrderUI"),
                 .product(name: "ProductActionsUIDI", package: "ProductActionsUI")
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "BagUIAcceptanceTests",
@@ -78,7 +86,11 @@ let package = Package(
                 .product(name: "Money", package: "Money"),
                 "BagUITestSupport"
             ],
-            path: "Tests/BagUIAcceptanceTests"
+            path: "Tests/BagUIAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "BagUITestSupport",
@@ -91,7 +103,11 @@ let package = Package(
                 .product(name: "Money", package: "Money"),
                 .product(name: "Kingfisher", package: "Kingfisher"),
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "BagUIUnitTests",
@@ -109,7 +125,11 @@ let package = Package(
                 .product(name: "Product", package: "Product"),
                 .product(name: "Money", package: "Money")
             ],
-            path: "Tests/BagUIUnitTests"
+            path: "Tests/BagUIUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "BagUISnapshotTests",
@@ -126,7 +146,11 @@ let package = Package(
                 .product(name: "Kingfisher", package: "Kingfisher"),
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
-            path: "Tests/BagUISnapshotTests"
+            path: "Tests/BagUISnapshotTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

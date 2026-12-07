@@ -7,6 +7,7 @@ import Tracking
 import TrackingTestSupport
 @testable import AccountUI
 @testable import AccountUITestSupport
+import SnapshotTesting
 
 @MainActor
 @Test("A signed-out shopper is offered a way in, not an empty account")

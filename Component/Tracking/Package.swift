@@ -35,7 +35,11 @@ let package = Package(
                 "TrackingData",
                 .product(name: "Money", package: "Money")
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "Tracking",
@@ -44,7 +48,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI", "Data", "TestSupport"],
-            sources: ["Domain"]
+            sources: ["Domain"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "TrackingData",
@@ -54,7 +62,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["Domain", "DI", "TestSupport"],
-            sources: ["Data"]
+            sources: ["Data"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "TrackingDI",
@@ -62,16 +74,25 @@ let package = Package(
                 "Tracking",
                 "TrackingData"
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "TrackingUnitTests",
             dependencies: [
                 "Tracking",
                 "TrackingData",
-                "TrackingTestSupport"
+                "TrackingTestSupport",
+                .product(name: "Money", package: "Money")
             ],
-            path: "Tests/TrackingUnitTests"
+            path: "Tests/TrackingUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "TrackingAcceptanceTests",
@@ -81,7 +102,11 @@ let package = Package(
                 "TrackingDI",
                 "TrackingTestSupport"
             ],
-            path: "Tests/TrackingAcceptanceTests"
+            path: "Tests/TrackingAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

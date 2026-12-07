@@ -1,5 +1,5 @@
-import Session
-import Settings
+public import Session
+public import Settings
 
 /// Fowler, *PoEAA* (2002), Ch. 18 — Gateway: wraps one external system behind a domain-shaped call.
 ///

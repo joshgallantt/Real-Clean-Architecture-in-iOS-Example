@@ -35,7 +35,11 @@ let package = Package(
                 .product(name: "Product", package: "Product"),
                 "SearchHistory"
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "SearchHistory",
@@ -44,7 +48,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI", "Data", "TestSupport"],
-            sources: ["Domain"]
+            sources: ["Domain"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "SearchHistoryData",
@@ -55,7 +63,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["Domain", "DI", "TestSupport"],
-            sources: ["Data"]
+            sources: ["Data"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "SearchHistoryDI",
@@ -64,7 +76,11 @@ let package = Package(
                 "SearchHistoryData",
                 .product(name: "Session", package: "Session")
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "SearchHistoryUnitTests",
@@ -72,7 +88,11 @@ let package = Package(
                 "SearchHistory",
                 .product(name: "Product", package: "Product")
             ],
-            path: "Tests/SearchHistoryUnitTests"
+            path: "Tests/SearchHistoryUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "SearchHistoryAcceptanceTests",
@@ -84,7 +104,11 @@ let package = Package(
                 .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product")
             ],
-            path: "Tests/SearchHistoryAcceptanceTests"
+            path: "Tests/SearchHistoryAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

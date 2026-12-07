@@ -21,12 +21,20 @@ let package = Package(
             dependencies: [
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing")
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "SnapshotTestSupportUnitTests",
             dependencies: ["SnapshotTestSupport"],
-            path: "Tests/SnapshotTestSupportUnitTests"
+            path: "Tests/SnapshotTestSupportUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

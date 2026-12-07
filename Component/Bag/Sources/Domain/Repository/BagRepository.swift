@@ -1,4 +1,4 @@
-import Combine
+public import Combine
 
 /// Martin, *Clean Architecture* (2017), Ch. 11 — Dependency Inversion Principle.
 ///

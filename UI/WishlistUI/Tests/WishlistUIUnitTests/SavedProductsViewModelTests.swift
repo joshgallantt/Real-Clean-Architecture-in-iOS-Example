@@ -9,6 +9,7 @@ import Wishlist
 import WishlistTestSupport
 @testable import WishlistUI
 @testable import WishlistUITestSupport
+import SnackbarUI
 
 @MainActor
 @Suite("A list of saved ids, filled in from the catalog")

@@ -1,4 +1,4 @@
-import Bag
+public import Bag
 
 @MainActor
 public final class SpySetBagItemUseCase: SetBagItemUseCase {

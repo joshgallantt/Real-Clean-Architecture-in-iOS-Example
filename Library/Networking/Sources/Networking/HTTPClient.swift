@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum HTTPClientError: Error, Equatable, Sendable {
     case transport

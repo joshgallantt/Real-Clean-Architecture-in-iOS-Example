@@ -1,12 +1,12 @@
-import SwiftUI
-import Bag
-import Order
-import Product
-import AuthUI
+public import SwiftUI
+public import Bag
+public import Order
+public import Product
+public import AuthUI
 import OrderUI
-import SheetUI
-import SnackbarUI
-import Tracking
+public import SheetUI
+public import SnackbarUI
+public import Tracking
 import TrackingUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's views and

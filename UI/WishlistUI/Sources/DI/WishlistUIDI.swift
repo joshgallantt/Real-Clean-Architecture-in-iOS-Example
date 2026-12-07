@@ -1,14 +1,14 @@
-import SwiftUI
-import Product
-import Session
-import Settings
-import Wishlist
-import AuthUI
-import SnackbarUI
-import WishlistUI
-import ProductActionsUIDI
-import StockAlertUIDI
-import Tracking
+public import SwiftUI
+public import Product
+public import Session
+public import Settings
+public import Wishlist
+public import AuthUI
+public import SnackbarUI
+public import WishlistUI
+public import ProductActionsUIDI
+public import StockAlertUIDI
+public import Tracking
 import TrackingUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view

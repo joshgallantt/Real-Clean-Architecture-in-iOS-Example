@@ -42,7 +42,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI"],
-            sources: ["UI", "Navigation"]
+            sources: ["UI", "Navigation"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "StockAlertUIDI",
@@ -55,7 +59,11 @@ let package = Package(
                 .product(name: "SnackbarUI", package: "SnackbarUI"),
                 .product(name: "ProductActionsUIDI", package: "ProductActionsUI")
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "StockAlertUIAcceptanceTests",
@@ -68,9 +76,14 @@ let package = Package(
                 "StockAlertUITestSupport",
                 "StockAlertUI",
                 .product(name: "StockAlert", package: "StockAlert"),
-                .product(name: "Product", package: "Product")
+                .product(name: "Product", package: "Product"),
+                .product(name: "SnackbarUI", package: "SnackbarUI")
             ],
-            path: "Tests/StockAlertUIAcceptanceTests"
+            path: "Tests/StockAlertUIAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "StockAlertUITestSupport",
@@ -78,7 +91,11 @@ let package = Package(
                 "StockAlertUI",
                 .product(name: "Product", package: "Product")
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "StockAlertUIUnitTests",
@@ -92,9 +109,14 @@ let package = Package(
                 "StockAlertUITestSupport",
                 "StockAlertUI",
                 .product(name: "StockAlert", package: "StockAlert"),
-                .product(name: "Product", package: "Product")
+                .product(name: "Product", package: "Product"),
+                .product(name: "SnackbarUI", package: "SnackbarUI")
             ],
-            path: "Tests/StockAlertUIUnitTests"
+            path: "Tests/StockAlertUIUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

@@ -1,4 +1,4 @@
-import Order
+public import Order
 
 @MainActor
 public final class SpyPlaceOrderUseCase: PlaceOrderUseCase {

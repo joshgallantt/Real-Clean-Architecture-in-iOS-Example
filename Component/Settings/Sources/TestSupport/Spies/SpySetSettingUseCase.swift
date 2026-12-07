@@ -1,4 +1,4 @@
-import Settings
+public import Settings
 
 @MainActor
 public final class SpySetSettingUseCase: SetSettingUseCase {

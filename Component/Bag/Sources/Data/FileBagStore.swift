@@ -1,6 +1,6 @@
-import Foundation
-import Bag
-import Session
+public import Foundation
+public import Bag
+public import Session
 
 public struct FileBagStore: BagStore, @unchecked Sendable {
     private let directory: URL

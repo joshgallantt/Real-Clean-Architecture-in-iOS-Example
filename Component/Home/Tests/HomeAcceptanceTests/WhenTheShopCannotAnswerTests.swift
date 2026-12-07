@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import Product
+import Home
 
 @MainActor
 @Suite("When the shop cannot answer", .serialized)

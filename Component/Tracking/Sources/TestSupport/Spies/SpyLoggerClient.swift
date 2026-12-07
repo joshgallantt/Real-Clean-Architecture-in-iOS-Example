@@ -1,5 +1,5 @@
 import Synchronization
-import TrackingData
+public import TrackingData
 
 /// The log a test reads back: exactly what the unified log would have been handed, as text.
 public final class SpyLoggerClient: LoggerClient {

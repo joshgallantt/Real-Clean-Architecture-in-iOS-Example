@@ -1,4 +1,4 @@
-import Product
+public import Product
 
 /// Records that it was asked, as well as answering. The merge of two copies,
 /// one of which counted its calls and one of which did not — and the count is

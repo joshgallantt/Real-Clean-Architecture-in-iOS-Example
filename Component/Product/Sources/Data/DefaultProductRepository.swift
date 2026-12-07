@@ -1,5 +1,5 @@
 import Networking
-import Product
+public import Product
 
 /// Evans, *Domain-Driven Design* (2003), Ch. 6 — Repositories. Fowler, *PoEAA* (2002), Ch. 13 —
 /// Repository: it keeps and hands back aggregates and decides nothing about what they mean.

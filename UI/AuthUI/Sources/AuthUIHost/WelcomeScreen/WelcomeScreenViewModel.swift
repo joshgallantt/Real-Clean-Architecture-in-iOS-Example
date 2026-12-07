@@ -1,5 +1,5 @@
-import Foundation
-import Tracking
+public import Foundation
+public import Tracking
 
 @MainActor
 @Observable

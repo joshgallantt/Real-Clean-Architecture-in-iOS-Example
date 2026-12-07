@@ -1,11 +1,11 @@
-import SwiftUI
-import SearchUI
-import Product
-import SearchHistory
-import SnackbarUI
-import WishlistUIDI
-import ProductActionsUIDI
-import Tracking
+public import SwiftUI
+public import SearchUI
+public import Product
+public import SearchHistory
+public import SnackbarUI
+public import WishlistUIDI
+public import ProductActionsUIDI
+public import Tracking
 import TrackingUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view

@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 
 private struct SnackbarHostModifier: ViewModifier {
     let presenter: SnackbarPresenter

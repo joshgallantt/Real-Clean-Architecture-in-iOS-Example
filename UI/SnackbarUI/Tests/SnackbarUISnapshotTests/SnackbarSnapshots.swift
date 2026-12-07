@@ -3,6 +3,7 @@ import SnapshotTestSupport
 import SwiftUI
 import Testing
 @testable import SnackbarUIDI
+import SnapshotTesting
 
 @MainActor
 @Test("A snackbar shows what happened and offers a way to undo it")

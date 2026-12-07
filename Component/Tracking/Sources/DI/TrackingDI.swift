@@ -1,5 +1,5 @@
-import Tracking
-import TrackingData
+public import Tracking
+public import TrackingData
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: wiring, and nothing else. The
 /// composition root chooses the clients and the consent source; everything else receives use

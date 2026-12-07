@@ -1,7 +1,7 @@
-import Bag
-import Combine
+public import Bag
+public import Combine
 import Foundation
-import Product
+public import Product
 import ProductTestSupport
 
 /// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: only two things are faked —

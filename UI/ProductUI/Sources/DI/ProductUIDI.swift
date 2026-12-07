@@ -1,9 +1,9 @@
-import SwiftUI
-import Product
+public import SwiftUI
+public import Product
 import ProductUI
-import OrderUIDI
-import ProductActionsUIDI
-import Tracking
+public import OrderUIDI
+public import ProductActionsUIDI
+public import Tracking
 import TrackingUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view

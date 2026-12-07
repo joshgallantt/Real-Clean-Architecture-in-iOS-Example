@@ -1,5 +1,5 @@
-import Money
-import Product
+public import Money
+public import Product
 
 /// Evans, *Domain-Driven Design* (2003), Ch. 9 — Making Implicit Concepts Explicit: one thing the
 /// shop changed about a bag since its shopper last saw it. Each way the shop can change its mind is

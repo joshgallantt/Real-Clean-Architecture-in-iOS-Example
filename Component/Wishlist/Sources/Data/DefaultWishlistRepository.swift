@@ -1,7 +1,7 @@
-import Combine
+public import Combine
 import Foundation
-import Session
-import Wishlist
+public import Session
+public import Wishlist
 
 @MainActor
 /// Evans, *Domain-Driven Design* (2003) — Repositories. Fowler, *PoEAA* (2002) — Repository: it

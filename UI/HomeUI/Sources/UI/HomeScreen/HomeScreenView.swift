@@ -1,7 +1,7 @@
-import SwiftUI
+public import SwiftUI
 import Home
-import Product
-import Tracking
+public import Product
+public import Tracking
 import TrackingUI
 
 public struct HomeScreenView: View {

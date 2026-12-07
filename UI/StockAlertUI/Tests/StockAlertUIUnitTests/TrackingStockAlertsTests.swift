@@ -9,6 +9,7 @@ import TrackingUI
 import StockAlertTestSupport
 @testable import StockAlertUI
 @testable import StockAlertUITestSupport
+import StockAlert
 
 @MainActor
 @Suite("What the stock alerts list tells the shop")

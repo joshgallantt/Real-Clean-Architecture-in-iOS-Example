@@ -1,5 +1,5 @@
-import Tracking
-import TrackingData
+public import Tracking
+public import TrackingData
 
 /// An answer decided by the test: what the person has said so far, and what they will say if asked.
 @MainActor

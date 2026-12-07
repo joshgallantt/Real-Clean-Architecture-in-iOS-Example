@@ -30,7 +30,11 @@ let package = Package(
             dependencies: [
                 "Home"
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "Home",
@@ -39,7 +43,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI", "TestSupport"],
-            sources: ["Domain"]
+            sources: ["Domain"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "HomeDI",
@@ -47,7 +55,11 @@ let package = Package(
                 "Home",
                 .product(name: "Product", package: "Product")
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "HomeUnitTests",
@@ -56,7 +68,11 @@ let package = Package(
                 "Home",
                 .product(name: "Product", package: "Product")
             ],
-            path: "Tests/HomeUnitTests"
+            path: "Tests/HomeUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "HomeAcceptanceTests",
@@ -66,7 +82,11 @@ let package = Package(
                 "HomeDI",
                 .product(name: "Product", package: "Product")
             ],
-            path: "Tests/HomeAcceptanceTests"
+            path: "Tests/HomeAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

@@ -1,4 +1,4 @@
-import Combine
+public import Combine
 
 public struct DefaultObserveBagUseCase: ObserveBagUseCase {
     private let repository: BagRepository

@@ -1,4 +1,4 @@
-import AccountUI
+public import AccountUI
 
 /// Records where the account screen asked to go.
 ///

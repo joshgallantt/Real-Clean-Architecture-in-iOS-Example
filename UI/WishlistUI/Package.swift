@@ -51,7 +51,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI"],
-            sources: ["UI", "Navigation"]
+            sources: ["UI", "Navigation"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "WishlistUIDI",
@@ -68,7 +72,11 @@ let package = Package(
                 .product(name: "ProductActionsUIDI", package: "ProductActionsUI"),
                 .product(name: "StockAlertUIDI", package: "StockAlertUI")
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "WishlistUIAcceptanceTests",
@@ -81,9 +89,14 @@ let package = Package(
                 "WishlistUITestSupport",
                 "WishlistUI",
                 .product(name: "Wishlist", package: "Wishlist"),
-                .product(name: "Product", package: "Product")
+                .product(name: "Product", package: "Product"),
+                .product(name: "SnackbarUI", package: "SnackbarUI")
             ],
-            path: "Tests/WishlistUIAcceptanceTests"
+            path: "Tests/WishlistUIAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "WishlistUITestSupport",
@@ -93,7 +106,11 @@ let package = Package(
                 .product(name: "Product", package: "Product"),
                 .product(name: "Session", package: "Session")
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "WishlistUIUnitTests",
@@ -112,9 +129,14 @@ let package = Package(
                 .product(name: "Wishlist", package: "Wishlist"),
                 .product(name: "Product", package: "Product"),
                 .product(name: "Session", package: "Session"),
-                .product(name: "Settings", package: "Settings")
+                .product(name: "Settings", package: "Settings"),
+                .product(name: "SnackbarUI", package: "SnackbarUI")
             ],
-            path: "Tests/WishlistUIUnitTests"
+            path: "Tests/WishlistUIUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "WishlistUISnapshotTests",
@@ -129,7 +151,11 @@ let package = Package(
                 .product(name: "Product", package: "Product"),
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
-            path: "Tests/WishlistUISnapshotTests"
+            path: "Tests/WishlistUISnapshotTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

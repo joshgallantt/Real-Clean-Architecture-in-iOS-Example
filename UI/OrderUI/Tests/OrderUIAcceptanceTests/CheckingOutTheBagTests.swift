@@ -7,6 +7,12 @@ import Order
 import Product
 @testable import OrderUI
 @testable import OrderUITestSupport
+import AuthUITestSupport
+import Bag
+import BagTestSupport
+import OrderTestSupport
+import SnackbarUI
+import SnackbarUITestSupport
 
 @MainActor
 @Suite("Checking out the bag", .serialized)

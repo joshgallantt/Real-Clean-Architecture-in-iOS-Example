@@ -1,5 +1,5 @@
 import Foundation
-import Product
+public import Product
 
 /// Martin, *Clean Architecture* (2017), Ch. 11 — Dependency Inversion Principle: the feature
 /// declares the moves it needs; the app layer conforms. The feature never learns what a destination

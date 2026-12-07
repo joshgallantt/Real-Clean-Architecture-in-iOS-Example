@@ -1,5 +1,5 @@
 import Money
-import Session
+public import Session
 
 /// Martin, *Clean Architecture* (2017), Ch. 22 — The Clean Architecture: "These use cases
 /// orchestrate the flow of data to and from the entities." Three steps in order — may they, does it

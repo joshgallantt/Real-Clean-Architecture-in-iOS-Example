@@ -1,6 +1,6 @@
 import Foundation
-import Session
-import SessionData
+public import Session
+public import SessionData
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: wiring, and nothing else. It
 /// is the only thing that knows the concrete types, so it is the only thing that has to change when

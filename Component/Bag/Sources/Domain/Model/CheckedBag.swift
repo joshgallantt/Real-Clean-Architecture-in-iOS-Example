@@ -1,4 +1,4 @@
-import Product
+public import Product
 
 /// Evans, *Domain-Driven Design* (2003), Ch. 5 — Value Objects: a bag held against what the shop
 /// says now. What was asked and what was answered, the bag as it truthfully is, and everything that

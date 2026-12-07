@@ -1,6 +1,6 @@
-import Foundation
-import Product
-import Tracking
+public import Foundation
+public import Product
+public import Tracking
 import TrackingUI
 
 @MainActor

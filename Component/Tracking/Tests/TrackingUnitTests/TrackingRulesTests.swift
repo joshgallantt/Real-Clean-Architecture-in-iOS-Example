@@ -1,6 +1,7 @@
 import Testing
 import Tracking
 import TrackingTestSupport
+import Foundation
 
 @MainActor
 @Suite("The rules about what is worth reporting")

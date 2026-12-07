@@ -1,6 +1,6 @@
-import Foundation
-import Networking
-import Product
+public import Foundation
+public import Networking
+public import Product
 
 public struct DummyJSONProductClient: ProductClient {
     private let httpClient: HTTPClient

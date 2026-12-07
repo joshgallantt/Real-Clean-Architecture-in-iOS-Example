@@ -25,7 +25,11 @@ let package = Package(
                 .product(name: "Product", package: "Product"),
                 .product(name: "Money", package: "Money")
             ],
-            path: "Sources/TrackingUI"
+            path: "Sources/TrackingUI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "TrackingUIUnitTests",
@@ -36,7 +40,11 @@ let package = Package(
                 .product(name: "Product", package: "Product"),
                 .product(name: "Money", package: "Money")
             ],
-            path: "Tests/TrackingUIUnitTests"
+            path: "Tests/TrackingUIUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

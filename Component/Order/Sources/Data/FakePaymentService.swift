@@ -1,6 +1,6 @@
 import Foundation
-import Money
-import Order
+public import Money
+public import Order
 
 /// Martin, *Clean Architecture* (2017), Ch. 22 — The Clean Architecture: the adapter behind
 /// `PaymentService`, and the only thing in the app that would change on the day there is a real

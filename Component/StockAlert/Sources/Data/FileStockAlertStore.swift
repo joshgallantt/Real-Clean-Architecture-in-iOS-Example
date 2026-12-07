@@ -1,6 +1,6 @@
-import Foundation
-import Session
-import StockAlert
+public import Foundation
+public import Session
+public import StockAlert
 
 public struct FileStockAlertStore: StockAlertStore, @unchecked Sendable {
     private let directory: URL

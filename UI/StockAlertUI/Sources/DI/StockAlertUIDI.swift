@@ -1,10 +1,10 @@
-import SwiftUI
+public import SwiftUI
 import Product
-import StockAlert
-import SnackbarUI
-import StockAlertUI
-import ProductActionsUIDI
-import Tracking
+public import StockAlert
+public import SnackbarUI
+public import StockAlertUI
+public import ProductActionsUIDI
+public import Tracking
 import TrackingUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view

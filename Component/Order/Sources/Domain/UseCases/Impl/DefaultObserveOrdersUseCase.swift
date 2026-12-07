@@ -1,4 +1,4 @@
-import Combine
+public import Combine
 
 public struct DefaultObserveOrdersUseCase: ObserveOrdersUseCase {
     private let repository: OrderRepository

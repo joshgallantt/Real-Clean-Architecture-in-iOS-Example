@@ -1,6 +1,6 @@
-import Foundation
+public import Foundation
 import Money
-import Product
+public import Product
 
 extension Product {
     /// The union of the four variants that had grown separately: one exposed

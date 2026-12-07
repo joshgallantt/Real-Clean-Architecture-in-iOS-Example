@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 
 public struct OnboardingScreenView: View {
     private let onFinish: () -> Void

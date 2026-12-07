@@ -1,5 +1,5 @@
 import Foundation
-import Product
+public import Product
 
 /// Evans, *Domain-Driven Design* (2003) — Aggregates: the root, enforcing its own invariants on the
 /// way in — each product once, newest first. Unlike a bag it keeps no prices: a shopper saves

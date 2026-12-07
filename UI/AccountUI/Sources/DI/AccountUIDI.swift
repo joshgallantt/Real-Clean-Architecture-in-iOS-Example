@@ -1,8 +1,8 @@
-import SwiftUI
-import AccountUI
-import Session
-import AuthUIDI
-import Tracking
+public import SwiftUI
+public import AccountUI
+public import Session
+public import AuthUIDI
+public import Tracking
 import TrackingUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view

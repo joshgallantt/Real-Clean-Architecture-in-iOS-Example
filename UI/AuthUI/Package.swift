@@ -32,7 +32,11 @@ let package = Package(
         .target(
             name: "AuthUI",
             dependencies: [],
-            path: "Sources/AuthUI"
+            path: "Sources/AuthUI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "AuthUIDI",
@@ -45,7 +49,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["AuthUI"],
-            sources: ["AuthUIHost", "AuthUIDI"]
+            sources: ["AuthUIHost", "AuthUIDI"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "AuthUITestSupport",
@@ -53,7 +61,11 @@ let package = Package(
                 .product(name: "Session", package: "Session"),
                 "AuthUI",
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "AuthUIUnitTests",
@@ -67,7 +79,11 @@ let package = Package(
                 .product(name: "Session", package: "Session"),
                 .product(name: "SheetUI", package: "SheetUI")
             ],
-            path: "Tests/AuthUIUnitTests"
+            path: "Tests/AuthUIUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "AuthUISnapshotTests",
@@ -80,7 +96,11 @@ let package = Package(
                 .product(name: "SessionTestSupport", package: "Session"),
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
-            path: "Tests/AuthUISnapshotTests"
+            path: "Tests/AuthUISnapshotTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

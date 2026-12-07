@@ -1,4 +1,4 @@
-import Session
+public import Session
 
 /// Martin, *Clean Architecture* (2017), Ch. 20 — Business Rules: requiring a signed-in shopper for a
 /// favorites setting is not something the aggregate can decide for itself — it needs the session —

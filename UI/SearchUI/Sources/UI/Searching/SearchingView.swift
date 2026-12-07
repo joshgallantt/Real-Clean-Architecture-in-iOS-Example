@@ -1,7 +1,8 @@
-import SwiftUI
-import Product
-import Tracking
+public import SwiftUI
+public import Product
+public import Tracking
 import TrackingUI
+import SearchHistory
 
 public struct SearchingView: View {
     @Environment(\.trackingContext) private var trackingContext

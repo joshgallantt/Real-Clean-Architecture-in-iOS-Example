@@ -3,6 +3,7 @@ import SnapshotTestSupport
 import SwiftUI
 import Testing
 @testable import ProductUI
+import SnapshotTesting
 
 @MainActor
 @Test("A product card shows the title, the brand and the price")

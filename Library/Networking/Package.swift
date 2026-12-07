@@ -16,7 +16,11 @@ let package = Package(
         .target(
             name: "Networking",
             dependencies: [],
-            path: "Sources/Networking"
+            path: "Sources/Networking",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

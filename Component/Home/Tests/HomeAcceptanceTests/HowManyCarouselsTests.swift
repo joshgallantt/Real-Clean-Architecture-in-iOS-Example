@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import Product
+import Home
 
 @MainActor
 @Suite("How many carousels, and which categories")

@@ -1,9 +1,9 @@
 import Combine
 import Foundation
-import Bag
-import BagData
-import Product
-import Session
+public import Bag
+public import BagData
+public import Product
+public import Session
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: wiring, and nothing else. It
 /// is the only thing that knows the concrete types, so it is the only thing that has to change when

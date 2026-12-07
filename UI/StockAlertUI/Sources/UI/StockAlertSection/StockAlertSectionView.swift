@@ -1,7 +1,7 @@
-import SwiftUI
-import Product
+public import SwiftUI
+public import Product
 import ProductUI
-import Tracking
+public import Tracking
 import TrackingUI
 
 /// The shopper's stock alerts as another screen shows them: a row of what they asked to be told

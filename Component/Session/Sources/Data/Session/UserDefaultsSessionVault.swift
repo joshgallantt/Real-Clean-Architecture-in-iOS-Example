@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct UserDefaultsSessionVault: SessionVault, @unchecked Sendable {
     private let defaults: UserDefaults

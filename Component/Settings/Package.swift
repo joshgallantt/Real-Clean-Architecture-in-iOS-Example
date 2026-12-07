@@ -33,7 +33,11 @@ let package = Package(
             dependencies: [
                 "Settings"
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "Settings",
@@ -42,7 +46,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI", "Data", "TestSupport"],
-            sources: ["Domain"]
+            sources: ["Domain"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "SettingsData",
@@ -52,7 +60,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["Domain", "DI", "TestSupport"],
-            sources: ["Data"]
+            sources: ["Data"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "SettingsDI",
@@ -61,7 +73,11 @@ let package = Package(
                 "SettingsData",
                 .product(name: "Session", package: "Session")
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "SettingsUnitTests",
@@ -70,7 +86,11 @@ let package = Package(
                 "Settings",
                 .product(name: "Session", package: "Session")
             ],
-            path: "Tests/SettingsUnitTests"
+            path: "Tests/SettingsUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "SettingsAcceptanceTests",
@@ -81,7 +101,11 @@ let package = Package(
                 "SettingsData",
                 .product(name: "Session", package: "Session")
             ],
-            path: "Tests/SettingsAcceptanceTests"
+            path: "Tests/SettingsAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

@@ -1,7 +1,7 @@
-import SwiftUI
-import Product
+public import SwiftUI
+public import Product
 import ProductUI
-import Tracking
+public import Tracking
 import TrackingUI
 
 public struct CatalogResultsView: View {

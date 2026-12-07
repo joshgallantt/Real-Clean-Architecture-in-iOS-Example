@@ -36,7 +36,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI", "Data", "TestSupport"],
-            sources: ["Domain"]
+            sources: ["Domain"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "ProductData",
@@ -47,7 +51,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["Domain", "DI", "TestSupport"],
-            sources: ["Data"]
+            sources: ["Data"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "ProductTestSupport",
@@ -55,17 +63,29 @@ let package = Package(
                 "Product",
                 .product(name: "Money", package: "Money")
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "ProductDI",
             dependencies: ["Product", "ProductData"],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "ProductUnitTests",
             dependencies: ["Product"],
-            path: "Tests/ProductUnitTests"
+            path: "Tests/ProductUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "ProductAcceptanceTests",
@@ -76,7 +96,11 @@ let package = Package(
                 "ProductData",
                 .product(name: "Money", package: "Money")
             ],
-            path: "Tests/ProductAcceptanceTests"
+            path: "Tests/ProductAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

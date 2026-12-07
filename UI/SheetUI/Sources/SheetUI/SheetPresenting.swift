@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 
 @MainActor
 /// Martin, *Clean Architecture* (2017), Ch. 11 — Dependency Inversion Principle; Fowler, *PoEAA*

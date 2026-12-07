@@ -1,5 +1,5 @@
 import Foundation
-import Product
+public import Product
 
 /// Evans, *Domain-Driven Design* (2003) — Aggregates: the root, owning what "lately" means — the
 /// same search again moves to the top rather than repeating, and only the last handful are kept.

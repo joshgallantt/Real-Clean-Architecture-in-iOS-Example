@@ -1,5 +1,5 @@
-import Foundation
-import Session
+public import Foundation
+public import Session
 
 public struct UserDefaultsSearchHistoryStore: SearchHistoryStore, @unchecked Sendable {
     private let defaults: UserDefaults

@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public protocol SessionVault: Sendable {
     func read() -> Data?

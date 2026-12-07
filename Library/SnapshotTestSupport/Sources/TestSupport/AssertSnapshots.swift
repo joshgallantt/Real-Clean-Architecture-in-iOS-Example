@@ -1,5 +1,5 @@
-import SnapshotTesting
-import SwiftUI
+public import SnapshotTesting
+public import SwiftUI
 
 @MainActor
 public func assertSnapshots<Content: View>(

@@ -1,10 +1,10 @@
 import Combine
-import Foundation
-import Bag
+public import Foundation
+public import Bag
 import Money
-import Product
-import Settings
-import Tracking
+public import Product
+public import Settings
+public import Tracking
 import TrackingUI
 
 @MainActor

@@ -1,7 +1,7 @@
-import Foundation
-import Product
-import SearchHistory
-import Tracking
+public import Foundation
+public import Product
+public import SearchHistory
+public import Tracking
 import TrackingUI
 
 @MainActor

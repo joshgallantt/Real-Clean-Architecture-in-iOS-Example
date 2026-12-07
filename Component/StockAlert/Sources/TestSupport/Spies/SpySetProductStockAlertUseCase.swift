@@ -1,5 +1,5 @@
-import Product
-import StockAlert
+public import Product
+public import StockAlert
 
 /// `onSuccess` is how a test makes a product with an alert start reading as having one. The real use
 /// case writes through a repository that publishes what it kept, so anything observing it has heard

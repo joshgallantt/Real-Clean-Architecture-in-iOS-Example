@@ -1,6 +1,6 @@
-import Foundation
-import Session
-import Settings
+public import Foundation
+public import Session
+public import Settings
 
 public struct FileSettingsStore: SettingsStore, @unchecked Sendable {
     private let directory: URL

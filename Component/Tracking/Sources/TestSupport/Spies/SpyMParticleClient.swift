@@ -1,5 +1,5 @@
 import Synchronization
-import TrackingData
+public import TrackingData
 
 public final class SpyMParticleClient: MParticleClient {
     private let logged = Mutex<[MParticleEventDTO]>([])

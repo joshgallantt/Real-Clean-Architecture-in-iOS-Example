@@ -10,6 +10,7 @@ import Money
 import Product
 @testable import ProductActionsUI
 @testable import ProductActionsUITestSupport
+import SnackbarUI
 
 @MainActor
 @Suite("The bag button")

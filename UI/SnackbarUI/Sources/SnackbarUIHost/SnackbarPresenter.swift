@@ -1,5 +1,5 @@
-import SwiftUI
-import SnackbarUI
+public import SwiftUI
+public import SnackbarUI
 
 @MainActor
 @Observable

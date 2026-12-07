@@ -1,5 +1,5 @@
-import Product
-import SearchHistory
+public import Product
+public import SearchHistory
 
 @MainActor
 public final class SpyRecordSearchUseCase: RecordSearchUseCase {

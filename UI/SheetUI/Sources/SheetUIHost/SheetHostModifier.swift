@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 
 private struct SheetHostModifier: ViewModifier {
     @Bindable var presenter: SheetPresenter

@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 /// Fowler, *PoEAA* (2002) — Money: a quantity is inseparable from its currency, and is counted in
 /// the smallest whole unit so arithmetic is exact rather than approximate.

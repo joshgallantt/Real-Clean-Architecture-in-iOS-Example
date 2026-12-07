@@ -1,6 +1,6 @@
-import Foundation
-import Order
-import Session
+public import Foundation
+public import Order
+public import Session
 
 public struct FileOrderStore: OrderStore, @unchecked Sendable {
     private let directory: URL

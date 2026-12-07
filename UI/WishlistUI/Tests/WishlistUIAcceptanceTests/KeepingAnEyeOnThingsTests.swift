@@ -4,6 +4,8 @@ import ProductTestSupport
 import Testing
 import Product
 @testable import WishlistUI
+import SnackbarUI
+import SnackbarUITestSupport
 
 @MainActor
 @Suite("Keeping an eye on things", .serialized)

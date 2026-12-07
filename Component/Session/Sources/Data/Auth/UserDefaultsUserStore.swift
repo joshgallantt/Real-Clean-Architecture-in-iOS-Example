@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct UserDefaultsUserStore: UserStore, @unchecked Sendable {
     private let defaults: UserDefaults

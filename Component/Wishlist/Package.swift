@@ -35,7 +35,11 @@ let package = Package(
                 .product(name: "Product", package: "Product"),
                 "Wishlist"
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "Wishlist",
@@ -45,7 +49,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI", "Data", "TestSupport"],
-            sources: ["Domain"]
+            sources: ["Domain"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "WishlistData",
@@ -56,7 +64,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["Domain", "DI", "TestSupport"],
-            sources: ["Data"]
+            sources: ["Data"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "WishlistDI",
@@ -65,7 +77,11 @@ let package = Package(
                 "WishlistData",
                 .product(name: "Session", package: "Session")
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "WishlistUnitTests",
@@ -73,7 +89,11 @@ let package = Package(
                 "Wishlist",
                 .product(name: "Product", package: "Product")
             ],
-            path: "Tests/WishlistUnitTests"
+            path: "Tests/WishlistUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "WishlistAcceptanceTests",
@@ -86,7 +106,11 @@ let package = Package(
                 .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product")
             ],
-            path: "Tests/WishlistAcceptanceTests"
+            path: "Tests/WishlistAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

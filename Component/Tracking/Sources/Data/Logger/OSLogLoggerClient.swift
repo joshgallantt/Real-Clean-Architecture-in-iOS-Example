@@ -1,4 +1,4 @@
-import os
+public import os
 
 /// Apple, *Logging* — `Logger`: the unified log, under a category of its own, so the event stream
 /// can be watched in Console or Xcode with `category:Tracking`.

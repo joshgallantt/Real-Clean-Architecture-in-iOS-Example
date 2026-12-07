@@ -35,7 +35,11 @@ let package = Package(
                 .product(name: "Product", package: "Product"),
                 "StockAlert"
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "StockAlert",
@@ -45,7 +49,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI", "Data", "TestSupport"],
-            sources: ["Domain"]
+            sources: ["Domain"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "StockAlertData",
@@ -56,7 +64,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["Domain", "DI", "TestSupport"],
-            sources: ["Data"]
+            sources: ["Data"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "StockAlertDI",
@@ -66,7 +78,11 @@ let package = Package(
                 .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product")
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "StockAlertUnitTests",
@@ -74,7 +90,11 @@ let package = Package(
                 "StockAlert",
                 .product(name: "Product", package: "Product")
             ],
-            path: "Tests/StockAlertUnitTests"
+            path: "Tests/StockAlertUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "StockAlertAcceptanceTests",
@@ -87,7 +107,11 @@ let package = Package(
                 .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product")
             ],
-            path: "Tests/StockAlertAcceptanceTests"
+            path: "Tests/StockAlertAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

@@ -1,5 +1,5 @@
-import Combine
-import Settings
+public import Combine
+public import Settings
 
 /// A working double, not a store of canned answers: a successful write updates
 /// the same settings stream the screen observes, exactly as the real repository

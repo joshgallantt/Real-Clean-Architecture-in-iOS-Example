@@ -1,7 +1,7 @@
-import SwiftUI
-import Session
-import SheetUI
-import Tracking
+public import SwiftUI
+public import Session
+public import SheetUI
+public import Tracking
 import TrackingUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view

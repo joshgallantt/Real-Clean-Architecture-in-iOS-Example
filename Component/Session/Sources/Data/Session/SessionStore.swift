@@ -1,5 +1,5 @@
-import Combine
-import Session
+public import Combine
+public import Session
 
 @MainActor
 /// Fowler, *PoEAA* (2002) — Gateway: wraps one external system behind a domain-shaped call.

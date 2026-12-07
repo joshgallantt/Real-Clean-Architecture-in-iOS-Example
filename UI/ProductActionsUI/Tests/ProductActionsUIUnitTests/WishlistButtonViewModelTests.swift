@@ -8,6 +8,8 @@ import TrackingTestSupport
 import Product
 import WishlistTestSupport
 @testable import ProductActionsUI
+import SnackbarUI
+import Wishlist
 
 @MainActor
 @Suite("The wishlist heart")

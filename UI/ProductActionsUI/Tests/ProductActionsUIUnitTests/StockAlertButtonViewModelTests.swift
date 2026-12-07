@@ -8,6 +8,8 @@ import Tracking
 import TrackingTestSupport
 import Product
 @testable import ProductActionsUI
+import SnackbarUI
+import StockAlert
 
 @MainActor
 @Suite("The stock alert bell")

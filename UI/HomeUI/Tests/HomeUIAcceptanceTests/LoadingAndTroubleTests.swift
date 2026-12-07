@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import Product
 @testable import HomeUITestSupport
+import Home
 
 @MainActor
 @Suite("Loading and trouble", .serialized)

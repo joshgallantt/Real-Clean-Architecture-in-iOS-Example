@@ -1,6 +1,6 @@
-import Foundation
+public import Foundation
 import CryptoKit
-import Session
+public import Session
 
 public struct FakeAuthClient: AuthClient {
     private let userStore: UserStore

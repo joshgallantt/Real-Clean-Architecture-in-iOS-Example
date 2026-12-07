@@ -1,8 +1,8 @@
-import Combine
+public import Combine
 import Foundation
 import Product
-import SearchHistory
-import Session
+public import SearchHistory
+public import Session
 
 @MainActor
 /// Evans, *Domain-Driven Design* (2003) — Repositories. Fowler, *PoEAA* (2002) — Repository: it

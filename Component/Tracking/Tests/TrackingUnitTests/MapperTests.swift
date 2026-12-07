@@ -2,6 +2,8 @@ import Testing
 import Tracking
 import TrackingTestSupport
 @testable import TrackingData
+import Foundation
+import Money
 
 @Suite("An event, in Firebase's words")
 struct FirebaseEventMapperTests {

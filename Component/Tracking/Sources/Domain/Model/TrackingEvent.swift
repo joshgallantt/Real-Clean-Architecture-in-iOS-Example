@@ -1,4 +1,4 @@
-import Money
+public import Money
 
 /// Evans, *Domain-Driven Design* (2003), Ch. 8 — Domain Events: something a shopper saw or did, said
 /// in terms no analytics vendor owns — what it is called, where it happened, what it was about, and

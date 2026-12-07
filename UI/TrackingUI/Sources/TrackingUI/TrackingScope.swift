@@ -1,5 +1,5 @@
-import SwiftUI
-import Tracking
+public import SwiftUI
+public import Tracking
 
 /// Where in the view tree a view is, as far as tracking is concerned: nowhere yet, on a screen, in a
 /// list on a screen, or at a position in that list. Each level is set by the view that knows it —

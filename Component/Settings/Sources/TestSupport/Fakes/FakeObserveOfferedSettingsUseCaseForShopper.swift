@@ -1,5 +1,5 @@
-import Combine
-import Settings
+public import Combine
+public import Settings
 
 /// Derives what is on offer the way the app does, from a shopper's settings and
 /// whether they are signed in, rather than being handed a list.

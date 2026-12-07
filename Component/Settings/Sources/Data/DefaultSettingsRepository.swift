@@ -1,7 +1,7 @@
-import Combine
+public import Combine
 import Foundation
-import Session
-import Settings
+public import Session
+public import Settings
 
 @MainActor
 /// Evans, *Domain-Driven Design* (2003), Ch. 6 — Repositories. Fowler, *PoEAA* (2002), Ch. 13 —

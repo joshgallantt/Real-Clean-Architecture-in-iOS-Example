@@ -1,5 +1,5 @@
-import Combine
-import Order
+public import Combine
+public import Order
 
 @MainActor
 public final class StubObserveOrdersUseCase: ObserveOrdersUseCase {

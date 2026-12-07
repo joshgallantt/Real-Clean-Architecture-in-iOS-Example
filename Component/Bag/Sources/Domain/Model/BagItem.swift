@@ -1,6 +1,6 @@
-import Foundation
-import Money
-import Product
+public import Foundation
+public import Money
+public import Product
 
 /// Evans, *Domain-Driven Design* (2003), Ch. 6 — Aggregates: inside the `Bag` boundary, and holding
 /// another aggregate by identity alone. What a product is called and looks like belongs to the

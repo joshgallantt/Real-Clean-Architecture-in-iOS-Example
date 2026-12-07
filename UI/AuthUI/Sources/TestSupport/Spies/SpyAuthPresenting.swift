@@ -1,4 +1,4 @@
-import AuthUI
+public import AuthUI
 
 @MainActor
 /// Answers the prompt the way the shopper would, and records having been asked.

@@ -1,5 +1,5 @@
-import SwiftUI
-import SheetUI
+public import SwiftUI
+public import SheetUI
 import TrackingUI
 
 @MainActor

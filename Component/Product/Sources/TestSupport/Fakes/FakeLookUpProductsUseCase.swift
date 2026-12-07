@@ -1,5 +1,5 @@
 import Money
-import Product
+public import Product
 import Synchronization
 
 /// A shop with stock, which can be made to run out of a thing or to be

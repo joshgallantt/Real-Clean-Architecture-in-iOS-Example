@@ -1,5 +1,5 @@
-import Foundation
-import Product
+public import Foundation
+public import Product
 
 /// Evans, *Domain-Driven Design* (2003) — Aggregates: holds another aggregate by identity alone.
 ///

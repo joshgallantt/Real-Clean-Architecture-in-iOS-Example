@@ -1,4 +1,4 @@
-import Session
+public import Session
 
 @MainActor
 public final class SpyLoginUseCase: LoginUseCase {

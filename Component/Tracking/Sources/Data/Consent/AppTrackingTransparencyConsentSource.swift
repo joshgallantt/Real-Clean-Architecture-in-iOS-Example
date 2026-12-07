@@ -1,5 +1,5 @@
 import AppTrackingTransparency
-import Tracking
+public import Tracking
 
 /// Apple, *App Tracking Transparency*: the system prompt, and the answer the person gave it.
 ///

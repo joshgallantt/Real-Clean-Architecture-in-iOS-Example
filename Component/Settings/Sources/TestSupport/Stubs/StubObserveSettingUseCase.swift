@@ -1,5 +1,5 @@
-import Combine
-import Settings
+public import Combine
+public import Settings
 
 /// Says whether each setting is on, and can be told a shopper has changed one. A setting it has not
 /// been told is off is on, which is what every setting that shows a section is worth untouched.

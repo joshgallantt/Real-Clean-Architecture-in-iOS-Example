@@ -7,6 +7,7 @@ import Tracking
 import TrackingTestSupport
 import Product
 @testable import SearchUI
+import SnackbarUI
 
 @MainActor
 @Suite("The search tab")

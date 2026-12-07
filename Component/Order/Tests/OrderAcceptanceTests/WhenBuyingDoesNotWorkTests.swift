@@ -3,6 +3,7 @@ import Foundation
 import Testing
 import Money
 import Order
+import OrderData
 
 @MainActor
 @Suite("When buying does not work")

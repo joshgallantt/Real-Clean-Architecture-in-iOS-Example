@@ -1,4 +1,4 @@
-import Money
+public import Money
 
 /// What an element was about. Every item has an id and a name — a report needs both — and is
 /// either something on the shelf or something that is not: a category, a past search, an order.

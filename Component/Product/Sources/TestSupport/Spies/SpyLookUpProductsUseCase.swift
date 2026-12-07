@@ -1,4 +1,4 @@
-import Product
+public import Product
 
 /// Answers whatever it was told to, and remembers what it was asked. Kept apart
 /// from `FakeLookUpProductsUseCase` deliberately: this one is about the answer, that one is

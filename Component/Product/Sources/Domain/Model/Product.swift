@@ -1,4 +1,4 @@
-import Money
+public import Money
 
 /// Evans, *Domain-Driven Design* (2003) — Entities.
 ///

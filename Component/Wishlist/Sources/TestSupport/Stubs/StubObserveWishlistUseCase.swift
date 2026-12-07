@@ -1,5 +1,5 @@
-import Combine
-import Wishlist
+public import Combine
+public import Wishlist
 
 @MainActor
 public final class StubObserveWishlistUseCase: ObserveWishlistUseCase {

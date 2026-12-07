@@ -1,4 +1,4 @@
-import Product
+public import Product
 
 /// Martin, *Clean Architecture* (2017), Ch. 20 — Business Rules: application work — it reads the bag
 /// and asks another component's use case about it. What the answer means for the bag is not decided

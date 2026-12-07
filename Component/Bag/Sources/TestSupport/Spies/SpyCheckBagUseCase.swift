@@ -1,4 +1,4 @@
-import Bag
+public import Bag
 
 /// Answers with what a test says the shop said, and counts how often it was asked.
 @MainActor

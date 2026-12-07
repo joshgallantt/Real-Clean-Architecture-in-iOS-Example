@@ -1,4 +1,4 @@
-import Tracking
+public import Tracking
 
 /// Records each tap as the event it would become.
 @MainActor

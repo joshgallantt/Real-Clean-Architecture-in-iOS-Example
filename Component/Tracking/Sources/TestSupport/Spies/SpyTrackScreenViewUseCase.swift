@@ -1,4 +1,4 @@
-import Tracking
+public import Tracking
 
 /// Records each screen view as the event it would become. It applies none of the use case's rules.
 @MainActor

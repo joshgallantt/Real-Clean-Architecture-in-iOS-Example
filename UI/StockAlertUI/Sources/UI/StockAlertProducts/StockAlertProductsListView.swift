@@ -1,7 +1,7 @@
-import SwiftUI
-import Product
+public import SwiftUI
+public import Product
 import ProductUI
-import Tracking
+public import Tracking
 import TrackingUI
 
 /// What the stock alerts row's View All opens: the same products, all of them, in the grid every

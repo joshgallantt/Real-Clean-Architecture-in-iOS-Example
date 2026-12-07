@@ -1,4 +1,4 @@
-import Combine
+public import Combine
 
 public struct DefaultObserveSettingUseCase: ObserveSettingUseCase {
     private let repository: SettingsRepository

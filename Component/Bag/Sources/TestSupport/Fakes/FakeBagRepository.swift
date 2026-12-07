@@ -1,5 +1,5 @@
-import Bag
-import Combine
+public import Bag
+public import Combine
 
 /// A fake in Meszaros' sense: a working implementation, unfit for production.
 /// It keeps the bag in memory rather than on disk, so a journey can put things

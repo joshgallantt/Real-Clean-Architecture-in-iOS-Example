@@ -1,10 +1,10 @@
 import Combine
-import Foundation
-import Product
-import SnackbarUI
-import Wishlist
+public import Foundation
+public import Product
+public import SnackbarUI
+public import Wishlist
 import ProductUI
-import Tracking
+public import Tracking
 
 @MainActor
 @Observable

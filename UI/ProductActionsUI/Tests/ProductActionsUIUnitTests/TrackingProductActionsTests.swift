@@ -13,6 +13,8 @@ import StockAlertTestSupport
 import WishlistTestSupport
 @testable import ProductActionsUI
 @testable import ProductActionsUITestSupport
+import SnackbarUI
+import Wishlist
 
 @MainActor
 @Suite("What the product buttons tell the shop")

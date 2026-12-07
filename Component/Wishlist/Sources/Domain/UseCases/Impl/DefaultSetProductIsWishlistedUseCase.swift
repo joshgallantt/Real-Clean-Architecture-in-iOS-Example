@@ -1,5 +1,5 @@
-import Product
-import Session
+public import Product
+public import Session
 
 /// Martin, *Clean Architecture* (2017), Ch. 20 — Business Rules: requiring a signed-in shopper is
 /// not something a wishlist can decide for itself — it needs the session — so the rule lives in the

@@ -1,12 +1,12 @@
-import SwiftUI
-import Bag
-import Product
-import StockAlert
-import Wishlist
-import AuthUI
-import SnackbarUI
-import Tracking
-import ProductActionsUI
+public import SwiftUI
+public import Bag
+public import Product
+public import StockAlert
+public import Wishlist
+public import AuthUI
+public import SnackbarUI
+public import Tracking
+public import ProductActionsUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds the buttons more than
 /// one feature needs. A heart, a bag and a bell appear on product cards, on the details screen, in

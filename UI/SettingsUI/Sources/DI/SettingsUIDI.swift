@@ -1,7 +1,7 @@
-import SwiftUI
-import Settings
+public import SwiftUI
+public import Settings
 import SettingsUI
-import Tracking
+public import Tracking
 import TrackingUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view

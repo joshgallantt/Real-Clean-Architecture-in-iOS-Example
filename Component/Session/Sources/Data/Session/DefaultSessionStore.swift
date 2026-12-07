@@ -1,7 +1,7 @@
 import Foundation
-import Combine
+public import Combine
 import OSLog
-import Session
+public import Session
 
 @MainActor
 public final class DefaultSessionStore: SessionStore {

@@ -1,5 +1,5 @@
-import Combine
-import Session
+public import Combine
+public import Session
 
 /// A spy rather than a stub: it answers *and* records that it was asked.
 ///

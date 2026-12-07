@@ -1,6 +1,6 @@
 import Foundation
-import Money
-import Product
+public import Money
+public import Product
 
 /// Evans, *Domain-Driven Design* (2003), Ch. 6 — Aggregates: the aggregate root, and the only door in. Its
 /// invariants are enforced by the initialiser rather than promised in prose — one line per product,

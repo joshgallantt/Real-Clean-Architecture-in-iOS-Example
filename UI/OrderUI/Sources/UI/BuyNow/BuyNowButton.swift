@@ -1,5 +1,5 @@
-import SwiftUI
-import Tracking
+public import SwiftUI
+public import Tracking
 import TrackingUI
 import UIKit
 

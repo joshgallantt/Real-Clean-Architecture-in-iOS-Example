@@ -2,6 +2,7 @@ import SnapshotTestSupport
 import SwiftUI
 import Testing
 @testable import OnboardingUI
+import SnapshotTesting
 
 /// What a screen looks like is the one thing neither other tier can check. An
 /// acceptance test says the shopper got where they were going; a unit test says

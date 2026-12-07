@@ -1,8 +1,9 @@
-import SwiftUI
+public import SwiftUI
 import UIKit
-import Product
-import Tracking
+public import Product
+public import Tracking
 import TrackingUI
+import Money
 
 public struct BagScreenView: View {
     let viewModel: BagScreenViewModel

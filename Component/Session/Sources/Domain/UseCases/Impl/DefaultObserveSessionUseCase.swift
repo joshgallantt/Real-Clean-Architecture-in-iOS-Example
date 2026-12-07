@@ -1,4 +1,4 @@
-import Combine
+public import Combine
 
 public struct DefaultObserveSessionUseCase: ObserveSessionUseCase {
     let sessionRepository: SessionRepository

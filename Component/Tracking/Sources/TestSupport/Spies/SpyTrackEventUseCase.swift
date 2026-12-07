@@ -1,4 +1,4 @@
-import Tracking
+public import Tracking
 
 /// What a view model reported, so its test can say exactly which event it built. It applies none
 /// of the shared rules.

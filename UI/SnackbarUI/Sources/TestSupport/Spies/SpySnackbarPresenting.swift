@@ -1,4 +1,4 @@
-import SnackbarUI
+public import SnackbarUI
 
 /// A spy: it presents, and records what it presented.
 ///

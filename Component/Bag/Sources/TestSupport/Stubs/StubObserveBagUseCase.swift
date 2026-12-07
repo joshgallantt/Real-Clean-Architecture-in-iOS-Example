@@ -1,5 +1,5 @@
-import Bag
-import Combine
+public import Bag
+public import Combine
 
 @MainActor
 public final class StubObserveBagUseCase: ObserveBagUseCase {

@@ -1,4 +1,4 @@
-import Home
+public import Home
 
 @MainActor
 public final class SpyDrawHomeFeedUseCase: DrawHomeFeedUseCase {

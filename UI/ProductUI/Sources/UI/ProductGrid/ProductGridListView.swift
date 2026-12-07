@@ -1,6 +1,6 @@
-import SwiftUI
-import Product
-import Tracking
+public import SwiftUI
+public import Product
+public import Tracking
 import TrackingUI
 
 public struct ProductGridListView: View {

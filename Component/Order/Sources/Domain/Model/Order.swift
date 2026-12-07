@@ -1,5 +1,5 @@
-import Foundation
-import Money
+public import Foundation
+public import Money
 
 /// Evans, *Domain-Driven Design* (2003), Ch. 5 — Entities: "An object defined primarily by its
 /// identity is called an ENTITY." Two orders holding the same lines for the same money are still

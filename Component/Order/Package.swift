@@ -39,7 +39,11 @@ let package = Package(
                 .product(name: "Money", package: "Money"),
                 "Order"
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "Order",
@@ -50,7 +54,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["DI", "Data", "TestSupport"],
-            sources: ["Domain"]
+            sources: ["Domain"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "OrderData",
@@ -62,7 +70,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["Domain", "DI", "TestSupport"],
-            sources: ["Data"]
+            sources: ["Data"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "OrderDI",
@@ -71,7 +83,11 @@ let package = Package(
                 "OrderData",
                 .product(name: "Session", package: "Session")
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "OrderUnitTests",
@@ -82,7 +98,11 @@ let package = Package(
                 .product(name: "Product", package: "Product"),
                 .product(name: "Money", package: "Money")
             ],
-            path: "Tests/OrderUnitTests"
+            path: "Tests/OrderUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "OrderAcceptanceTests",
@@ -97,7 +117,11 @@ let package = Package(
                 .product(name: "Session", package: "Session"),
                 .product(name: "Money", package: "Money")
             ],
-            path: "Tests/OrderAcceptanceTests"
+            path: "Tests/OrderAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

@@ -1,5 +1,5 @@
-import Combine
-import Settings
+public import Combine
+public import Settings
 
 @MainActor
 public final class SpyObserveOfferedSettingsUseCase: ObserveOfferedSettingsUseCase {

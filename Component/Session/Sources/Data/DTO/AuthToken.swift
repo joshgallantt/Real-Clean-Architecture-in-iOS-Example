@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct AuthToken: Equatable, Sendable {
     public let value: String

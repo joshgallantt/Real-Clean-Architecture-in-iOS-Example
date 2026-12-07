@@ -12,6 +12,7 @@ import Order
 import Product
 @testable import OrderUI
 @testable import OrderUITestSupport
+import SnackbarUI
 
 @MainActor
 @Suite("Buy Now")

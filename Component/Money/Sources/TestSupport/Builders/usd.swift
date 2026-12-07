@@ -1,5 +1,5 @@
-import Foundation
-import Money
+public import Foundation
+public import Money
 
 /// An amount in dollars, for a test that cares about the number and not the
 /// currency.

@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 import OnboardingUI
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view

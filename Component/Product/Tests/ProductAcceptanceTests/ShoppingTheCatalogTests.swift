@@ -1,6 +1,7 @@
 import Testing
 import Money
 import Product
+import Foundation
 
 @Suite("Shopping the catalog")
 /// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: a whole feature wired as the

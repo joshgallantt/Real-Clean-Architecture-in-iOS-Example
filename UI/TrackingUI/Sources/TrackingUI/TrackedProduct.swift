@@ -1,6 +1,6 @@
-import Money
-import Product
-import Tracking
+public import Money
+public import Product
+public import Tracking
 
 /// How a product becomes something the shop can measure, said once for presentation and shared by
 /// every screen that shows a product — a card, a page, a bag line, an order — where each would

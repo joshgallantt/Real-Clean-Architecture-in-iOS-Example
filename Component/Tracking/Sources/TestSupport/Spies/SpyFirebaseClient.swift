@@ -1,5 +1,5 @@
 import Synchronization
-import TrackingData
+public import TrackingData
 
 public final class SpyFirebaseClient: FirebaseClient {
     private let logged = Mutex<[FirebaseEventDTO]>([])

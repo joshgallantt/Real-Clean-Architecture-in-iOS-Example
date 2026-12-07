@@ -1,5 +1,5 @@
-import Combine
-import StockAlert
+public import Combine
+public import StockAlert
 
 @MainActor
 public final class StubObserveStockAlertsUseCase: ObserveStockAlertsUseCase {

@@ -5,6 +5,7 @@ import SwiftUI
 import Testing
 import Tracking
 import TrackingTestSupport
+import SnapshotTesting
 @testable import HomeUI
 @testable import HomeUITestSupport
 

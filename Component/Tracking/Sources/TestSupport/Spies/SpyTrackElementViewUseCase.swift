@@ -1,4 +1,4 @@
-import Tracking
+public import Tracking
 
 /// Records each view as the event it would become, so a view model test says exactly which element,
 /// about which item, where, in one `==`. It applies none of the shared rules.

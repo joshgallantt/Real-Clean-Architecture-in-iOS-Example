@@ -1,5 +1,6 @@
 import Testing
 import Tracking
+import TrackingData
 
 @MainActor
 @Suite("A shopper who has not agreed to be tracked is not")

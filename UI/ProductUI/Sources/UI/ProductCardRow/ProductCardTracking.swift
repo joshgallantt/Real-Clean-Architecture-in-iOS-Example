@@ -1,5 +1,5 @@
-import Product
-import Tracking
+public import Product
+public import Tracking
 import TrackingUI
 
 /// What every list of product cards reports, said once. Home's carousels, the search grid and the

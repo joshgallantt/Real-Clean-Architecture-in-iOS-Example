@@ -1,7 +1,7 @@
 import Combine
-import Foundation
-import Settings
-import Tracking
+public import Foundation
+public import Settings
+public import Tracking
 
 @MainActor
 @Observable

@@ -1,6 +1,6 @@
-import SwiftUI
+public import SwiftUI
 import Product
-import Tracking
+public import Tracking
 import TrackingUI
 
 public struct SearchTabScreenView: View {

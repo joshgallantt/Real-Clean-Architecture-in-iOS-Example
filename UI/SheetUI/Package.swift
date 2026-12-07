@@ -29,12 +29,20 @@ let package = Package(
             dependencies: [
                 "SheetUI"
             ],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "SheetUI",
             dependencies: [],
-            path: "Sources/SheetUI"
+            path: "Sources/SheetUI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "SheetUIDI",
@@ -44,7 +52,11 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["SheetUI", "TestSupport"],
-            sources: ["SheetUIHost", "SheetUIDI"]
+            sources: ["SheetUIHost", "SheetUIDI"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

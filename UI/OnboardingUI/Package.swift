@@ -25,12 +25,20 @@ let package = Package(
             dependencies: [],
             path: "Sources",
             exclude: ["DI"],
-            sources: ["UI"]
+            sources: ["UI"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "OnboardingUIDI",
             dependencies: ["OnboardingUI"],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "OnboardingUISnapshotTests",
@@ -38,7 +46,11 @@ let package = Package(
                 "OnboardingUI",
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
-            path: "Tests/OnboardingUISnapshotTests"
+            path: "Tests/OnboardingUISnapshotTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

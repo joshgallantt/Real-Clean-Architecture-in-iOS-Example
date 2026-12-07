@@ -1,5 +1,5 @@
-import Product
-import Wishlist
+public import Product
+public import Wishlist
 
 /// `onSuccess` is how a test makes a saved product start reading as saved. The real use case writes
 /// through a repository that publishes what it kept, so anything observing it has heard before the

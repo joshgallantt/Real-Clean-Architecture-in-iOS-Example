@@ -1,9 +1,9 @@
 import Combine
-import Foundation
-import Bag
-import Product
-import SnackbarUI
-import Tracking
+public import Foundation
+public import Bag
+public import Product
+public import SnackbarUI
+public import Tracking
 import TrackingUI
 
 @MainActor

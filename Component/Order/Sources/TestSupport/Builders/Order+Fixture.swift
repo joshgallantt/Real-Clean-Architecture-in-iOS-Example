@@ -1,8 +1,9 @@
 import Money
 import MoneyTestSupport
-import Order
+public import Order
 import Product
 import ProductTestSupport
+import Foundation
 
 extension Order {
     public static func fixture(lines: [OrderLine]? = nil) -> Order {

@@ -1,4 +1,4 @@
-import Product
+public import Product
 
 /// Answers differently per category, for a screen that draws several at once.
 @MainActor

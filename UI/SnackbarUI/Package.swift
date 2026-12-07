@@ -27,19 +27,31 @@ let package = Package(
         .target(
             name: "SnackbarUI",
             dependencies: [],
-            path: "Sources/SnackbarUI"
+            path: "Sources/SnackbarUI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "SnackbarUITestSupport",
             dependencies: ["SnackbarUI"],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "SnackbarUIDI",
             dependencies: ["SnackbarUI"],
             path: "Sources",
             exclude: ["SnackbarUI", "TestSupport"],
-            sources: ["SnackbarUIHost", "SnackbarUIDI"]
+            sources: ["SnackbarUIHost", "SnackbarUIDI"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "SnackbarUISnapshotTests",
@@ -48,7 +60,11 @@ let package = Package(
                 "SnackbarUIDI",
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
-            path: "Tests/SnackbarUISnapshotTests"
+            path: "Tests/SnackbarUISnapshotTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

@@ -1,6 +1,7 @@
 import Money
 import Product
 import ProductTestSupport
+import Foundation
 
 /// A builder rather than a fixture: each test sets only the field it cares
 /// about and inherits the rest, so no test is reading data another test owns.

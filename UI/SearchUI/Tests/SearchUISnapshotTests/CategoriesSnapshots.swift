@@ -3,6 +3,7 @@ import SnapshotTestSupport
 import SwiftUI
 import Testing
 @testable import SearchUI
+import SnapshotTesting
 
 @MainActor
 @Test("The categories list offers every category, and a way to see everything")

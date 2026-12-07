@@ -1,5 +1,5 @@
-import Product
-import StockAlert
+public import Product
+public import StockAlert
 
 /// Answers whatever it was told to, and counts how often it was asked.
 @MainActor

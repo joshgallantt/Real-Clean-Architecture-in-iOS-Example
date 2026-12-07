@@ -1,5 +1,5 @@
-import Money
-import Product
+public import Money
+public import Product
 
 /// Evans, *Domain-Driven Design* (2003), Ch. 6 — Aggregates: inside the `Order` boundary, holding
 /// another aggregate by identity alone. What a product is called and looks like belongs to the

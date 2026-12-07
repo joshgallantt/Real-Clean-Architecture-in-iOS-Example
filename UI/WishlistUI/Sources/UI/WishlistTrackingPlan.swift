@@ -1,4 +1,4 @@
-import Tracking
+public import Tracking
 
 /// The tracking plan for the wishlist tab and the full list of faves it opens: their screens, what
 /// can be touched on them, and the list itself — named once.

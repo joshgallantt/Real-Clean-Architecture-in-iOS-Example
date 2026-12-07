@@ -1,5 +1,5 @@
-import Session
-import StockAlert
+public import Session
+public import StockAlert
 
 /// Fowler, *PoEAA* (2002) — Gateway: wraps one external system behind a domain-shaped call.
 ///

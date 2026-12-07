@@ -1,5 +1,6 @@
 import Testing
 import Tracking
+import TrackingData
 
 @MainActor
 @Suite("What a shopper sees and does is reported as it happened, in order, with where")

@@ -1,5 +1,5 @@
-import Combine
-import Product
+public import Combine
+public import Product
 
 public struct DefaultObserveProductIsWishlistedUseCase: ObserveProductIsWishlistedUseCase {
     private let repository: WishlistRepository

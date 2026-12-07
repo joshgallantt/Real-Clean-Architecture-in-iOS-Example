@@ -6,6 +6,7 @@ import SnapshotTestSupport
 import SwiftUI
 import Testing
 @testable import SettingsUI
+import SnapshotTesting
 
 /// The doubles come from a TestSupport module rather than a second copy here.
 /// Xcode refuses a test target that depends on another test target, so code two

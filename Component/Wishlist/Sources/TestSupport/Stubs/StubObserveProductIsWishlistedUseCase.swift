@@ -1,6 +1,6 @@
-import Combine
-import Product
-import Wishlist
+public import Combine
+public import Product
+public import Wishlist
 
 @MainActor
 public final class StubObserveProductIsWishlistedUseCase: ObserveProductIsWishlistedUseCase {

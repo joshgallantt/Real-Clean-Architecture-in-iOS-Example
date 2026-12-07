@@ -1,5 +1,5 @@
-import Combine
-import Session
+public import Combine
+public import Session
 
 /// Martin, *Clean Architecture* (2017), Ch. 20 — Business Rules: which settings a shopper is offered
 /// needs the session, so it is not something `Settings` can answer for itself.

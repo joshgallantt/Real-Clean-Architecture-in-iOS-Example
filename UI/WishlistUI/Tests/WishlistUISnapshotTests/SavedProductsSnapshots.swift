@@ -9,6 +9,7 @@ import TrackingTestSupport
 import WishlistTestSupport
 @testable import WishlistUI
 @testable import WishlistUITestSupport
+import SnapshotTesting
 
 @MainActor
 @Test("A shopper who has saved nothing is told what saving is for")

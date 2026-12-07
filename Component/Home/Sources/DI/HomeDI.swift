@@ -1,5 +1,5 @@
-import Home
-import Product
+public import Home
+public import Product
 
 /// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: wiring, and nothing else. Home
 /// takes the two Product use cases already resolved rather than a repository — Home owns no storage

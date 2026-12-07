@@ -1,4 +1,4 @@
-import Combine
+public import Combine
 
 public struct DefaultObserveWishlistUseCase: ObserveWishlistUseCase {
     private let repository: WishlistRepository

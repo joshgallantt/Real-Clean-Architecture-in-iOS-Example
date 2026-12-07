@@ -2,6 +2,7 @@ import Foundation
 import ProductTestSupport
 import Testing
 import Product
+import Home
 
 @MainActor
 @Suite("What counts as a carousel")

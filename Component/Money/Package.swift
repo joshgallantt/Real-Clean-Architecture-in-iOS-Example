@@ -20,23 +20,39 @@ let package = Package(
         .target(
             name: "MoneyTestSupport",
             dependencies: ["Money"],
-            path: "Sources/TestSupport"
+            path: "Sources/TestSupport",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "Money",
             dependencies: [],
             path: "Sources",
-            sources: ["Domain"]
+            sources: ["Domain"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "MoneyUnitTests",
             dependencies: ["Money"],
-            path: "Tests/MoneyUnitTests"
+            path: "Tests/MoneyUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "MoneyAcceptanceTests",
             dependencies: ["Money"],
-            path: "Tests/MoneyAcceptanceTests"
+            path: "Tests/MoneyAcceptanceTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

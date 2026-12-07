@@ -1,5 +1,5 @@
-import Combine
-import Session
+public import Combine
+public import Session
 
 /// Stand-ins for the Session component's use cases, published so that every
 /// package whose tests need somebody signed in shares one definition.

@@ -1,5 +1,5 @@
-import Money
-import Order
+public import Money
+public import Order
 import Synchronization
 
 /// Whoever takes the money, standing still: it answers however it was told to

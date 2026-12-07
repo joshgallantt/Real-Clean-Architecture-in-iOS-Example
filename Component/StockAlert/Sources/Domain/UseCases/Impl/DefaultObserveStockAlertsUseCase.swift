@@ -1,4 +1,4 @@
-import Combine
+public import Combine
 
 public struct DefaultObserveStockAlertsUseCase: ObserveStockAlertsUseCase {
     private let repository: StockAlertRepository

@@ -1,6 +1,6 @@
-import SwiftUI
-import Product
-import Tracking
+public import SwiftUI
+public import Product
+public import Tracking
 import TrackingUI
 
 /// The categories, with All Products at the top. Each row is placed at its position in the list —

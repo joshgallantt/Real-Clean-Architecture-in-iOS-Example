@@ -1,4 +1,4 @@
-import Money
+public import Money
 
 /// Evans, *Domain-Driven Design* (2003), Ch. 5 — Services: an operation the business needs that
 /// belongs to no entity or value object, declared in the domain and satisfied outside it.

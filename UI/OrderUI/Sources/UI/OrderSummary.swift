@@ -1,5 +1,6 @@
 import Foundation
-import Order
+public import Order
+import Money
 
 /// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: what an order looks
 /// like in words. It lives here rather than on the aggregate because a headless order has no use

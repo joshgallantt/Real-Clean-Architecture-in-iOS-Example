@@ -1,5 +1,5 @@
-import SheetUI
-import SwiftUI
+public import SheetUI
+public import SwiftUI
 
 @MainActor
 public final class SpySheetPresenting: SheetPresenting {

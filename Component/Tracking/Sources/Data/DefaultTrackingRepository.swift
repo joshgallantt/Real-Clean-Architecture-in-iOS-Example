@@ -1,4 +1,4 @@
-import Tracking
+public import Tracking
 
 /// Evans, *Domain-Driven Design* (2003), Ch. 6 — Repositories: it maps every event into each
 /// client's shape and hands it over, and decides nothing about what the event means.

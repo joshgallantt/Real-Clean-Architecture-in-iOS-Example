@@ -33,11 +33,16 @@ let package = Package(
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingUI", package: "TrackingUI"),
                 .product(name: "Product", package: "Product"),
+                .product(name: "Money", package: "Money"),
                 .product(name: "Kingfisher", package: "Kingfisher")
             ],
             path: "Sources",
             exclude: ["DI"],
-            sources: ["UI"]
+            sources: ["UI"],
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .target(
             name: "ProductUIDI",
@@ -49,7 +54,11 @@ let package = Package(
                 .product(name: "OrderUIDI", package: "OrderUI"),
                 .product(name: "ProductActionsUIDI", package: "ProductActionsUI")
             ],
-            path: "Sources/DI"
+            path: "Sources/DI",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "ProductUIUnitTests",
@@ -61,7 +70,11 @@ let package = Package(
                 "ProductUI",
                 .product(name: "Product", package: "Product")
             ],
-            path: "Tests/ProductUIUnitTests"
+            path: "Tests/ProductUIUnitTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         ),
         .testTarget(
             name: "ProductUISnapshotTests",
@@ -72,7 +85,11 @@ let package = Package(
                 .product(name: "Money", package: "Money"),
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
-            path: "Tests/ProductUISnapshotTests"
+            path: "Tests/ProductUISnapshotTests",
+            swiftSettings: [
+                .enableUpcomingFeature("MemberImportVisibility"),
+                .enableUpcomingFeature("InternalImportsByDefault")
+            ]
         )
     ]
 )

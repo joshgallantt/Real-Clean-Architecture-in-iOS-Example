@@ -1,4 +1,4 @@
-import Product
+public import Product
 
 public struct DefaultRecordSearchUseCase: RecordSearchUseCase {
     private let repository: SearchHistoryRepository

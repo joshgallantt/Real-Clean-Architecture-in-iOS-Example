@@ -1,4 +1,4 @@
-import Tracking
+public import Tracking
 
 @MainActor
 public final class SpyTrackingRepository: TrackingRepository {

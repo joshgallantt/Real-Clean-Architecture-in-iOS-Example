@@ -1,6 +1,7 @@
-import SwiftUI
-import Tracking
+public import SwiftUI
+public import Tracking
 import TrackingUI
+import Session
 
 public struct AccountScreenView: View {
     @Environment(\.trackingContext) private var trackingContext

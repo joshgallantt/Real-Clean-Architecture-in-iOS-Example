@@ -1,4 +1,4 @@
-import Product
+public import Product
 
 /// Evans, Ch. 2 — Ubiquitous Language: the user's own words for this rule — "pick random categories
 /// until 5 can be shown".

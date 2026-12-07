@@ -1,4 +1,4 @@
-import Product
+public import Product
 
 /// Asking the catalog is part of the rule, not something a screen does on its behalf — the same
 /// arrangement `CheckBagUseCase` and `PlaceOrderUseCase` have.

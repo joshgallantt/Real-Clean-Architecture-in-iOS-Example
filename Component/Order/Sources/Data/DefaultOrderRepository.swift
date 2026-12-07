@@ -1,8 +1,8 @@
-import Combine
+public import Combine
 import Foundation
 import OSLog
-import Order
-import Session
+public import Order
+public import Session
 
 @MainActor
 /// Evans, *Domain-Driven Design* (2003), Ch. 6 — Repositories. Fowler, *PoEAA* (2002), Ch. 13 —

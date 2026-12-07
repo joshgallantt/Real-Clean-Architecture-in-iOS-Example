@@ -1,5 +1,5 @@
-import Combine
-import StockAlert
+public import Combine
+public import StockAlert
 
 /// A fake in Meszaros' sense: a working implementation, unfit for production. It keeps the alerts
 /// in memory, so the real use cases genuinely read, apply and save. `whenItCannotKeep` is the one

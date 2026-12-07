@@ -1,8 +1,9 @@
-import SwiftUI
+public import SwiftUI
 import Tracking
 import TrackingUI
-import Product
+public import Product
 import Kingfisher
+import Money
 
 public struct ProductDetailsScreen: View {
     @State private var viewModel: ProductDetailsViewModel

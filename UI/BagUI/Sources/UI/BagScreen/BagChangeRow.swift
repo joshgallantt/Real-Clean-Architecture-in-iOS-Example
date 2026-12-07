@@ -1,5 +1,6 @@
 import Bag
 import Product
+import Money
 
 /// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: one thing that
 /// changed since the shopper last viewed their bag, already put into words.

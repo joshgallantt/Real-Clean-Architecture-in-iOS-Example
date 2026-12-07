@@ -9,6 +9,7 @@ import StockAlert
 import StockAlertTestSupport
 @testable import StockAlertUI
 @testable import StockAlertUITestSupport
+import SnackbarUI
 
 @MainActor
 @Suite("A list built from what the shop says about a shopper's stock alerts")

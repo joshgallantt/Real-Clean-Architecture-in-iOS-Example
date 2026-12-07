@@ -1,6 +1,6 @@
-import Combine
+public import Combine
 import Foundation
-import Session
+public import Session
 
 /// Evans, *Domain-Driven Design* (2003) — Repositories. Fowler, *PoEAA* (2002) — Repository: it
 /// keeps and hands back aggregates and decides nothing about what they mean.

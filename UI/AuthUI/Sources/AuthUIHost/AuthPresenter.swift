@@ -1,8 +1,8 @@
 import SwiftUI
-import Session
-import SheetUI
-import AuthUI
-import Tracking
+public import Session
+public import SheetUI
+public import AuthUI
+public import Tracking
 
 @MainActor
 public final class AuthPresenter: AuthPresenting {
