@@ -1,0 +1,8 @@
+{
+  "kind": "pattern",
+  "in": ["Component/*/Sources/Domain/**/*.swift"],
+  "pattern": "\\b(URLSession|URLRequest|FileManager|UserDefaults|NSPersistentContainer|ModelContext|NotificationCenter)\\b",
+  "message": "The domain names `{match}`, which is infrastructure. Put it behind a repository protocol declared in the domain, and implement that protocol in the component's Data target.",
+  "bad": ["let stored = UserDefaults.standard.bool(forKey: key)"],
+  "good": ["let stored = await settings.isEnabled(feature)"]
+}

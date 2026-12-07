@@ -1,0 +1,41 @@
+{
+  "mode": "solo",
+  "oracle": [
+    "**/Tests/*AcceptanceTests/**"
+  ],
+  "one_way": [
+    {
+      "paths": [
+        "Component/Bag/Sources/Data/DTO/**",
+        "Component/Order/Sources/Data/DTO/**",
+        "Component/Wishlist/Sources/Data/DTO/**",
+        "Component/Settings/Sources/Data/DTO/**",
+        "Component/StockAlert/Sources/Data/DTO/**",
+        "Component/Session/Sources/Data/DTO/SessionSnapshotDTO.swift",
+        "Component/Session/Sources/Data/DTO/StoredUser.swift"
+      ],
+      "why": "this is the shape of what a shopper has saved on their device: the bag, orders, wishlist, settings, stock alerts, accounts and the session; a build that writes it differently cannot read what the last one wrote"
+    },
+    {
+      "paths": [
+        "Component/Bag/Sources/Data/FileBagStore.swift",
+        "Component/Order/Sources/Data/FileOrderStore.swift",
+        "Component/Wishlist/Sources/Data/FileWishlistStore.swift",
+        "Component/Settings/Sources/Data/FileSettingsStore.swift",
+        "Component/StockAlert/Sources/Data/FileStockAlertStore.swift"
+      ],
+      "why": "these choose the folder, the file name per owner and the encoding of each saved file, and they read the keys older builds left in the defaults; every shipped build reads what the last one wrote"
+    },
+    {
+      "paths": [
+        "Component/SearchHistory/Sources/Data/UserDefaultsSearchHistoryStore.swift",
+        "Component/Session/Sources/Data/Auth/UserDefaultsUserStore.swift",
+        "Component/Session/Sources/Data/Session/DefaultSessionStore.swift",
+        "Component/Session/Sources/Data/Session/KeychainSessionVault.swift"
+      ],
+      "why": "these hold the key names and encodings of the search history, the accounts and the session in the defaults and the Keychain; changing one signs people out or loses what they typed"
+    }
+  ],
+  "wide": [],
+  "unjudged": []
+}

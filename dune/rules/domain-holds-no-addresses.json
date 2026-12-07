@@ -1,0 +1,21 @@
+{
+  "kind": "pattern",
+  "on": "text",
+  "in": [
+    "**/Sources/Domain/**/*.swift",
+    "**/Domain/**/*.swift"
+  ],
+  "except": [
+    "**/Tests/**",
+    "**/TestSupport/**",
+    "**/*Tests/**"
+  ],
+  "pattern": "https?://",
+  "message": "`{match}` is an address inside the domain. Where something is fetched from, and what somebody else's service calls it, is the data layer's knowledge: the domain would have to change when the service does. Keep the address in the data layer and hand the domain a value it owns.",
+  "bad": [
+    "let backdrop = \"https://images.example.com/genre/28.jpg\""
+  ],
+  "good": [
+    "let backdrop: URL"
+  ]
+}

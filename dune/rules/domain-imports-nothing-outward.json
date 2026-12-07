@@ -1,0 +1,8 @@
+{
+  "kind": "import",
+  "in": ["Component/*/Sources/Domain/**/*.swift"],
+  "refuse": ["UIKit", "AppKit", "WebKit", "Network", "*UI", "*Data"],
+  "message": "The domain imports `{match}`, and dependencies point inward: the domain depends on nothing. Declare what the domain needs as a protocol here and let the data layer or the screen conform to it.",
+  "bad": ["import SwiftUI", "import WishlistData", "@testable import CoreData"],
+  "good": ["import Foundation", "import Money"]
+}

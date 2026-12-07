@@ -1,0 +1,21 @@
+{
+  "kind": "pattern",
+  "in": [
+    "**/*.swift"
+  ],
+  "except": [
+    "**/Tests/**",
+    "**/TestSupport/**",
+    "**/*Tests/**"
+  ],
+  "pattern": "\\b(?:protocol|struct|class|actor)\\s+(?:Default)?(?:Get|Fetch|Load|Query|Retrieve|Read|Find)(?:All)?[A-Z]\\w*UseCase\\b",
+  "message": "`{match}` is named for a query against data. A use case is something the user does or the app does for them: name it for that (browse, view, follow, save), so the list of use cases reads as what the app is for and not as a list of tables.",
+  "bad": [
+    "protocol GetAllLinksUseCase {",
+    "struct DefaultFetchLinkUseCase: FetchLinkUseCase {"
+  ],
+  "good": [
+    "protocol BrowseSavedLinksUseCase {",
+    "protocol ViewLinkUseCase {"
+  ]
+}

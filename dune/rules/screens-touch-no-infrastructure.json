@@ -1,0 +1,8 @@
+{
+  "kind": "pattern",
+  "in": ["UI/*/Sources/**/*.swift"],
+  "pattern": "\\b(URLSession|UserDefaults|FileManager|NSPersistentContainer|ModelContext)\\b",
+  "message": "A screen names `{match}`. A view or view model holds no storage and makes no network call. Ask a use case for it, and take that use case through the initialiser.",
+  "bad": ["let seen = UserDefaults.standard.bool(forKey: \"seen\")"],
+  "good": ["let seen = await hasSeenOnboarding()"]
+}

@@ -40,7 +40,6 @@ let package = Package(
                 .product(name: "TrackingUI", package: "TrackingUI"),
                 .product(name: "Product", package: "Product"),
                 .product(name: "Home", package: "Home"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "ProductUI", package: "ProductUI")
             ],
             path: "Sources",
@@ -53,9 +52,7 @@ let package = Package(
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingUI", package: "TrackingUI"),
                 "HomeUI",
-                .product(name: "Product", package: "Product"),
                 .product(name: "Home", package: "Home"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "WishlistUIDI", package: "WishlistUI"),
                 .product(name: "ProductActionsUIDI", package: "ProductActionsUI")
             ],
@@ -81,8 +78,7 @@ let package = Package(
                 .product(name: "ProductTestSupport", package: "Product"),
                 "HomeUI",
                 .product(name: "Product", package: "Product"),
-                .product(name: "Home", package: "Home"),
-                .product(name: "ProductUI", package: "ProductUI"),
+                .product(name: "Home", package: "Home")
             ],
             path: "Sources/TestSupport"
         ),
@@ -97,8 +93,7 @@ let package = Package(
                 "HomeUI",
                 "HomeUITestSupport",
                 .product(name: "Product", package: "Product"),
-                .product(name: "Home", package: "Home"),
-                .product(name: "Money", package: "Money")
+                .product(name: "Home", package: "Home")
             ],
             path: "Tests/HomeUIUnitTests"
         ),
@@ -111,9 +106,6 @@ let package = Package(
                 "HomeUI",
                 "HomeUITestSupport",
                 .product(name: "Product", package: "Product"),
-                .product(name: "Home", package: "Home"),
-                .product(name: "Money", package: "Money"),
-                .product(name: "ProductUI", package: "ProductUI"),
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
             path: "Tests/HomeUISnapshotTests"

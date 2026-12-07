@@ -77,8 +77,6 @@ let package = Package(
                 .product(name: "BagTestSupport", package: "Bag"),
                 "ProductActionsUI",
                 .product(name: "Session", package: "Session"),
-                "ProductActionsUIDI",
-                .product(name: "Wishlist", package: "Wishlist"),
                 .product(name: "Bag", package: "Bag"),
                 .product(name: "StockAlert", package: "StockAlert"),
                 .product(name: "Product", package: "Product"),
@@ -109,13 +107,9 @@ let package = Package(
                 .product(name: "SnackbarUITestSupport", package: "SnackbarUI"),
                 "ProductActionsUI",
                 "ProductActionsUITestSupport",
-                .product(name: "Wishlist", package: "Wishlist"),
                 .product(name: "Bag", package: "Bag"),
-                .product(name: "StockAlert", package: "StockAlert"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
-                .product(name: "AuthUI", package: "AuthUI"),
-                .product(name: "SnackbarUI", package: "SnackbarUI")
+                .product(name: "Money", package: "Money")
             ],
             path: "Tests/ProductActionsUIUnitTests"
         ),
@@ -129,12 +123,8 @@ let package = Package(
                 .product(name: "Money", package: "Money"),
                 "ProductActionsUI",
                 "ProductActionsUITestSupport",
-                .product(name: "Wishlist", package: "Wishlist"),
                 .product(name: "Bag", package: "Bag"),
-                .product(name: "StockAlert", package: "StockAlert"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "AuthUI", package: "AuthUI"),
-                .product(name: "SnackbarUI", package: "SnackbarUI"),
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
             path: "Tests/ProductActionsUISnapshotTests"

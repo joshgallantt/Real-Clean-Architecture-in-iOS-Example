@@ -1,0 +1,17 @@
+{
+  "kind": "pattern",
+  "in": [
+    "**/Tests/**/*.swift",
+    "**/TestSupport/**/*.swift",
+    "**/*Tests/**/*.swift"
+  ],
+  "pattern": "\\bisIntermittent\\s*:\\s*true\\b|\\.retry\\s*\\(|\\bretryCount\\b|\\bXCTExpectFailure\\b|\\bstrict\\s*:\\s*false\\b",
+  "message": "`{match}` accepts a test that fails some of the time. A test that sometimes fails is either hiding a race in the code or waiting on something it does not control. Find which: make the order of events something the test decides, and fix the race where there is one.",
+  "bad": [
+    "withKnownIssue(isIntermittent: true) { #expect(shown) }",
+    "XCTExpectFailure(\"flaky on CI\", strict: false)"
+  ],
+  "good": [
+    "#expect(await shown.value)"
+  ]
+}

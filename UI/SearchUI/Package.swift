@@ -35,7 +35,6 @@ let package = Package(
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingUI", package: "TrackingUI"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "SearchHistory", package: "SearchHistory"),
                 .product(name: "ProductUI", package: "ProductUI"),
                 .product(name: "SnackbarUI", package: "SnackbarUI")
@@ -51,7 +50,6 @@ let package = Package(
                 .product(name: "TrackingUI", package: "TrackingUI"),
                 "SearchUI",
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "SearchHistory", package: "SearchHistory"),
                 .product(name: "SnackbarUI", package: "SnackbarUI"),
                 .product(name: "WishlistUIDI", package: "WishlistUI"),

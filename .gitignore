@@ -97,3 +97,6 @@ fastlane/test_output
 
 ## The lockfile is tracked, whatever a global ignore says
 !CleanArchitecture.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+.dune/
+__pycache__/

@@ -1,0 +1,20 @@
+{
+  "kind": "pattern",
+  "in": [
+    "**/Tests/**/*.swift",
+    "**/TestSupport/**/*.swift",
+    "**/*Tests/**/*.swift"
+  ],
+  "pattern": "\\bTask\\.sleep\\b|\\bThread\\.sleep\\b|\\busleep\\s*\\(|(?<![.\\w])sleep\\s*\\(\\s*\\d|\\basyncAfter\\b|\\bRunLoop\\.\\w+\\.run\\b|\\b(?:Continuous|Suspending)Clock\\s*\\(\\s*\\)",
+  "message": "`{match}` makes a test wait for real time. Each one is slow, a hundred of them make the suite something nobody runs, and a wait that is long enough today is too short on a busy machine, so the test flakes. Give the code under test a clock the test controls and advance it, or await the event: a task's `value`, a stream's next element, a spy's call.",
+  "bad": [
+    "try await Task.sleep(for: .milliseconds(50))",
+    "let presenter = Presenter(clock: ContinuousClock())",
+    "RunLoop.current.run(until: Date().addingTimeInterval(0.1))"
+  ],
+  "good": [
+    "await clock.advance(by: .seconds(3))",
+    "let saved = await save.value",
+    "let presenter = Presenter(clock: clock)"
+  ]
+}

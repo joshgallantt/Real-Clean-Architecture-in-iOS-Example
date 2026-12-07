@@ -1,0 +1,9 @@
+{
+  "kind": "pattern",
+  "in": ["**/*.swift"],
+  "except": ["**/Tests/**"],
+  "pattern": "(?<![.\\w])(print|debugPrint|NSLog)\\s*\\(",
+  "message": "`{match}` is debugging left behind. Remove it. If the app needs to record this, use the logger the project already has. If you used it to check behaviour, that check belongs in a test or in the feature's proof.",
+  "bad": ["print(\"got here\")", "debugPrint(response)"],
+  "good": ["logger.info(\"Bag loaded\")", "publisher.print(\"x\")"]
+}

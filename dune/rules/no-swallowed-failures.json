@@ -1,0 +1,24 @@
+{
+  "kind": "pattern",
+  "in": [
+    "**/*.swift"
+  ],
+  "except": [
+    "**/Tests/**",
+    "**/TestSupport/**",
+    "**/*Tests/**",
+    "dune/**"
+  ],
+  "pattern": "\\btry\\?(?!\\s+await\\s+\\w*[cC]lock\\.sleep\\b)|\\bcatch\\s*\\{\\s*(?:return(?:\\s+(?:nil|\\[\\s*:?\\s*\\]|false|\\.none))?)?\\s*\\}",
+  "message": "`{match}` throws a failure away, so the caller is told \"nothing\" when the truth is \"it broke\", and the user sees an empty screen instead of an error. Let the failure through: return a `Result` with an error the domain owns, or throw, and let the screen decide what to show.",
+  "bad": [
+    "let items = try? await repository.all()",
+    "do { return try decode(data) } catch { return nil }",
+    "} catch { return [] }"
+  ],
+  "good": [
+    "let items = try await repository.all()",
+    "try? await clock.sleep(for: debounce)",
+    "} catch { return .failure(.unavailable) }"
+  ]
+}

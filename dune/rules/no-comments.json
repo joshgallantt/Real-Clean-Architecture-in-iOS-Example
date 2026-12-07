@@ -1,0 +1,8 @@
+{
+  "kind": "comment",
+  "in": ["**/*.swift"],
+  "allow": ["^// swift-tools-version"],
+  "message": "Comments are not kept here: `{match}`. A comment cannot stop the next change, and it goes stale. If it explains what the code does, rename until the code says it. If it justifies a workaround, fix what the workaround hides. If it warns the next author off a mistake, follow the correct skill so a rule does the warning.",
+  "bad": ["let rows = 3 // the three default rows", "/* temporary */ let x = 1"],
+  "good": ["let defaultRowCount = 3", "let url = \"https://example.com//path\""]
+}

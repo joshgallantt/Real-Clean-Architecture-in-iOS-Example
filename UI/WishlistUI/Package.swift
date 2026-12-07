@@ -43,7 +43,6 @@ let package = Package(
                 .product(name: "TrackingUI", package: "TrackingUI"),
                 .product(name: "Wishlist", package: "Wishlist"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "Session", package: "Session"),
                 .product(name: "Settings", package: "Settings"),
                 .product(name: "ProductUI", package: "ProductUI"),
@@ -62,7 +61,6 @@ let package = Package(
                 "WishlistUI",
                 .product(name: "Wishlist", package: "Wishlist"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "Session", package: "Session"),
                 .product(name: "Settings", package: "Settings"),
                 .product(name: "SnackbarUI", package: "SnackbarUI"),
@@ -93,9 +91,7 @@ let package = Package(
                 "WishlistUI",
                 .product(name: "Wishlist", package: "Wishlist"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Session", package: "Session"),
-                .product(name: "ProductUI", package: "ProductUI"),
-                .product(name: "AuthUI", package: "AuthUI"),
+                .product(name: "Session", package: "Session")
             ],
             path: "Sources/TestSupport"
         ),
@@ -115,10 +111,8 @@ let package = Package(
                 "WishlistUI",
                 .product(name: "Wishlist", package: "Wishlist"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "Session", package: "Session"),
-                .product(name: "Settings", package: "Settings"),
-                .product(name: "SnackbarUI", package: "SnackbarUI")
+                .product(name: "Settings", package: "Settings")
             ],
             path: "Tests/WishlistUIUnitTests"
         ),
@@ -132,13 +126,7 @@ let package = Package(
                 .product(name: "WishlistTestSupport", package: "Wishlist"),
                 "WishlistUITestSupport",
                 "WishlistUI",
-                .product(name: "Wishlist", package: "Wishlist"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
-                .product(name: "Session", package: "Session"),
-                .product(name: "ProductUI", package: "ProductUI"),
-                .product(name: "SnackbarUI", package: "SnackbarUI"),
-                .product(name: "AuthUI", package: "AuthUI"),
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
             path: "Tests/WishlistUISnapshotTests"

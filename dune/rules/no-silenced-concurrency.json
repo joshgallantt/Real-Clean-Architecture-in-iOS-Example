@@ -1,0 +1,8 @@
+{
+  "kind": "pattern",
+  "in": ["**/*.swift"],
+  "pattern": "@unchecked\\s+Sendable|\\bnonisolated\\(unsafe\\)|@preconcurrency\\b",
+  "message": "`{match}` tells the compiler to stop checking a data race instead of removing it. Make the type a value type or an actor, or give the state one owner. If a dependency you do not control forces this, stop and tell the owner which one.",
+  "bad": ["final class Cache: @unchecked Sendable {}", "nonisolated(unsafe) var shared = Store()"],
+  "good": ["actor Cache {}", "struct Settings: Sendable {}"]
+}

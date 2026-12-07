@@ -1,0 +1,15 @@
+{
+  "kind": "pattern",
+  "in": [
+    "**/Sources/DI/**/*.swift"
+  ],
+  "pattern": "\\b(?:UserDefaults|FileManager|URLSession|NSUbiquitousKeyValueStore|ContinuousClock|SuspendingClock)\\b|\\b(?:UserDefaults|File|Keychain|System|StoreKit|Ubiquitous|CloudKit|CoreData|SwiftData|SQLite|InMemory)[A-Z]\\w*\\s*\\(",
+  "message": "`{match}` is a component's wiring choosing where data is kept or which clock runs. That choice belongs to the app's composition root, in one place, so the app can be assembled another way (a preview, a test, another device) without editing every component. Take it as a parameter with no default.",
+  "bad": [
+    "linkStore: LinkStore = UserDefaultsLinkStore(),",
+    "let repository = FileLinkRepository(clock: ContinuousClock())"
+  ],
+  "good": [
+    "public init(linkStore: any LinkStore, clock: any Clock<Duration>) {"
+  ]
+}

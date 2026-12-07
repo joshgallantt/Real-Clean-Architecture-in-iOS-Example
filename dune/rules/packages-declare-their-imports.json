@@ -1,0 +1,9 @@
+{
+  "kind": "require",
+  "in": ["**/Package.swift"],
+  "except": ["Package.swift"],
+  "pattern": "(?s)(?=.*MemberImportVisibility)(?=.*InternalImportsByDefault)",
+  "message": "This package does not turn on both `MemberImportVisibility` and `InternalImportsByDefault`. Without them a file can use a module it never imports, and the import rules here go blind. Add `.enableUpcomingFeature(\"MemberImportVisibility\")` and `.enableUpcomingFeature(\"InternalImportsByDefault\")` to the `swiftSettings` of every target.",
+  "bad": ["let package = Package(name: \"Bag\", targets: [.target(name: \"Bag\")])"],
+  "good": ["swiftSettings: [.enableUpcomingFeature(\"MemberImportVisibility\"), .enableUpcomingFeature(\"InternalImportsByDefault\")]"]
+}

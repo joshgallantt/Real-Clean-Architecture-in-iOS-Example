@@ -1,0 +1,9 @@
+{
+  "kind": "pattern",
+  "in": ["**/*.swift"],
+  "except": ["**/Tests/**"],
+  "pattern": "\\btry!|\\bas!|[\\w\\)\\]]!(?![=\\w])",
+  "message": "`{match}` crashes the app when the assumption behind it is wrong. Model the case that cannot happen so it cannot be written: a non-optional property, a failable initialiser at the boundary, an enum case. Where a value can truly be missing, handle it.",
+  "bad": ["let url = URL(string: text)!", "let cell = view as! ProductCell", "let data = try! encoder.encode(bag)", "var name: String!"],
+  "good": ["if a != b { }", "guard !items.isEmpty else { return }", "let url = try URL(text)", "let done = !flag"]
+}

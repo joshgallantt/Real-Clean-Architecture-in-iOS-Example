@@ -33,7 +33,6 @@ let package = Package(
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingUI", package: "TrackingUI"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "Kingfisher", package: "Kingfisher")
             ],
             path: "Sources",
@@ -47,7 +46,6 @@ let package = Package(
                 .product(name: "TrackingUI", package: "TrackingUI"),
                 "ProductUI",
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "OrderUIDI", package: "OrderUI"),
                 .product(name: "ProductActionsUIDI", package: "ProductActionsUI")
             ],

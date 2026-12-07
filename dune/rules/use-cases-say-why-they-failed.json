@@ -1,0 +1,21 @@
+{
+  "kind": "pattern",
+  "in": [
+    "**/Sources/Domain/**/*.swift",
+    "**/Domain/**/*.swift"
+  ],
+  "except": [
+    "**/Tests/**",
+    "**/TestSupport/**",
+    "**/*Tests/**"
+  ],
+  "pattern": "\\bfunc\\s+callAsFunction\\s*\\([^)]*\\)\\s*(?:async\\s+)?->\\s*[\\w.<>\\[\\]:, ]+\\?\\s*$",
+  "message": "`{match}` answers with an optional, so a caller cannot tell \"there is none\" from \"it failed\". Return a `Result` with a domain error, or throw, and give \"none\" its own case if it is a real answer.",
+  "bad": [
+    "    func callAsFunction(id: Link.ID) async -> Link?"
+  ],
+  "good": [
+    "    func callAsFunction(id: Link.ID) async -> Result<Link, LinkError>",
+    "    func callAsFunction(id: Link.ID) async throws -> Link"
+  ]
+}

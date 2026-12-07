@@ -1,0 +1,14 @@
+{
+  "kind": "pattern",
+  "in": [
+    "**/Tests/**/Support/**/*.swift"
+  ],
+  "pattern": "@Test\\b",
+  "message": "`{match}` in a Support folder: a test hidden among drivers and doubles is a test nobody looks for. Move it to a file of tests beside the Support folder.",
+  "bad": [
+    "@Test(\"The user saves a link\") func saves() {}"
+  ],
+  "good": [
+    "struct User { func saves(_ link: String) async throws {} }"
+  ]
+}

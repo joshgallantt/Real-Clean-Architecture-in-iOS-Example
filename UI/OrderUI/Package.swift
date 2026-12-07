@@ -114,9 +114,7 @@ let package = Package(
                 .product(name: "Order", package: "Order"),
                 .product(name: "Bag", package: "Bag"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
-                .product(name: "AuthUI", package: "AuthUI"),
-                .product(name: "SnackbarUI", package: "SnackbarUI")
+                .product(name: "Money", package: "Money")
             ],
             path: "Tests/OrderUIUnitTests"
         ),
@@ -126,13 +124,9 @@ let package = Package(
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 "OrderUI",
-                "OrderUITestSupport",
                 .product(name: "Order", package: "Order"),
-                .product(name: "Bag", package: "Bag"),
                 .product(name: "Product", package: "Product"),
                 .product(name: "Money", package: "Money"),
-                .product(name: "AuthUI", package: "AuthUI"),
-                .product(name: "SnackbarUI", package: "SnackbarUI"),
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
             path: "Tests/OrderUISnapshotTests"

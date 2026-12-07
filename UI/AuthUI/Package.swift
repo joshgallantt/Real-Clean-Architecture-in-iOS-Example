@@ -78,7 +78,6 @@ let package = Package(
                 .product(name: "Session", package: "Session"),
                 "AuthUIDI",
                 .product(name: "SessionTestSupport", package: "Session"),
-                "AuthUI",
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
             path: "Tests/AuthUISnapshotTests"

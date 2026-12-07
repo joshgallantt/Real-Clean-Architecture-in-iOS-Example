@@ -1,0 +1,9 @@
+{
+  "kind": "pattern",
+  "in": ["**/*.swift"],
+  "except": ["**/Tests/**"],
+  "pattern": "\\bDispatchQueue\\.main\\.(async|sync)\\b|\\bOperationQueue\\.main\\.addOperation\\b",
+  "message": "`{match}` patches over code that runs on the wrong actor. Say where the code runs in its type: mark the view model `@MainActor`, make the method `async`, and let the compiler check every caller.",
+  "bad": ["DispatchQueue.main.async { self.items = items }"],
+  "good": ["@MainActor func show(_ items: [Item]) { self.items = items }"]
+}

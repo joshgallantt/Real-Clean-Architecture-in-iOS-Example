@@ -1,0 +1,9 @@
+{
+  "kind": "pattern",
+  "in": ["**/*.swift"],
+  "except": ["**/Tests/**"],
+  "pattern": "\\bTask\\.sleep\\b|\\bThread\\.sleep\\b|\\basyncAfter\\b|\\bTimer\\.scheduledTimer\\b|\\bTimer\\.publish\\b|\\busleep\\s*\\(",
+  "message": "`{match}` waits for time to pass, which hides an ordering problem and gets copied. Find the event this code is really waiting for (a task finishing, a view appearing, a value changing) and await or observe that. If the product itself needs time to pass (a debounce, a timeout), take a `Clock` through the initialiser so a test can control it.",
+  "bad": ["try await Task.sleep(for: .seconds(1))", "DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { reload() }"],
+  "good": ["let saved = await save.value", "try await clock.sleep(for: debounce)"]
+}

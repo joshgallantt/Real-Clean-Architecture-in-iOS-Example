@@ -1,0 +1,16 @@
+{
+  "kind": "pattern",
+  "in": [
+    "**/*.swift"
+  ],
+  "pattern": "\\bTask\\.yield\\s*\\(",
+  "message": "`{match}` hopes that giving up a turn lets something else finish, and how many turns that takes changes with load, so the code or the test passes today and fails on a slower machine. Await the thing itself: a task's `value`, the next element of a stream, a clock a test controls, or a spy that says when it was called.",
+  "bad": [
+    "await Task.yield()",
+    "for _ in 0..<5 { await Task.yield() }"
+  ],
+  "good": [
+    "await saving.value",
+    "let first = await changes.first { _ in true }"
+  ]
+}

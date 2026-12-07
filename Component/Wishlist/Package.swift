@@ -63,8 +63,7 @@ let package = Package(
             dependencies: [
                 "Wishlist",
                 "WishlistData",
-                .product(name: "Session", package: "Session"),
-                .product(name: "Product", package: "Product")
+                .product(name: "Session", package: "Session")
             ],
             path: "Sources/DI"
         ),

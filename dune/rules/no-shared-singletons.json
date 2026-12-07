@@ -1,0 +1,16 @@
+{
+  "kind": "pattern",
+  "in": [
+    "**/Sources/**/*.swift"
+  ],
+  "pattern": "\\bstatic\\s+(?:let|var)\\s+shared\\b",
+  "message": "`{match}` is a global instance: a dependency nobody declared, which every test then shares. Take it away and pass the instance in through the initialiser, wired in the DI target.",
+  "bad": [
+    "static let shared = BagStore()",
+    "public static var shared: Session = .init()"
+  ],
+  "good": [
+    "init(store: BagStore) { self.store = store }",
+    "let sharedWith: [Person]"
+  ]
+}

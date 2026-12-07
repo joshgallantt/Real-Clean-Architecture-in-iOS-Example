@@ -1,0 +1,16 @@
+{
+  "kind": "require",
+  "in": [
+    "**/Tests/*UnitTests/**/*Tests.swift",
+    "**/Tests/*AcceptanceTests/**/*Tests.swift"
+  ],
+  "pattern": "#expect|#require|Issue\\.record|XCTAssert|XCTFail|XCTUnwrap",
+  "message": "This file of tests checks nothing: it has no `#expect`, `#require` or `Issue.record`, and no `XCTAssert`. A test that cannot fail says nothing about the code. Assert the outcome the test's name promises.",
+  "bad": [
+    "@Test(\"The user saves a link\") func saves() async throws { try await user.saves(link) }"
+  ],
+  "good": [
+    "@Test(\"The user saves a link\") func saves() async throws { #expect(user.sees(link)) }",
+    "func testTotal() { XCTAssertEqual(bag.total, 12) }"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "kind": "import",
+  "in": ["UI/**/*.swift"],
+  "refuse": ["*Data"],
+  "message": "A screen imports `{match}`. A screen reaches the domain and never storage or the network. Take the use case protocol through the view model's initialiser and let the composition root choose the concrete type.",
+  "bad": ["import WishlistData", "import CoreData"],
+  "good": ["import Wishlist", "import SwiftUI"]
+}

@@ -57,7 +57,6 @@ let package = Package(
                 .product(name: "Bag", package: "Bag"),
                 .product(name: "Settings", package: "Settings"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "OrderUIDI", package: "OrderUI"),
                 .product(name: "ProductActionsUIDI", package: "ProductActionsUI")
             ],
@@ -124,7 +123,6 @@ let package = Package(
                 "BagUITestSupport",
                 .product(name: "Bag", package: "Bag"),
                 .product(name: "Product", package: "Product"),
-                .product(name: "Money", package: "Money"),
                 .product(name: "Kingfisher", package: "Kingfisher"),
                 .product(name: "SnapshotTestSupport", package: "SnapshotTestSupport")
             ],
