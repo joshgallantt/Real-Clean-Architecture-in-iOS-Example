@@ -1,13 +1,9 @@
-import Combine
 import Foundation
 import SessionTestSupport
 import Testing
 import Session
 @testable import Settings
 
-/// Martin, *The Clean Coder* (2011), Ch. 8 — Unit Tests: the composition itself, in the language of
-/// the system. Which settings a shopper is offered is `OfferedSettingsTests`' subject; this says
-/// that the answer is republished whenever either half of it moves.
 @MainActor
 @Suite("Observing the settings a shopper is offered")
 struct ObserveOfferedSettingsUseCaseTests {
@@ -19,47 +15,62 @@ struct ObserveOfferedSettingsUseCaseTests {
     }
 
     @Test("A guest is published the settings they are offered, with the values they hold")
-    func aGuestIsPublishedWhatTheyAreOffered() {
+    func aGuestIsPublishedWhatTheyAreOffered() async throws {
         let settings = StubSettingsRepository(Settings([.pushNotifications: true]))
-        let recorder = Recorder(makeUseCase(settings: settings, session: SpyObserveSessionUseCase())())
+        var published = makeUseCase(settings: settings, session: SpyObserveSessionUseCase())
+            .callAsFunction()
+            .makeAsyncIterator()
 
-        #expect(recorder.latest.map(\.key) == [
+        let latest = try #require(await published.next())
+
+        #expect(latest.map(\.key) == [
             .pushNotifications,
             .bagChangesSection
         ])
-        #expect(recorder.latest.first { $0.key == .pushNotifications }?.isOn == true)
+        #expect(latest.first { $0.key == .pushNotifications }?.isOn == true)
     }
 
     @Test("A signed-in shopper is published all of them")
-    func aSignedInShopperIsPublishedAllOfThem() {
-        let recorder = Recorder(
-            makeUseCase(settings: StubSettingsRepository(), session: SpyObserveSessionUseCase(.shopper))()
-        )
+    func aSignedInShopperIsPublishedAllOfThem() async throws {
+        var published = makeUseCase(settings: StubSettingsRepository(), session: SpyObserveSessionUseCase(.shopper))
+            .callAsFunction()
+            .makeAsyncIterator()
 
-        #expect(recorder.latest.map(\.key) == SettingKey.allCases)
+        let latest = try #require(await published.next())
+
+        #expect(latest.map(\.key) == SettingKey.allCases)
     }
 
     @Test("It publishes again the moment a setting changes")
-    func republishesWhenASettingChanges() {
+    func republishesWhenASettingChanges() async throws {
         let settings = StubSettingsRepository()
-        let recorder = Recorder(makeUseCase(settings: settings, session: SpyObserveSessionUseCase())())
+        var published = makeUseCase(settings: settings, session: SpyObserveSessionUseCase())
+            .callAsFunction()
+            .makeAsyncIterator()
+        let first = try #require(await published.next())
+        #expect(first.first { $0.key == .pushNotifications }?.isOn == false)
 
         settings.send(Settings([.pushNotifications: true]))
+        let second = try #require(await published.next())
 
-        #expect(recorder.published.count == 2)
-        #expect(recorder.latest.first { $0.key == .pushNotifications }?.isOn == true)
+        #expect(second.first { $0.key == .pushNotifications }?.isOn == true)
     }
 
     @Test("It publishes again the moment the shopper signs in, and again when they sign out")
-    func republishesWhenTheSessionChanges() {
+    func republishesWhenTheSessionChanges() async throws {
         let session = SpyObserveSessionUseCase()
-        let recorder = Recorder(makeUseCase(settings: StubSettingsRepository(), session: session)())
+        var published = makeUseCase(settings: StubSettingsRepository(), session: session)
+            .callAsFunction()
+            .makeAsyncIterator()
+        let first = try #require(await published.next())
+        #expect(first.contains { $0.key.requiresAuthentication } == false)
 
         session.send(.shopper)
-        #expect(recorder.latest.map(\.key) == SettingKey.allCases)
+        let second = try #require(await published.next())
+        #expect(second.map(\.key) == SettingKey.allCases)
 
         session.send(.guest)
-        #expect(recorder.latest.contains { $0.key.requiresAuthentication } == false)
-        #expect(recorder.published.count == 3)
+        let third = try #require(await published.next())
+        #expect(third.contains { $0.key.requiresAuthentication } == false)
     }
 }

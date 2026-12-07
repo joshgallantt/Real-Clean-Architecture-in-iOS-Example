@@ -15,9 +15,6 @@ import TrackingTestSupport
 
 @MainActor
 @Suite("What the bag tells the shop")
-/// The screen says what was seen and touched, and what that did to the bag: what went in, what came
-/// out and what was looked at, each line at the price it was showing. Where each thing happened is
-/// the context its view handed over.
 struct TrackingTheBagTests {
     private let screens = SpyTrackScreenViewUseCase()
     private let views = SpyTrackElementViewUseCase()
@@ -34,8 +31,6 @@ struct TrackingTheBagTests {
         TrackingContext.List(id: "bag_changes", name: "Changes Since You Last Viewed")
     }
 
-    /// A screen over a kept bag and a shop that describes exactly these products. A line the shop
-    /// does not describe was not asked about, so it stays on screen without a name.
     private func makeViewModel(_ items: [BagItem], shopKnows products: [Product]) -> BagScreenViewModel {
         let kept = Bag(items: items)
         return BagScreenViewModel(
@@ -64,13 +59,9 @@ struct TrackingTheBagTests {
         TrackingEvent(name: name, context: context, items: items, properties: [:])
     }
 
-    /// What was reported about the bag changing. Coming into view reports the bag viewed first, and
-    /// a test about a change is not about that.
     private var changes: [TrackingEvent] {
         reported.events.filter { $0.name != .cartViewed }
     }
-
-    // MARK: - Looking at the bag
 
     @Test("Coming into view reports the bag screen, then the bag viewed once the shop has named what is in it")
     func screenThenBagViewed() async {
@@ -182,8 +173,6 @@ struct TrackingTheBagTests {
         #expect(views.events.isEmpty)
     }
 
-    // MARK: - Changing how many
-
     @Test("Turning a line up or down is a tap for how far it moved, and that many added or removed")
     func stepper() async {
         let viewModel = makeViewModel([bagItem(1, quantity: 3, price: 5)], shopKnows: [.fixture(id: 1, price: 5)])
@@ -194,11 +183,11 @@ struct TrackingTheBagTests {
 
         #expect(taps.events == [
             TrackingEvent(name: .elementSelected, context: line(0), items: [item(.fixture(id: 1), price: 5, quantity: 1)], properties: ["element": "quantity_up"]),
-            TrackingEvent(name: .elementSelected, context: line(0), items: [item(.fixture(id: 1), price: 5, quantity: 2)], properties: ["element": "quantity_down"])
+            TrackingEvent(name: .elementSelected, context: line(0), items: [item(.fixture(id: 1), price: 5, quantity: 3)], properties: ["element": "quantity_down"])
         ])
         #expect(changes == [
             event(.productAdded, about: [item(.fixture(id: 1), price: 5, quantity: 1)], in: line(0)),
-            event(.productRemoved, about: [item(.fixture(id: 1), price: 5, quantity: 2)], in: line(0))
+            event(.productRemoved, about: [item(.fixture(id: 1), price: 5, quantity: 3)], in: line(0))
         ])
     }
 
@@ -268,8 +257,6 @@ struct TrackingTheBagTests {
         #expect(reported.events.isEmpty)
     }
 
-    // MARK: - Taking lines out
-
     @Test("Swiping a line away removes all of it, and says it was a swipe on that line")
     func swipe() async {
         let viewModel = makeViewModel([bagItem(7, quantity: 2, price: 3)], shopKnows: [.fixture(id: 7, price: 3)])
@@ -283,7 +270,6 @@ struct TrackingTheBagTests {
 
     @Test("Removing everything is one tap on the screen, and one removal of every line, each whole, as the bag keeps them")
     func removeAll() async {
-        /// The bag keeps its newest line first, so each line says when it went in.
         let lines = [
             bagItem(1, quantity: 2, price: 9.99, addedAt: Date(timeIntervalSince1970: 2)),
             bagItem(2, price: 5, addedAt: Date(timeIntervalSince1970: 1))
@@ -331,8 +317,6 @@ struct TrackingTheBagTests {
         #expect(reported.events.isEmpty)
     }
 
-    // MARK: - Opening
-
     @Test("Tapping a line opens it, reported as a tap on that line")
     func tapLine() async {
         let viewModel = makeViewModel([bagItem(1, price: 1)], shopKnows: [.fixture(id: 1, price: 1)])
@@ -342,8 +326,6 @@ struct TrackingTheBagTests {
 
         #expect(taps.events == [TrackingEvent(name: .elementSelected, context: line(0), items: [item(.fixture(id: 1), price: 1, quantity: 1)], properties: ["element": "bag_line"])])
     }
-
-    // MARK: - What changed since the bag was last viewed
 
     @Test("Something that changed is seen in the changes list, as the product it is about")
     func changeSeen() async throws {

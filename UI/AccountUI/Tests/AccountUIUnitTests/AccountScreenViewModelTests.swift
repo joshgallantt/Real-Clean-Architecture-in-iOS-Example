@@ -1,5 +1,6 @@
 import Foundation
 import SessionTestSupport
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -64,12 +65,13 @@ struct AccountScreenViewModelTests {
     }
 
     @Test("Signing in after arriving updates who is shown")
-    func followsSessionChanges() {
+    func followsSessionChanges() async {
         let observeSession = SpyObserveSessionUseCase()
         let viewModel = makeViewModel(observeSession: observeSession)
         viewModel.onAppear()
 
         observeSession.send(.authenticated(.fixture()))
+        await until { viewModel.currentUser == .fixture() }
 
         #expect(viewModel.currentUser == .fixture())
     }

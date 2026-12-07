@@ -16,14 +16,14 @@ struct ChangingASettingTests {
     )
     func changingOneLeavesTheRest(_ key: SettingKey) async {
         let shopper = Shopper()
-        let before = shopper.offered
+        let before = await shopper.offered
 
         await shopper.turn(key, !(shopper.isOn(key) ?? false))
 
         for other in before.map(\.key) where other != key {
-            #expect(shopper.isOn(other) == before.first { $0.key == other }?.isOn)
+            #expect(await shopper.isOn(other) == before.first { $0.key == other }?.isOn)
         }
-        #expect(shopper.isOn(key) == !(before.first { $0.key == key }?.isOn ?? false))
+        #expect(await shopper.isOn(key) == !(before.first { $0.key == key }?.isOn ?? false))
     }
 
     // SettingsMenu-04: A changed setting is still changed the next time the shopper's settings are
@@ -35,6 +35,6 @@ struct ChangingASettingTests {
         await shopper.turn(.pushNotifications, true)
         let returning = shopper.leaveAndComeBack()
 
-        #expect(returning.isOn(.pushNotifications) == true)
+        #expect(await returning.isOn(.pushNotifications) == true)
     }
 }

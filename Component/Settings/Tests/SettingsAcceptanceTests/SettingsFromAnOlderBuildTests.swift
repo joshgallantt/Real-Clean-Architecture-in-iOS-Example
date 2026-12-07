@@ -9,7 +9,7 @@ import Settings
 /// shopper who still has one.
 struct SettingsFromAnOlderBuildTests {
     @Test("Settings this build no longer has are passed over, and the ones it still has are kept")
-    func withdrawnSettingsArePassedOver() throws {
+    func withdrawnSettingsArePassedOver() async throws {
         let directory = URL.newTemporaryDirectory
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try """
@@ -27,8 +27,8 @@ struct SettingsFromAnOlderBuildTests {
 
         let shopper = Shopper(in: directory, signedInAs: 42)
 
-        #expect(shopper.isOn(.pushNotifications) == true)
-        #expect(shopper.isOn(.bagChangesSection) == true)
-        #expect(shopper.isOn(.favoritesStockAlertsSection) == true)
+        #expect(await shopper.isOn(.pushNotifications) == true)
+        #expect(await shopper.isOn(.bagChangesSection) == true)
+        #expect(await shopper.isOn(.favoritesStockAlertsSection) == true)
     }
 }

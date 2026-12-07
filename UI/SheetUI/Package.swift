@@ -52,7 +52,7 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["SheetUI", "TestSupport"],
-            sources: ["SheetUIHost", "SheetUIDI"],
+            sources: ["SheetUIHost", "DI"],
             swiftSettings: [
                 .enableUpcomingFeature("MemberImportVisibility"),
                 .enableUpcomingFeature("InternalImportsByDefault")

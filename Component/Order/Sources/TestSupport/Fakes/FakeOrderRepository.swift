@@ -1,16 +1,17 @@
-public import Combine
+import Broadcast
 public import Order
 
 @MainActor
 public final class FakeOrderRepository: OrderRepository {
+    private let broadcast = MainBroadcast(Orders())
+
     public init() {}
 
-    private let subject = CurrentValueSubject<Orders, Never>(Orders())
+    public var orders: Orders { broadcast.value }
 
-    public var orders: Orders { subject.value }
-    public var ordersPublisher: AnyPublisher<Orders, Never> { subject.eraseToAnyPublisher() }
+    public func ordersValues() -> AsyncStream<Orders> { broadcast.values() }
 
     public func save(_ order: Order) {
-        subject.value = subject.value.adding(order)
+        broadcast.send(broadcast.value.adding(order))
     }
 }

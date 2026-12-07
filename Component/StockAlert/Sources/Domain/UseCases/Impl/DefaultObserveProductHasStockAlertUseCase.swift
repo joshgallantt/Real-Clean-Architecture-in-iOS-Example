@@ -1,4 +1,3 @@
-public import Combine
 public import Product
 
 public struct DefaultObserveProductHasStockAlertUseCase: ObserveProductHasStockAlertUseCase {
@@ -9,10 +8,7 @@ public struct DefaultObserveProductHasStockAlertUseCase: ObserveProductHasStockA
     }
 
     @MainActor
-    public func callAsFunction(productId: ProductID) -> AnyPublisher<Bool, Never> {
-        repository.stockAlertsPublisher
-            .map { $0.contains(productId: productId) }
-            .removeDuplicates()
-            .eraseToAnyPublisher()
+    public func callAsFunction(productId: ProductID) -> AsyncStream<Bool> {
+        repository.hasStockAlertValues(productId: productId)
     }
 }

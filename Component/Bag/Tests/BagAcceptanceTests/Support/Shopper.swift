@@ -1,5 +1,5 @@
 import MoneyTestSupport
-import Combine
+import Broadcast
 import Foundation
 import Bag
 import BagData
@@ -11,30 +11,16 @@ import Session
 import SessionTestSupport
 
 @MainActor
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: the testing API. Tests say what
-/// a shopper did, not which type did it, so the tests survive the feature being rearranged
-/// underneath them. Structural coupling is the coupling Martin warns tests are most prone to.
-///
-/// Martin, Ch. 26 — The Main Component: the feature wired exactly as the composition root wires it,
-/// over a real `FileBagStore` in a temporary directory. Only where the bag is *kept* is stood in
-/// for, and even that is the real implementation — so what a shopper's bag survives is decided by
-/// the code that will actually have to survive it.
 final class Shopper {
     private let directory: URL
-    private let sessions: CurrentValueSubject<Session, Never>
+    private let sessions: MainBroadcast<Session>
     private let di: BagDI
     private let store: FakeReluctantBagStore
-    private var cancellables = Set<AnyCancellable>()
 
-    /// The catalog, which is the one thing here the app cannot own — it is somebody else's shop,
-    /// over HTTP. Everything else in this driver is the real thing.
     let shop = FakeLookUpProductsUseCase()
 
-    /// The bag as it is kept, which is the bag as they last saw it.
     private(set) var bag = Bag()
 
-    /// What they were shown the last time they looked: the bag as it truthfully was, and what had
-    /// changed about it. Nothing, until they look.
     private(set) var shown = Bag().checked(against: [], asked: [])
 
     init(
@@ -43,7 +29,7 @@ final class Shopper {
         theDiskRefusesTheFirst refusals: Int = 0
     ) {
         self.directory = directory
-        self.sessions = CurrentValueSubject(Self.session(forUserId: userId))
+        self.sessions = MainBroadcast(Self.session(forUserId: userId))
         let store = FakeReluctantBagStore(refusing: refusals, over: FileBagStore(directory: directory))
         self.store = store
         self.di = BagDI(
@@ -53,88 +39,87 @@ final class Shopper {
             store: store,
             retryWritesAfter: [.milliseconds(20), .milliseconds(20)]
         )
-
-        di.observeBagUseCase()
-            .sink { [weak self] in self?.bag = $0 }
-            .store(in: &cancellables)
     }
 
-    // MARK: - What a shopper does
-
-    func choose(productId: Int, atPrice price: Decimal) {
+    func choose(productId: Int, atPrice price: Decimal) async {
+        await seesTheBag()
         di.setBagItemUseCase(
             BagItem(productId: pid(productId), quantity: bag.quantity(of: pid(productId)) + 1, lastKnownPrice: usd(price))
         )
+        await seesTheBag()
     }
 
-    func changeQuantity(ofProductId productId: Int, to quantity: Int) {
-        set(productId, to: quantity)
+    func changeQuantity(ofProductId productId: Int, to quantity: Int) async {
+        await set(productId, to: quantity)
     }
 
-    func remove(productId: Int) {
-        set(productId, to: 0)
+    func remove(productId: Int) async {
+        await set(productId, to: 0)
     }
 
-    private func set(_ productId: Int, to quantity: Int) {
+    private func set(_ productId: Int, to quantity: Int) async {
+        await seesTheBag()
         guard let line = bag.items.first(where: { $0.productId == pid(productId) }) else { return }
         di.setBagItemUseCase(line.withQuantity(quantity))
+        await seesTheBag()
     }
 
-    func signIn(asUserId userId: Int) {
+    func signIn(asUserId userId: Int) async {
         sessions.send(Self.session(forUserId: userId))
+        await seesTheBag()
     }
 
-    func signOut() {
+    func signOut() async {
         sessions.send(.guest)
+        await seesTheBag()
     }
 
-    // MARK: - What the shop does
-
-    /// What the shop sells now. Anything not listed here it has stopped selling, which is the only
-    /// signal a real shop gives — there is no fixture for "discontinued" because there cannot be.
     func theShopNowSells(_ products: OnTheShelf...) {
         shop.stock = products
     }
 
-    /// The shopper looks in their bag, and is shown it as the shop says it is today.
     func looks() async {
         shown = await di.checkBagUseCase()
+        await seesTheBag()
     }
 
-    /// They look, and the shop could not be reached at all. Nothing was learned, so nothing may be
-    /// concluded.
     func looksWhileTheShopCannotBeReached() async {
         shop.cannotBeReached = true
         await looks()
         shop.cannotBeReached = false
     }
 
-    /// The shopper leaves the bag, and it is kept as they just saw it — which is what makes
-    /// everything they were told old news.
-    func leaves() {
+    func leaves() async {
         for line in bag.lines(toBecome: shown.bag) {
             di.setBagItemUseCase(line)
         }
+        await seesTheBag()
     }
 
-    /// Looked and left: the whole of a visit to the bag.
     func visits() async {
         await looks()
-        leaves()
+        await leaves()
     }
 
-    // MARK: - Leaving and coming back
+    func opensTheApp() async -> Shopper {
+        await seesTheBag()
+        return self
+    }
 
-    /// The shopper closes the app and opens it again. Waits for what they did to reach the disk
-    /// first, so a journey that ends here is asserting what was *kept*, not what was still in
-    /// flight.
     func leaveAndComeBack() async -> Shopper {
         await writesToSettle()
-        return Shopper(in: directory, signedInAs: signedInUserId)
+        return await Shopper(in: directory, signedInAs: signedInUserId).opensTheApp()
     }
 
     func writesToSettle() async {
         await store.untilKept(bag, for: sessions.value)
+    }
+
+    private func seesTheBag() async {
+        for await bag in di.observeBagUseCase() {
+            self.bag = bag
+            break
+        }
     }
 
     private var signedInUserId: Int? {
@@ -154,17 +139,11 @@ final class Shopper {
     }
 }
 
-// MARK: - The session, which the bag only ever reads
-
-// MARK: - Fixtures
-
 extension URL {
     static var newTemporaryDirectory: URL {
         FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     }
 }
-
-// MARK: - What the shop has on the shelf
 
 func shopSells(_ id: Int, at price: Decimal, remaining: Int = 10) -> OnTheShelf {
     OnTheShelf(product: product(id, price: price, availability: .inStock(remaining: remaining)))
@@ -174,9 +153,6 @@ func shopHasSoldOutOf(_ id: Int, at price: Decimal = 1) -> OnTheShelf {
     OnTheShelf(product: product(id, price: price, availability: .outOfStock))
 }
 
-/// There is no fixture for something the shop has stopped selling, and there cannot be: a shop
-/// stops selling something by not answering about it. Leave it off the shelf and the bag draws the
-/// same conclusion the real one does.
 private func product(_ id: Int, price: Decimal, availability: Availability) -> Product {
     Product(
         id: pid(id),

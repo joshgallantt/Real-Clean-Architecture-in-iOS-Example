@@ -25,7 +25,7 @@ struct TheFavoritesSettingsBelongToSomebodyTests {
         /// rather than here. A guest is not shown this setting at all, so there is nothing a shopper
         /// could look at to see it — and a suite that speaks their language cannot assert on a value
         /// no shopper is ever handed.
-        #expect(shopper.isOn(key) == nil)
+        #expect(await shopper.isOn(key) == nil)
     }
 
     // SettingsMenu-06: Signing in after being refused, the shopper can now change the setting they
@@ -38,7 +38,7 @@ struct TheFavoritesSettingsBelongToSomebodyTests {
         shopper.signIn(asUserId: 42)
 
         #expect(await shopper.turn(.favoritesStockAlertsSection, false).failure == nil)
-        #expect(shopper.isOn(.favoritesStockAlertsSection) == false)
+        #expect(await shopper.isOn(.favoritesStockAlertsSection) == false)
     }
 
     // SettingsMenu-07: Signing back out refuses the favorites setting again — the rule follows the

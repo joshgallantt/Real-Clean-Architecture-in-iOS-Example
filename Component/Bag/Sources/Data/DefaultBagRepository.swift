@@ -1,51 +1,52 @@
-public import Combine
+import Broadcast
 import Foundation
 import OSLog
 public import Bag
 public import Session
 
 @MainActor
-/// Evans, *Domain-Driven Design* (2003), Ch. 6 — Repositories. Fowler, *PoEAA* (2002), Ch. 13 —
-/// Repository: it keeps and hands back the aggregate and decides nothing about what it means.
-///
-/// Martin, *Clean Architecture* (2017), Ch. 22 — The Clean Architecture: takes a session and a
-/// stream of sessions, and reads only who is signed in. It needs to know whose bag is
-/// live, not to understand identity — so it compares ids, and a changed profile is not a
-/// changed owner.
 public final class DefaultBagRepository: BagRepository {
     private let store: BagStore
-    private let bagSubject: CurrentValueSubject<Bag, Never>
+    private let bags: MainBroadcast<Bag>
+    private let currentSession: @MainActor () -> Session
     private var session: Session
-    private var cancellables = Set<AnyCancellable>()
     private var pendingWrite: Task<Void, Never>?
     private let retryAfter: [Duration]
     private let log = Logger(subsystem: "Bag", category: "Store")
 
     public init(
         store: BagStore,
-        session: Session,
-        sessionPublisher: AnyPublisher<Session, Never>,
+        session: @escaping @MainActor () -> Session,
+        sessionValues: AsyncStream<Session>,
         retryAfter: [Duration]
     ) {
+        let present = session()
         self.store = store
         self.retryAfter = retryAfter
-        self.session = session
+        self.currentSession = session
+        self.session = present
+        self.bags = MainBroadcast(store.getBag(for: present))
 
-        self.bagSubject = CurrentValueSubject(store.getBag(for: session))
-
-        sessionPublisher
-            .sink { [weak self] session in
-                self?.switchSession(to: session)
+        Task { [weak self] in
+            for await _ in sessionValues {
+                self?.followSession()
             }
-            .store(in: &cancellables)
+        }
     }
 
-    public var bag: Bag { bagSubject.value }
+    public var bag: Bag {
+        followSession()
+        return bags.value
+    }
 
-    public var bagPublisher: AnyPublisher<Bag, Never> { bagSubject.eraseToAnyPublisher() }
+    public func bagValues() -> AsyncStream<Bag> {
+        followSession()
+        return bags.values()
+    }
 
     public func save(_ bag: Bag) {
-        bagSubject.value = bag
+        followSession()
+        bags.send(bag)
 
         let store = store
         let session = session
@@ -67,9 +68,10 @@ public final class DefaultBagRepository: BagRepository {
         }
     }
 
-    private func switchSession(to session: Session) {
-        guard session.user?.id != self.session.user?.id else { return }
-        self.session = session
-        bagSubject.value = store.getBag(for: session)
+    private func followSession() {
+        let present = currentSession()
+        guard present.user?.id != session.user?.id else { return }
+        session = present
+        bags.send(store.getBag(for: present))
     }
 }

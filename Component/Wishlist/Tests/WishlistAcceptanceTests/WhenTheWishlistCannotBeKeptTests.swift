@@ -19,7 +19,7 @@ struct WhenTheWishlistCannotBeKeptTests {
     @Test("A list that could not be saved does not appear as though it was")
     func theListDoesNotPretend() async throws {
         let shopper = Saver(in: try .unwritableDirectory(), signedInAs: 42)
-        shopper.watchTheHeart(onProductId: 1)
+        await shopper.watchTheHeart(onProductId: 1)
 
         await shopper.save(productId: 1)
 

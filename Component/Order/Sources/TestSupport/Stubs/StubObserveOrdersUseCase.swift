@@ -1,15 +1,15 @@
-public import Combine
+import Broadcast
 public import Order
 
 @MainActor
 public final class StubObserveOrdersUseCase: ObserveOrdersUseCase {
-    private let subject: CurrentValueSubject<Orders, Never>
+    private let broadcast: MainBroadcast<Orders>
 
     public init(_ orders: Orders = Orders()) {
-        subject = CurrentValueSubject(orders)
+        broadcast = MainBroadcast(orders)
     }
 
-    public func callAsFunction() -> AnyPublisher<Orders, Never> { subject.eraseToAnyPublisher() }
+    public func callAsFunction() -> AsyncStream<Orders> { broadcast.values() }
 
-    public func send(_ orders: Orders) { subject.send(orders) }
+    public func send(_ orders: Orders) { broadcast.send(orders) }
 }

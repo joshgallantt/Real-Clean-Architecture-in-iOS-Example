@@ -1,14 +1,11 @@
-public import Combine
 public import Session
 
-/// Martin, *Clean Architecture* (2017), Ch. 20 — Business Rules: which settings a shopper is offered
-/// needs the session, so it is not something `Settings` can answer for itself.
-///
-/// Evans, *Domain-Driven Design* (2003), Ch. 6 — Aggregates: a rule spanning two aggregates belongs
-/// outside both. The session arrives as a use case because it belongs to another component and this
-/// must not reach past what `Session` publishes; the record arrives as the repository because it is
-/// this component's own, which is how every other use case here reads what it needs.
 public struct DefaultObserveOfferedSettingsUseCase: ObserveOfferedSettingsUseCase {
+    private enum Change {
+        case settings(Settings)
+        case signedIn(Bool)
+    }
+
     private let repository: SettingsRepository
     private let observeSession: ObserveSessionUseCase
 
@@ -18,9 +15,42 @@ public struct DefaultObserveOfferedSettingsUseCase: ObserveOfferedSettingsUseCas
     }
 
     @MainActor
-    public func callAsFunction() -> AnyPublisher<[Setting], Never> {
-        repository.settingsPublisher
-            .combineLatest(observeSession()) { Setting.offered(from: $0, signedIn: $1.isLoggedIn) }
-            .eraseToAnyPublisher()
+    public func callAsFunction() -> AsyncStream<[Setting]> {
+        let settingsValues = repository.settingsValues()
+        let sessionValues = observeSession()
+        let (changes, change) = AsyncStream.makeStream(of: Change.self)
+        let (offered, offer) = AsyncStream.makeStream(of: [Setting].self)
+
+        let followingSettings = Task { @MainActor in
+            for await settings in settingsValues {
+                change.yield(.settings(settings))
+            }
+        }
+        let followingSession = Task { @MainActor in
+            for await session in sessionValues {
+                change.yield(.signedIn(session.isLoggedIn))
+            }
+        }
+        let offering = Task { @MainActor in
+            var settings: Settings?
+            var signedIn: Bool?
+            for await change in changes {
+                switch change {
+                case .settings(let latest):
+                    settings = latest
+                case .signedIn(let latest):
+                    signedIn = latest
+                }
+                if let settings, let signedIn {
+                    offer.yield(Setting.offered(from: settings, signedIn: signedIn))
+                }
+            }
+        }
+        offer.onTermination = { _ in
+            followingSettings.cancel()
+            followingSession.cancel()
+            offering.cancel()
+        }
+        return offered
     }
 }

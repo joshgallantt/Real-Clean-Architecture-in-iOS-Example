@@ -6,6 +6,7 @@ import Product
 import SnackbarUITestSupport
 import SnapshotTestSupport
 import SwiftUI
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -34,19 +35,20 @@ func theBagButtonInvitesAFirstTap() {
 
 @MainActor
 @Test("The button shows the count once something is in the bag")
-func theBagButtonShowsTheCount() {
-    let button = BagButtonView(
-        viewModel: BagButtonViewModel(
-            product: aProduct(),
-            observeBag: StubObserveBagUseCase(Bag(items: [BagItem(productId: ProductID(rawValue: 1), quantity: 3, lastKnownPrice: Money(amount: 24.99, currency: .usd), dateAdded: .distantPast)])),
-            setBagItem: SpySetBagItemUseCase(),
-            navigation: SpyProductActionsNavigation(),
-            snackbarPresenter: SpySnackbarPresenting(),
-            trackElementView: SpyTrackElementViewUseCase(),
-            trackElementInteraction: SpyTrackElementInteractionUseCase(),
-            trackEvent: SpyTrackEventUseCase()
-        )
+func theBagButtonShowsTheCount() async {
+    let viewModel = BagButtonViewModel(
+        product: aProduct(),
+        observeBag: StubObserveBagUseCase(Bag(items: [BagItem(productId: ProductID(rawValue: 1), quantity: 3, lastKnownPrice: Money(amount: 24.99, currency: .usd), dateAdded: .distantPast)])),
+        setBagItem: SpySetBagItemUseCase(),
+        navigation: SpyProductActionsNavigation(),
+        snackbarPresenter: SpySnackbarPresenting(),
+        trackElementView: SpyTrackElementViewUseCase(),
+        trackElementInteraction: SpyTrackElementInteractionUseCase(),
+        trackEvent: SpyTrackEventUseCase()
     )
+    viewModel.onAppear()
+    await until { viewModel.quantity == 3 }
+    let button = BagButtonView(viewModel: viewModel)
 
     assertSnapshots(of: button.frame(width: 200), layout: .sizeThatFits)
 }

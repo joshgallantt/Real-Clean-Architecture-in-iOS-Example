@@ -20,7 +20,9 @@ let package = Package(
         .package(path: "../TrackingUI"),
         .package(path: "../../Component/Tracking"),
         .package(path: "../../Library/SnapshotTestSupport"),
-        .package(path: "../../Component/Settings")
+        .package(path: "../../Component/Settings"),
+        .package(path: "../../Library/Broadcast"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
@@ -55,6 +57,7 @@ let package = Package(
         .testTarget(
             name: "SettingsUIUnitTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 .product(name: "SettingsTestSupport", package: "Settings"),
@@ -70,6 +73,8 @@ let package = Package(
         .testTarget(
             name: "SettingsUIAcceptanceTests",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 .product(name: "SettingsTestSupport", package: "Settings"),
@@ -85,6 +90,7 @@ let package = Package(
         .testTarget(
             name: "SettingsUISnapshotTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 .product(name: "SettingsTestSupport", package: "Settings"),

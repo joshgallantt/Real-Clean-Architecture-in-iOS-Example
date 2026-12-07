@@ -15,7 +15,7 @@ struct BeingToldWhatChangedTests {
     @Test("A shop asking the same prices has nothing to tell anyone")
     func nothingChanged() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
         shopper.theShopNowSells(shopSells(1, at: 9.99))
         await shopper.looks()
@@ -27,7 +27,7 @@ struct BeingToldWhatChangedTests {
     @Test("A shopper is told a price went up, and the bag they are shown is worth the new price")
     func priceWentUp() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
         shopper.theShopNowSells(shopSells(1, at: 12.99))
         await shopper.looks()
@@ -39,7 +39,7 @@ struct BeingToldWhatChangedTests {
     @Test("A price that came down is passed on — the shopper should get the better one")
     func priceWentDown() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
         shopper.theShopNowSells(shopSells(1, at: 4.99))
         await shopper.looks()
@@ -51,7 +51,7 @@ struct BeingToldWhatChangedTests {
     @Test("A shopper is told something has sold out, and it is not in the bag they are shown")
     func soldOut() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
         shopper.theShopNowSells(shopHasSoldOutOf(1))
         await shopper.looks()
@@ -63,7 +63,7 @@ struct BeingToldWhatChangedTests {
     @Test("Something the shop no longer answers about leaves the bag, and says nothing")
     func stoppedSelling() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
         /// Asked about, and not described. That silence is the whole signal — and there is nothing
         /// a shopper can do about it, so it is not put in front of them.
@@ -77,8 +77,8 @@ struct BeingToldWhatChangedTests {
     @Test("A sell-out is news; something stopped is not, because only one can be waited for")
     func toldApart() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
-        shopper.choose(productId: 2, atPrice: 5)
+        await shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 2, atPrice: 5)
 
         shopper.theShopNowSells(shopHasSoldOutOf(1))
         await shopper.looks()
@@ -90,7 +90,7 @@ struct BeingToldWhatChangedTests {
     @Test("What something's price did on the way out is not worth saying")
     func soldOutAndRepriced() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
         /// Sold out, and dearer than the shopper last saw. What its price did on the way out is not
         /// something they can act on, so they are told the one thing they can.
@@ -103,8 +103,8 @@ struct BeingToldWhatChangedTests {
     @Test("A look that never reached the shop concludes nothing about anything")
     func theShopWasNotReached() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
-        shopper.choose(productId: 2, atPrice: 49.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 2, atPrice: 49.99)
 
         await shopper.looksWhileTheShopCannotBeReached()
 
@@ -115,8 +115,8 @@ struct BeingToldWhatChangedTests {
     @Test("Being asked about and not described is what stopped selling looks like")
     func silenceMeansStopped() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
-        shopper.choose(productId: 2, atPrice: 49.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 2, atPrice: 49.99)
 
         shopper.theShopNowSells(shopSells(2, at: 49.99))
         await shopper.looks()
@@ -129,8 +129,8 @@ struct BeingToldWhatChangedTests {
     @Test("A bag the shop has emptied is empty, and says why")
     func everythingWent() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
-        shopper.choose(productId: 2, atPrice: 49.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 2, atPrice: 49.99)
 
         shopper.theShopNowSells(shopHasSoldOutOf(1), shopHasSoldOutOf(2))
         await shopper.looks()
@@ -144,7 +144,7 @@ struct BeingToldWhatChangedTests {
     func aLotHasHappened() async {
         let shopper = Shopper()
         for (id, price) in [(1, Decimal(9.99)), (2, 49.99), (3, 19.99), (4, 5.99)] {
-            shopper.choose(productId: id, atPrice: price)
+            await shopper.choose(productId: id, atPrice: price)
         }
 
         shopper.theShopNowSells(

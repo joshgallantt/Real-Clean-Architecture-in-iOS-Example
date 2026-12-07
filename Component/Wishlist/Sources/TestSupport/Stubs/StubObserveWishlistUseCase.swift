@@ -1,13 +1,15 @@
-public import Combine
+import Broadcast
 public import Wishlist
 
 @MainActor
 public final class StubObserveWishlistUseCase: ObserveWishlistUseCase {
-    private let subject = CurrentValueSubject<Wishlist, Never>(Wishlist())
+    private let wishlists = MainBroadcast(Wishlist())
 
     public init() {}
 
-    public func send(_ wishlist: Wishlist) { subject.send(wishlist) }
+    public var wishlist: Wishlist { wishlists.value }
 
-    public func callAsFunction() -> AnyPublisher<Wishlist, Never> { subject.eraseToAnyPublisher() }
+    public func send(_ wishlist: Wishlist) { wishlists.send(wishlist) }
+
+    public func callAsFunction() -> AsyncStream<Wishlist> { wishlists.values() }
 }

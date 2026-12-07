@@ -1,13 +1,13 @@
-public import Combine
+import Broadcast
 public import StockAlert
 
 @MainActor
 public final class StubObserveStockAlertsUseCase: ObserveStockAlertsUseCase {
-    private let subject = CurrentValueSubject<StockAlerts, Never>(StockAlerts())
+    private let broadcast = MainBroadcast(StockAlerts())
 
     public init() {}
 
-    public func send(_ stockAlerts: StockAlerts) { subject.send(stockAlerts) }
+    public func send(_ stockAlerts: StockAlerts) { broadcast.send(stockAlerts) }
 
-    public func callAsFunction() -> AnyPublisher<StockAlerts, Never> { subject.eraseToAnyPublisher() }
+    public func callAsFunction() -> AsyncStream<StockAlerts> { broadcast.values() }
 }

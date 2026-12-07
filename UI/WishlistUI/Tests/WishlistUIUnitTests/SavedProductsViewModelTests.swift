@@ -1,6 +1,7 @@
 import Foundation
 import ProductTestSupport
 import SnackbarUITestSupport
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -33,6 +34,16 @@ struct SavedProductsViewModelTests {
         )
     }
 
+    private func settled(_ viewModel: SavedProductsViewModel) async {
+        let observeWishlist = observeWishlist
+        await until {
+            viewModel.savedCount == observeWishlist.wishlist.items.count
+                && !viewModel.isLoading
+                && !viewModel.isLoadingMore
+        }
+        await viewModel.inFlight?.value
+    }
+
     @Test("What a shopper is holding is filled in from the catalog")
     func showsWhatIsHeldFilledIn() async {
         observeWishlist.send(.holding([pid(1), pid(2)]))
@@ -40,7 +51,7 @@ struct SavedProductsViewModelTests {
         let viewModel = makeViewModel(pageSize: 30)
 
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         #expect(viewModel.products.map(\.id) == [pid(1), pid(2)])
         #expect(viewModel.savedCount == 2)
@@ -51,10 +62,13 @@ struct SavedProductsViewModelTests {
         let viewModel = makeViewModel(pageSize: 30)
 
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
-
         #expect(viewModel.isEmpty)
-        #expect(lookUpProducts.asked.isEmpty)
+
+        lookUpProducts.result = .success([.fixture(id: 1)])
+        observeWishlist.send(.holding([pid(1)]))
+        await settled(viewModel)
+
+        #expect(lookUpProducts.asked == [[pid(1)]])
     }
 
     @Test("Something the shop no longer answers about is not shown")
@@ -64,7 +78,7 @@ struct SavedProductsViewModelTests {
         let viewModel = makeViewModel(pageSize: 30)
 
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         #expect(viewModel.products.map(\.id) == [pid(1)])
     }
@@ -76,7 +90,7 @@ struct SavedProductsViewModelTests {
         let viewModel = makeViewModel(pageSize: 2)
 
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         #expect(viewModel.products.count == 2)
         #expect(viewModel.savedCount == 5)
@@ -88,7 +102,7 @@ struct SavedProductsViewModelTests {
         lookUpProducts.result = .success((1...5).map { .fixture(id: $0) })
         let viewModel = makeViewModel(pageSize: 2)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         viewModel.didLayOut(viewModel.products[viewModel.products.count - 1], in: TrackingContext.screen(WishlistTrackingPlan.screen))
         await viewModel.inFlight?.value
@@ -102,11 +116,11 @@ struct SavedProductsViewModelTests {
         lookUpProducts.result = .success([.fixture(id: 1)])
         let viewModel = makeViewModel(pageSize: 30)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         observeWishlist.send(.holding([pid(1), pid(2)]))
         lookUpProducts.result = .failure(.unavailable)
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         #expect(viewModel.products.map(\.id) == [pid(1)])
         #expect(viewModel.isEmpty == false)
@@ -119,7 +133,7 @@ struct SavedProductsViewModelTests {
         let viewModel = makeViewModel(pageSize: 30)
 
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         #expect(snackbar.shown.first?.title == "Faves Won't Load")
     }
@@ -130,7 +144,7 @@ struct SavedProductsViewModelTests {
         lookUpProducts.result = .success([.fixture(id: 1), .fixture(id: 2)])
         let viewModel = makeViewModel(pageSize: 30)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         viewModel.didConfirmClear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
         await viewModel.inFlight?.value
@@ -143,7 +157,7 @@ struct SavedProductsViewModelTests {
     func clearingAnEmptyListAsksNothing() async {
         let viewModel = makeViewModel(pageSize: 30)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         viewModel.didConfirmClear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
         await viewModel.inFlight?.value
@@ -157,11 +171,11 @@ struct SavedProductsViewModelTests {
         lookUpProducts.result = .success([.fixture(id: 1)])
         let viewModel = makeViewModel(pageSize: 30)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         observeWishlist.send(.holding([pid(1), pid(2)]))
         lookUpProducts.result = .success([.fixture(id: 2)])
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         #expect(lookUpProducts.asked == [[pid(1)], [pid(2)]])
     }
@@ -172,12 +186,12 @@ struct SavedProductsViewModelTests {
         lookUpProducts.result = .success([.fixture(id: 1)])
         let viewModel = makeViewModel(pageSize: 30)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
         lookUpProducts.result = .success([.fixture(id: 2)])
         observeWishlist.send(.holding([pid(1), pid(2)]))
-        await viewModel.inFlight?.value
+        await settled(viewModel)
 
         #expect(lookUpProducts.asked == [[pid(1)], [pid(2)]])
     }

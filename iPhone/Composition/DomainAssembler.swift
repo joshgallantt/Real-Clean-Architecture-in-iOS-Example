@@ -9,18 +9,6 @@ import TrackingDI
 import StockAlertDI
 import WishlistDI
 
-/// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: the second phase. Each
-/// component container is handed the data sources it cannot invent — or, where it owns no storage,
-/// the use cases it composes — and hands back use case protocols; the repositories never escape
-/// their packages.
-///
-/// Fowler, *Inversion of Control Containers and the Dependency Injection Pattern* (2004) —
-/// Dependency Injection: every collaborator arrives through an initialiser. Nothing here looks
-/// anything up, and nothing here can reach the presentation phase that comes after it.
-///
-/// `Catalog` is passed in rather than built, because a demo substitutes a whole catalog of
-/// decorated use cases — a domain-level substitution, not a choice of backend, so it does not
-/// belong to `DataAssembler`. See `DemoCompositionRoot`.
 @MainActor
 struct DomainAssembler {
     let session: SessionDI
@@ -37,8 +25,6 @@ struct DomainAssembler {
     init(data: DataAssembler, catalog: Catalog) {
         self.catalog = catalog
 
-        /// The one component here with no store of its own: Home derives a feed from the catalog
-        /// rather than keeping one, so it is built from use cases alone.
         home = HomeDI(
             browseCatalog: catalog.browseCatalog,
             browseCategories: catalog.browseCategories
@@ -59,8 +45,7 @@ struct DomainAssembler {
 
         searchHistory = SearchHistoryDI(
             store: data.searchHistoryStore,
-            getSession: session.getSessionUseCase,
-            observeSession: session.observeSessionUseCase
+            getSession: session.getSessionUseCase
         )
         wishlist = WishlistDI(
             getSession: session.getSessionUseCase,

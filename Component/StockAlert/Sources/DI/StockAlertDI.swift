@@ -1,16 +1,10 @@
-import Combine
+import Broadcast
 import Foundation
 public import Product
 public import Session
 public import StockAlert
 public import StockAlertData
 
-/// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: wiring, and nothing else. It
-/// is the only thing that knows the concrete types, so it is the only thing that has to change when
-/// one is swapped. Not unit tested — there is no behaviour here to test.
-///
-/// Fowler, *Inversion of Control Containers and the Dependency Injection Pattern* (2004) —
-/// Dependency Injection.
 public struct StockAlertDI {
     public let observeStockAlertsUseCase: ObserveStockAlertsUseCase
     public let observeProductHasStockAlertUseCase: ObserveProductHasStockAlertUseCase
@@ -22,17 +16,12 @@ public struct StockAlertDI {
         getSession: GetSessionUseCase,
         observeSession: ObserveSessionUseCase,
         lookUpProducts: LookUpProductsUseCase,
-        store: StockAlertStore = FileStockAlertStore()
+        store: StockAlertStore
     ) {
-        /// Evans, *Domain-Driven Design* (2003) — Bounded Context: turning a session into an owner
-        /// happens here, once.
         let repository = DefaultStockAlertRepository(
             store: store,
-            owner: Self.owner(for: getSession()),
-            ownerPublisher: observeSession()
-                .map(Self.owner(for:))
-                .removeDuplicates()
-                .eraseToAnyPublisher()
+            owner: { Self.owner(for: getSession()) },
+            ownerValues: observeSession().distinct(Self.owner(for:))
         )
 
         self.observeStockAlertsUseCase = DefaultObserveStockAlertsUseCase(repository: repository)
@@ -47,9 +36,6 @@ public struct StockAlertDI {
         )
     }
 
-    /// Evans, *Domain-Driven Design* (2003) — Assertions: exhaustive over `Session`. `nil` is the
-    /// absence of anywhere to send a message, not a guest with an empty list — a guest has given
-    /// nobody an address to tell.
     private static func owner(for session: Session) -> UserID? {
         switch session {
         case .guest:

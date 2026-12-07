@@ -28,8 +28,8 @@ struct SomebodyHasToBeToldTests {
         let shopper = Shopper()
         #expect(await shopper.setAlert(productId: 1).failure == .unauthenticated)
 
-        shopper.signIn(asUserId: 42)
-        shopper.watchTheBell(onProductId: 1)
+        await shopper.signIn(asUserId: 42)
+        await shopper.watchTheBell(onProductId: 1)
 
         #expect(await shopper.setAlert(productId: 1).failure == nil)
         #expect(shopper.bellIsOn[pid(1)] == true)
@@ -38,24 +38,24 @@ struct SomebodyHasToBeToldTests {
     @Test("Two shoppers do not have each other's alerts")
     func alertsAreNotShared() async {
         let shopper = Shopper(signedInAs: 1)
-        shopper.watchTheBell(onProductId: 7)
+        await shopper.watchTheBell(onProductId: 7)
         await shopper.setAlert(productId: 7)
 
-        shopper.signIn(asUserId: 2)
+        await shopper.signIn(asUserId: 2)
 
         #expect(shopper.bellIsOn[pid(7)] == false)
 
-        shopper.signIn(asUserId: 1)
+        await shopper.signIn(asUserId: 1)
         #expect(shopper.bellIsOn[pid(7)] == true)
     }
 
     @Test("Signing out leaves nobody waiting on anything")
     func signingOutClearsIt() async {
         let shopper = Shopper(signedInAs: 42)
-        shopper.watchTheBell(onProductId: 1)
+        await shopper.watchTheBell(onProductId: 1)
         await shopper.setAlert(productId: 1)
 
-        shopper.signOut()
+        await shopper.signOut()
 
         #expect(shopper.bellIsOn[pid(1)] == false)
     }

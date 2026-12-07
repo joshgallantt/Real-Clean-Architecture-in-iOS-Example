@@ -1,19 +1,13 @@
 import Foundation
 import Networking
 
-/// Fowler, *PoEAA* (2002) — Gateway: the fake is the transport, so the client, the repository, the
-/// DTO decoding and the use cases are all the real implementations. A journey that passes here is
-/// one the app can complete.
-final class FakeCatalog: HTTPClient, @unchecked Sendable {
-    /// The ways a shop can fail to answer, as a shopper would meet them: no signal, the shop
-    /// itself broken, or an answer the app cannot make sense of.
+actor FakeCatalog: HTTPClient {
     enum Trouble {
         case noSignal
         case shopIsBroken
         case answersNonsense
     }
 
-    private let lock = NSLock()
     private let items: [CatalogItem]
     private let categories: [CategoryPayload]
     private var trouble: Trouble?
@@ -28,16 +22,16 @@ final class FakeCatalog: HTTPClient, @unchecked Sendable {
 
     func goOffline() { runInto(.noSignal) }
 
-    func runInto(_ trouble: Trouble) { lock.withLock { self.trouble = trouble } }
+    func runInto(_ trouble: Trouble) { self.trouble = trouble }
 
-    func get<T: Decodable>(_ url: URL) async throws -> T {
+    nonisolated func get<T: Decodable>(_ url: URL) async throws -> T {
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         let path = components?.path ?? ""
         let query = Dictionary(
             uniqueKeysWithValues: (components?.queryItems ?? []).map { ($0.name, $0.value ?? "") }
         )
 
-        switch lock.withLock({ trouble }) {
+        switch await trouble {
         case .noSignal: throw HTTPClientError.transport
         case .shopIsBroken: throw HTTPClientError.server(statusCode: 500)
         case .answersNonsense: return try JSONDecoder().decode(T.self, from: Data("{}".utf8))

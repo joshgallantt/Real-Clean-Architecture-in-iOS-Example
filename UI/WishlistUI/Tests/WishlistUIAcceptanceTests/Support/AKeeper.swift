@@ -1,6 +1,7 @@
 import ProductTestSupport
 import SnackbarUITestSupport
 import Foundation
+import TestClock
 import Tracking
 import TrackingTestSupport
 import Product
@@ -10,8 +11,6 @@ import WishlistTestSupport
 @testable import WishlistUITestSupport
 
 @MainActor
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: the testing API. Tests say what
-/// a shopper has kept and what the shop said about it, never which type held it.
 final class AKeeper {
     private let wishlist = StubObserveWishlistUseCase()
     private var kept: [ProductID] = []
@@ -32,7 +31,6 @@ final class AKeeper {
 
     var pageSize = 30
 
-    /// What the shopper has saved. The list is told through the wishlist it observes.
     func keeps(_ ids: Int...) {
         keep(ids.map(pid))
     }
@@ -51,12 +49,10 @@ final class AKeeper {
         wishlist.send(.holding(ids))
     }
 
-    /// Waits for the work the last interaction started, and nothing else.
-    ///
-    /// It used to yield two hundred times and hope. That is a guess about how
-    /// busy the machine is rather than a wait, and it is why a suite fails once
-    /// on the run after a rebuild and then passes for a month.
     func settle() async {
+        let list = list
+        let keeping = kept.count
+        await until { list.savedCount == keeping && !list.isLoading && !list.isLoadingMore }
         await list.inFlight?.value
     }
 }

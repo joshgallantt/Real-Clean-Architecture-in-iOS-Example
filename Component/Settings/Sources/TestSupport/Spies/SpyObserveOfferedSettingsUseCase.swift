@@ -1,19 +1,19 @@
-public import Combine
+import Broadcast
 public import Settings
 
 @MainActor
 public final class SpyObserveOfferedSettingsUseCase: ObserveOfferedSettingsUseCase {
-    private let subject: CurrentValueSubject<[Setting], Never>
+    private let broadcast: MainBroadcast<[Setting]>
     public private(set) var callCount = 0
 
     public init(_ settings: [Setting] = []) {
-        subject = CurrentValueSubject(settings)
+        broadcast = MainBroadcast(settings)
     }
 
-    public func callAsFunction() -> AnyPublisher<[Setting], Never> {
+    public func callAsFunction() -> AsyncStream<[Setting]> {
         callCount += 1
-        return subject.eraseToAnyPublisher()
+        return broadcast.values()
     }
 
-    public func send(_ settings: [Setting]) { subject.send(settings) }
+    public func send(_ settings: [Setting]) { broadcast.send(settings) }
 }

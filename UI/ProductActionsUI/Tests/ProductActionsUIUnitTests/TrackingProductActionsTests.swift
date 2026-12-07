@@ -3,6 +3,7 @@ import BagTestSupport
 import Foundation
 import ProductTestSupport
 import SnackbarUITestSupport
+import TestClock
 import Testing
 import Product
 import Bag
@@ -34,7 +35,7 @@ struct TrackingProductActionsTests {
         isSaved: Bool,
         set: SpySetProductIsWishlistedUseCase,
         auth: SpyAuthPresenting
-    ) -> WishlistButtonViewModel {
+    ) async -> WishlistButtonViewModel {
         let viewModel = WishlistButtonViewModel(
             product: product,
             observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(isSaved),
@@ -46,6 +47,7 @@ struct TrackingProductActionsTests {
             trackEvent: reported
         )
         viewModel.onAppear()
+        await until { viewModel.isInWishlist == isSaved }
         return viewModel
     }
 
@@ -67,7 +69,7 @@ struct TrackingProductActionsTests {
     @Test("Hearting the third card in a carousel is a tap at that position, then the product saved")
     func heartInACarousel() async {
         let product = Product.fixture(id: 3)
-        let viewModel = heart(product, isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
+        let viewModel = await heart(product, isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
 
         viewModel.didTap(in: onTheThirdCard)
         await viewModel.inFlight?.value
@@ -80,7 +82,7 @@ struct TrackingProductActionsTests {
 
     @Test("The same heart on a product page is a tap on that page")
     func heartOnAPage() async {
-        let viewModel = heart(.fixture(id: 3), isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
+        let viewModel = await heart(.fixture(id: 3), isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
 
         viewModel.didTap(in: onAPage)
         await viewModel.inFlight?.value
@@ -90,7 +92,7 @@ struct TrackingProductActionsTests {
 
     @Test("Un-hearting is the heart turned off, and saves nothing")
     func heartOff() async {
-        let viewModel = heart(.fixture(id: 3), isSaved: true, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
+        let viewModel = await heart(.fixture(id: 3), isSaved: true, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
 
         viewModel.didTap(in: onAPage)
         await viewModel.inFlight?.value
@@ -103,7 +105,7 @@ struct TrackingProductActionsTests {
     func failedSave() async {
         let set = SpySetProductIsWishlistedUseCase()
         set.result = .failure(.unavailable)
-        let viewModel = heart(.fixture(id: 3), isSaved: false, set: set, auth: SpyAuthPresenting())
+        let viewModel = await heart(.fixture(id: 3), isSaved: false, set: set, auth: SpyAuthPresenting())
 
         viewModel.didTap(in: onAPage)
         await viewModel.inFlight?.value
@@ -118,7 +120,7 @@ struct TrackingProductActionsTests {
         let auth = SpyAuthPresenting(onSignIn: { set.result = .success(()) })
         auth.signsIn = true
         let product = Product.fixture(id: 3)
-        let viewModel = heart(product, isSaved: false, set: set, auth: auth)
+        let viewModel = await heart(product, isSaved: false, set: set, auth: auth)
 
         viewModel.didTap(in: onTheThirdCard)
         await viewModel.inFlight?.value
@@ -132,7 +134,7 @@ struct TrackingProductActionsTests {
 
     @Test("The snackbar the heart shows is seen where the heart was")
     func snackbarSeen() async {
-        let viewModel = heart(.fixture(id: 3), isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
+        let viewModel = await heart(.fixture(id: 3), isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
 
         viewModel.didTap(in: onAPage)
         await viewModel.inFlight?.value
@@ -220,6 +222,7 @@ struct TrackingProductActionsTests {
             trackElementInteraction: taps
         )
         viewModel.onAppear()
+        await until { viewModel.isWaiting }
 
         viewModel.didTap(in: onAPage)
         await viewModel.inFlight?.value

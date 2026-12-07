@@ -68,7 +68,7 @@ struct SavingProductsTests {
     @Test("The heart on a product fills and empties as that product is saved and unsaved")
     func theHeartFollowsOneProduct() async {
         let shopper = Saver(signedInAs: 42)
-        shopper.watchTheHeart(onProductId: 7)
+        await shopper.watchTheHeart(onProductId: 7)
 
         #expect(shopper.heartIsFilled[pid(7)] == false)
 
@@ -82,7 +82,7 @@ struct SavingProductsTests {
     @Test("The heart on a product ignores the rest of the list moving around it")
     func theHeartIgnoresEverythingElse() async {
         let shopper = Saver(signedInAs: 42)
-        shopper.watchTheHeart(onProductId: 7)
+        await shopper.watchTheHeart(onProductId: 7)
         await shopper.save(productId: 7)
 
         await shopper.save(productId: 99)

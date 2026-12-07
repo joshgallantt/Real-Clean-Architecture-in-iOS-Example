@@ -1,4 +1,4 @@
-import Combine
+import Broadcast
 import Foundation
 import Product
 import ProductTestSupport
@@ -9,25 +9,18 @@ import WishlistData
 import WishlistDI
 
 @MainActor
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: the testing API. Tests say what
-/// a shopper did, not which type did it, so the tests survive the feature being rearranged
-/// underneath them.
-///
-/// Martin, Ch. 26 — The Main Component: the feature wired exactly as the composition root wires it,
-/// over a real `FileWishlistStore` in a temporary directory — so what a shopper's list survives is
-/// decided by the code that will actually have to survive it.
 final class Saver {
     private let directory: URL
-    private let sessions: CurrentValueSubject<Session, Never>
+    private let sessions: MainBroadcast<Session>
     private let di: WishlistDI
-    private var cancellables = Set<AnyCancellable>()
+    private var heartsWatched: [ProductID] = []
 
     private(set) var wishlist = Wishlist()
     private(set) var heartIsFilled: [ProductID: Bool] = [:]
 
     init(in directory: URL = .newTemporaryDirectory, signedInAs userId: Int? = nil) {
         self.directory = directory
-        self.sessions = CurrentValueSubject(Self.session(forUserId: userId))
+        self.sessions = MainBroadcast(Self.session(forUserId: userId))
         self.di = WishlistDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
@@ -36,45 +29,54 @@ final class Saver {
                 legacyDefaults: UserDefaults(suiteName: UUID().uuidString)!
             )
         )
-
-        di.observeWishlistUseCase()
-            .sink { [weak self] in self?.wishlist = $0 }
-            .store(in: &cancellables)
     }
-
-    // MARK: - What a shopper does
 
     @discardableResult
     func save(productId: Int) async -> Result<Void, WishlistError> {
-        await di.setProductIsWishlistedUseCase(productId: pid(productId), isWishlisted: true)
+        let outcome = await di.setProductIsWishlistedUseCase(productId: pid(productId), isWishlisted: true)
+        await looks()
+        return outcome
     }
 
     @discardableResult
     func unsave(productId: Int) async -> Result<Void, WishlistError> {
-        await di.setProductIsWishlistedUseCase(productId: pid(productId), isWishlisted: false)
+        let outcome = await di.setProductIsWishlistedUseCase(productId: pid(productId), isWishlisted: false)
+        await looks()
+        return outcome
     }
 
-    /// The heart on a product card, which watches one product and nothing else.
-    func watchTheHeart(onProductId productId: Int) {
-        di.observeProductIsWishlistedUseCase(productId: pid(productId))
-            .sink { [weak self] in self?.heartIsFilled[pid(productId)] = $0 }
-            .store(in: &cancellables)
+    func watchTheHeart(onProductId productId: Int) async {
+        heartsWatched.append(pid(productId))
+        await looks()
     }
 
-    func signIn(asUserId userId: Int) {
+    func signIn(asUserId userId: Int) async {
         sessions.send(Self.session(forUserId: userId))
+        await looks()
     }
 
-    func signOut() {
+    func signOut() async {
         sessions.send(.guest)
+        await looks()
     }
 
-    // MARK: - Leaving and coming back
+    func leaveAndComeBack() async -> Saver {
+        let returning = Saver(in: directory, signedInAs: signedInUserId)
+        await returning.looks()
+        return returning
+    }
 
-    /// No waiting for anything to settle: a save is not done until what it saved is kept, so by
-    /// the time `save` has returned there is nothing in flight to wait for.
-    func leaveAndComeBack() -> Saver {
-        Saver(in: directory, signedInAs: signedInUserId)
+    private func looks() async {
+        for await wishlist in di.observeWishlistUseCase() {
+            self.wishlist = wishlist
+            break
+        }
+        for productId in heartsWatched {
+            for await isFilled in di.observeProductIsWishlistedUseCase(productId: productId) {
+                heartIsFilled[productId] = isFilled
+                break
+            }
+        }
     }
 
     private var signedInUserId: Int? {
@@ -94,18 +96,11 @@ final class Saver {
     }
 }
 
-// MARK: - The session, which the wishlist only ever reads
-
-// MARK: - Fixtures
-
 extension URL {
     static var newTemporaryDirectory: URL {
         FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     }
 
-    /// Somewhere the wishlist genuinely cannot be written: a directory that cannot be created,
-    /// because the path it would sit under is a file. A real failure rather than a fake store —
-    /// the store under test is the one that ships.
     static func unwritableDirectory() throws -> URL {
         let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try Data("not a directory".utf8).write(to: file)

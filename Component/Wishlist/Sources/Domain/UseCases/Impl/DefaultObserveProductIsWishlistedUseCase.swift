@@ -1,4 +1,3 @@
-public import Combine
 public import Product
 
 public struct DefaultObserveProductIsWishlistedUseCase: ObserveProductIsWishlistedUseCase {
@@ -9,10 +8,7 @@ public struct DefaultObserveProductIsWishlistedUseCase: ObserveProductIsWishlist
     }
 
     @MainActor
-    public func callAsFunction(productId: ProductID) -> AnyPublisher<Bool, Never> {
-        repository.wishlistPublisher
-            .map { $0.contains(productId: productId) }
-            .removeDuplicates()
-            .eraseToAnyPublisher()
+    public func callAsFunction(productId: ProductID) -> AsyncStream<Bool> {
+        repository.isWishlistedValues(productId: productId)
     }
 }

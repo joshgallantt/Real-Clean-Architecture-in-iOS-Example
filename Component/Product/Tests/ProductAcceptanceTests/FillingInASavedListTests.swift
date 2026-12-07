@@ -44,7 +44,7 @@ struct FillingInASavedListTests {
     @Test("One product the shopper cannot be told about fails the list rather than quietly shortening it")
     func oneUnreachableFailsTheList() async {
         let shop = Shop()
-        shop.catalog.goOffline()
+        await shop.catalog.goOffline()
 
         #expect(await shop.products(withIds: [1, 8]) == .failure(.unavailable))
     }

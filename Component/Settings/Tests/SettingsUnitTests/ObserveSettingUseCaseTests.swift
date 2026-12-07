@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 import Testing
 @testable import Settings
@@ -7,26 +6,25 @@ import Testing
 @Suite("Observing whether one setting is on")
 struct ObserveSettingUseCaseTests {
     @Test("A setting nobody has touched is worth its default", arguments: SettingKey.allCases)
-    func untouched(_ key: SettingKey) {
-        var published: [Bool] = []
-        let watching = DefaultObserveSettingUseCase(repository: StubSettingsRepository())(key)
-            .sink { published.append($0) }
+    func untouched(_ key: SettingKey) async {
+        var published = DefaultObserveSettingUseCase(repository: StubSettingsRepository())
+            .callAsFunction(key)
+            .makeAsyncIterator()
 
-        #expect(published == [Settings().value(for: key)])
-        watching.cancel()
+        #expect(await published.next() == Settings().value(for: key))
     }
 
     @Test("It publishes again the moment that setting changes, and not when another one does")
-    func republishesForItsOwnKeyOnly() {
+    func republishesForItsOwnKeyOnly() async {
         let repository = StubSettingsRepository()
-        var published: [Bool] = []
-        let watching = DefaultObserveSettingUseCase(repository: repository)(.bagChangesSection)
-            .sink { published.append($0) }
+        var published = DefaultObserveSettingUseCase(repository: repository)
+            .callAsFunction(.bagChangesSection)
+            .makeAsyncIterator()
+        #expect(await published.next() == true)
 
         repository.send(Settings([.pushNotifications: true]))
         repository.send(Settings([.pushNotifications: true, .bagChangesSection: false]))
 
-        #expect(published == [true, false])
-        watching.cancel()
+        #expect(await published.next() == false)
     }
 }

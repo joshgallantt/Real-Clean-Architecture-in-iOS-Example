@@ -127,7 +127,7 @@ struct ShoppingTheCatalogTests {
     @Test("A shopper who cannot reach the shop is told, rather than shown an empty catalog")
     func cannotReachTheShop() async {
         let shop = Shop()
-        shop.catalog.goOffline()
+        await shop.catalog.goOffline()
 
         #expect(await shop.browse() == .failure(.unavailable))
     }
@@ -137,7 +137,7 @@ struct ShoppingTheCatalogTests {
         let shop = Shop()
 
         let beforeLosingSignal = await shop.browse(page: 0, pageSize: 3)
-        shop.catalog.goOffline()
+        await shop.catalog.goOffline()
         let afterLosingSignal = await shop.browse(page: 1, pageSize: 3)
 
         #expect(beforeLosingSignal.success?.count == 3)
@@ -150,7 +150,7 @@ struct ShoppingTheCatalogTests {
     )
     func troubleReadsAsUnavailable(_ trouble: FakeCatalog.Trouble) async {
         let shop = Shop()
-        shop.catalog.runInto(trouble)
+        await shop.catalog.runInto(trouble)
 
         #expect(await shop.browse() == .failure(.unavailable))
         #expect(await shop.categories() == .failure(.unavailable))
@@ -162,7 +162,7 @@ struct ShoppingTheCatalogTests {
 
         #expect(await shop.open(productId: 999) == .failure(.notFound))
 
-        shop.catalog.goOffline()
+        await shop.catalog.goOffline()
         #expect(await shop.open(productId: 1) == .failure(.unavailable))
     }
 }

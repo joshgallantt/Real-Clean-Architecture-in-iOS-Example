@@ -1,23 +1,15 @@
-import Combine
 import Foundation
 import Session
 import SessionData
 import SessionDI
 
 @MainActor
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: the testing API. Tests say what
-/// a shopper typed into the form and what happened, never which type validated it.
-///
-/// Martin, Ch. 26 — The Main Component: the feature wired exactly as the composition root wires it
-/// — the same `FakeAuthClient` the app ships, over `UserDefaults` suites of their own. What signs a
-/// shopper in here is what signs them in on a device.
 final class Account {
     private let defaults: UserDefaults
     private let tokenLifetime: TimeInterval
     private let di: SessionDI
-    private var cancellables = Set<AnyCancellable>()
 
-    private(set) var session: Session = .guest
+    private(set) var session: Session
 
     init(sharing defaults: UserDefaults = .newSuite, staysSignedInFor tokenLifetime: TimeInterval = .aWeek) {
         self.defaults = defaults
@@ -29,19 +21,12 @@ final class Account {
                 tokenLifetime: tokenLifetime
             )
         )
-
-        di.observeSessionUseCase()
-            .sink { [weak self] in self?.session = $0 }
-            .store(in: &cancellables)
+        self.session = di.getSessionUseCase()
     }
-
-    // MARK: - What a shopper sees
 
     var isSignedIn: Bool { session.isLoggedIn }
 
     var nameOnScreen: String? { session.user?.name.full }
-
-    // MARK: - What a shopper types
 
     @discardableResult
     func createAccount(
@@ -50,26 +35,36 @@ final class Account {
         email: String = "ada@example.com",
         password: String = "hunter2"
     ) async -> Result<Void, CreateAccountError> {
-        await di.createAccountUseCase(
+        let outcome = await di.createAccountUseCase(
             name: PersonName(first: firstName, last: lastName),
             email: Email(email),
             password: Password(password)
         )
+        await looksAtWhoIsSignedIn()
+        return outcome
     }
 
     @discardableResult
     func logIn(email: String = "ada@example.com", password: String = "hunter2") async -> Result<Void, LoginError> {
-        await di.loginUseCase(email: Email(email), password: Password(password))
+        let outcome = await di.loginUseCase(email: Email(email), password: Password(password))
+        await looksAtWhoIsSignedIn()
+        return outcome
     }
 
     func logOut() async {
         await di.logoutUseCase()
+        await looksAtWhoIsSignedIn()
     }
 
-    /// The shopper closes the app and opens it again. Everything they are is read back from the
-    /// device, so a session that does not survive this does not survive a relaunch.
     func leaveAndComeBack(staysSignedInFor tokenLifetime: TimeInterval? = nil) -> Account {
         Account(sharing: defaults, staysSignedInFor: tokenLifetime ?? self.tokenLifetime)
+    }
+
+    private func looksAtWhoIsSignedIn() async {
+        for await session in di.observeSessionUseCase() {
+            self.session = session
+            return
+        }
     }
 }
 

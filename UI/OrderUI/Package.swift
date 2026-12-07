@@ -31,7 +31,8 @@ let package = Package(
         .package(path: "../../Component/Money"),
         .package(path: "../AuthUI"),
         .package(path: "../SnackbarUI"),
-        .package(path: "../SheetUI")
+        .package(path: "../SheetUI"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
@@ -116,6 +117,7 @@ let package = Package(
         .testTarget(
             name: "OrderUIUnitTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingUI", package: "TrackingUI"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),

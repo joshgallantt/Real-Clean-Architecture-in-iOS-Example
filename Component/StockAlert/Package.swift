@@ -26,12 +26,14 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Session"),
-        .package(path: "../Product")
+        .package(path: "../Product"),
+        .package(path: "../../Library/Broadcast")
     ],
     targets: [
         .target(
             name: "StockAlertTestSupport",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "Product", package: "Product"),
                 "StockAlert"
             ],
@@ -58,6 +60,7 @@ let package = Package(
         .target(
             name: "StockAlertData",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 "StockAlert",
                 .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product")
@@ -73,6 +76,7 @@ let package = Package(
         .target(
             name: "StockAlertDI",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 "StockAlert",
                 "StockAlertData",
                 .product(name: "Session", package: "Session"),
@@ -99,6 +103,7 @@ let package = Package(
         .testTarget(
             name: "StockAlertAcceptanceTests",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "ProductTestSupport", package: "Product"),
                 .product(name: "SessionTestSupport", package: "Session"),
                 "StockAlert",

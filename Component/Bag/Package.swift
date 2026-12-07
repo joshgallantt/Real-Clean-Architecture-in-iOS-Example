@@ -27,7 +27,8 @@ let package = Package(
     dependencies: [
         .package(path: "../Product"),
         .package(path: "../Session"),
-        .package(path: "../Money")
+        .package(path: "../Money"),
+        .package(path: "../../Library/Broadcast")
     ],
     targets: [
         .target(
@@ -47,6 +48,7 @@ let package = Package(
         .target(
             name: "BagData",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 "Bag",
                 .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product"),
@@ -63,7 +65,7 @@ let package = Package(
         .target(
             name: "BagTestSupport",
             dependencies: [
-                .product(name: "ProductTestSupport", package: "Product"),
+                .product(name: "Broadcast", package: "Broadcast"),
                 "Bag",
                 .product(name: "Product", package: "Product")
             ],
@@ -105,6 +107,7 @@ let package = Package(
         .testTarget(
             name: "BagAcceptanceTests",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "MoneyTestSupport", package: "Money"),
                 .product(name: "ProductTestSupport", package: "Product"),
                 .product(name: "SessionTestSupport", package: "Session"),

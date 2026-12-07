@@ -20,9 +20,9 @@ struct SettingsBelongToWhoeverIsSignedInTests {
 
         let returning = shopper.leaveAndComeBack()
 
-        #expect(returning.isOn(key) == !defaults.value(for: key))
+        #expect(await returning.isOn(key) == !defaults.value(for: key))
         for other in SettingKey.allCases where other != key {
-            #expect(returning.isOn(other) == defaults.value(for: other))
+            #expect(await returning.isOn(other) == defaults.value(for: other))
         }
     }
 
@@ -33,10 +33,10 @@ struct SettingsBelongToWhoeverIsSignedInTests {
         await shopper.turn(.pushNotifications, true)
 
         shopper.signIn(asUserId: 2)
-        #expect(shopper.isOn(.pushNotifications) == false)
+        #expect(await shopper.isOn(.pushNotifications) == false)
 
         shopper.signIn(asUserId: 1)
-        #expect(shopper.isOn(.pushNotifications) == true)
+        #expect(await shopper.isOn(.pushNotifications) == true)
     }
 
     // SettingsMenu-10: Signing in and back out again does not carry settings between the guest and
@@ -47,12 +47,12 @@ struct SettingsBelongToWhoeverIsSignedInTests {
         await shopper.turn(.pushNotifications, true)
 
         shopper.signIn(asUserId: 42)
-        #expect(shopper.isOn(.pushNotifications) == false)
+        #expect(await shopper.isOn(.pushNotifications) == false)
 
         await shopper.turn(.bagChangesSection, false)
         shopper.signOut()
 
-        #expect(shopper.isOn(.pushNotifications) == true)
-        #expect(shopper.isOn(.bagChangesSection) == true)
+        #expect(await shopper.isOn(.pushNotifications) == true)
+        #expect(await shopper.isOn(.bagChangesSection) == true)
     }
 }

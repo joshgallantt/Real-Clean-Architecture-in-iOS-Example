@@ -1,4 +1,4 @@
-import Combine
+import Broadcast
 import Foundation
 import Product
 import SearchHistory
@@ -8,33 +8,24 @@ import Session
 import SessionTestSupport
 
 @MainActor
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: the testing API. Tests say what
-/// a shopper typed and what they were shown afterwards, never which type held it.
-///
-/// Martin, Ch. 26 — The Main Component: the feature wired exactly as the composition root wires it,
-/// over the real `UserDefaultsSearchHistoryStore` in a suite of its own.
 final class Searcher {
     private let defaults: UserDefaults
-    private let sessions: CurrentValueSubject<Session, Never>
+    private let sessions: MainBroadcast<Session>
     private let di: SearchHistoryDI
 
     init(sharing defaults: UserDefaults = .newSuite, signedInAs userId: Int? = nil) {
         self.defaults = defaults
-        self.sessions = CurrentValueSubject(Self.session(forUserId: userId))
+        self.sessions = MainBroadcast(Self.session(forUserId: userId))
         self.di = SearchHistoryDI(
             store: UserDefaultsSearchHistoryStore(defaults: defaults),
-            getSession: StubGetSessionUseCase(sessions: sessions),
-            observeSession: SpyObserveSessionUseCase(sessions: sessions)
+            getSession: StubGetSessionUseCase(sessions: sessions)
         )
     }
 
-    /// What the shopper sees under the search field when they come back to it.
     var recentSearches: [String] {
         di.getSearchHistoryUseCase().terms.map(\.text)
     }
 
-    /// Typing into the field and hitting search. A blank field is not a search, and the app is
-    /// what decides that — so the driver goes through the same door the search bar does.
     func search(for typed: String) {
         guard let term = SearchTerm(typed) else { return }
         di.recordSearchUseCase(term)
@@ -72,8 +63,6 @@ final class Searcher {
         )
     }
 }
-
-// MARK: - The session, which the history only ever reads
 
 extension UserDefaults {
     static var newSuite: UserDefaults { UserDefaults(suiteName: UUID().uuidString)! }

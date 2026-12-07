@@ -25,12 +25,14 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../Session")
+        .package(path: "../Session"),
+        .package(path: "../../Library/Broadcast")
     ],
     targets: [
         .target(
             name: "SettingsTestSupport",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 "Settings"
             ],
             path: "Sources/TestSupport",
@@ -55,6 +57,7 @@ let package = Package(
         .target(
             name: "SettingsData",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 "Settings",
                 .product(name: "Session", package: "Session")
             ],
@@ -82,6 +85,7 @@ let package = Package(
         .testTarget(
             name: "SettingsUnitTests",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "SessionTestSupport", package: "Session"),
                 "Settings",
                 .product(name: "Session", package: "Session")
@@ -95,6 +99,7 @@ let package = Package(
         .testTarget(
             name: "SettingsAcceptanceTests",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "SessionTestSupport", package: "Session"),
                 "Settings",
                 "SettingsDI",

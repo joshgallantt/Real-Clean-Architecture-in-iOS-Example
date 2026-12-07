@@ -4,6 +4,7 @@ import Foundation
 import ProductTestSupport
 import Settings
 import SettingsTestSupport
+import TestClock
 import Testing
 import TrackingTestSupport
 import Bag
@@ -14,8 +15,6 @@ import Product
 
 @MainActor
 @Suite("Hiding what changed", .serialized)
-/// A shopper can switch the changes section off in Settings. The bag underneath it is the same bag
-/// either way — the setting hides the telling, never the truth.
 struct HidingWhatChangedTests {
     private let settings: StubObserveSettingUseCase
     private let shop: FakeShop
@@ -57,6 +56,7 @@ struct HidingWhatChangedTests {
         await viewModel.onAppear()
 
         settings.turn(.bagChangesSection, on: true)
+        await until { viewModel.hasChanges }
 
         #expect(Set(viewModel.changes.map(\.id)) == [
             .priceWentUp(productId: pid(1), from: usd(9.99), to: usd(12.99)),
@@ -71,6 +71,7 @@ struct HidingWhatChangedTests {
         #expect(viewModel.hasChanges)
 
         settings.turn(.bagChangesSection, on: false)
+        await until { !viewModel.hasChanges }
 
         #expect(viewModel.hasChanges == false)
     }

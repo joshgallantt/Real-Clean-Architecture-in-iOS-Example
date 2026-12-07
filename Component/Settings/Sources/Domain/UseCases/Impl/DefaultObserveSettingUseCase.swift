@@ -1,5 +1,3 @@
-public import Combine
-
 public struct DefaultObserveSettingUseCase: ObserveSettingUseCase {
     private let repository: SettingsRepository
 
@@ -8,10 +6,7 @@ public struct DefaultObserveSettingUseCase: ObserveSettingUseCase {
     }
 
     @MainActor
-    public func callAsFunction(_ key: SettingKey) -> AnyPublisher<Bool, Never> {
-        repository.settingsPublisher
-            .map { $0.value(for: key) }
-            .removeDuplicates()
-            .eraseToAnyPublisher()
+    public func callAsFunction(_ key: SettingKey) -> AsyncStream<Bool> {
+        repository.settingValues(key)
     }
 }

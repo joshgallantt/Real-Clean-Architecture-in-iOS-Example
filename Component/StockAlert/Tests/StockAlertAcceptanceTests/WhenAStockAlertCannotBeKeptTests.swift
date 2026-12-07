@@ -16,7 +16,7 @@ struct WhenAStockAlertCannotBeKeptTests {
     @Test("The bell does not light up for an alert nobody recorded")
     func theBellDoesNotPretend() async throws {
         let shopper = Shopper(in: try .unwritableDirectory(), signedInAs: 42)
-        shopper.watchTheBell(onProductId: 1)
+        await shopper.watchTheBell(onProductId: 1)
 
         await shopper.setAlert(productId: 1)
 

@@ -37,10 +37,10 @@ struct ComingBackToYourOrdersTests {
         await buyer.buy(item(1, at: 9.99))
         await buyer.writesToSettle()
 
-        buyer.signOut()
+        await buyer.signOut()
         #expect(buyer.orders.isEmpty)
 
-        buyer.signIn(asUserId: 2)
+        await buyer.signIn(asUserId: 2)
         #expect(buyer.orders.isEmpty)
     }
 
@@ -50,8 +50,8 @@ struct ComingBackToYourOrdersTests {
         await buyer.buy(item(1, at: 9.99))
         await buyer.writesToSettle()
 
-        buyer.signOut()
-        buyer.signIn(asUserId: 1)
+        await buyer.signOut()
+        await buyer.signIn(asUserId: 1)
 
         #expect(buyer.orders.count == 1)
         #expect(buyer.orders.mostRecent?.total == usd(9.99))
@@ -59,7 +59,7 @@ struct ComingBackToYourOrdersTests {
 
     @Test("A shopper who has bought nothing has nothing to look at")
     func nothingBought() async {
-        let buyer = Buyer()
+        let buyer = await Buyer().opensTheApp()
 
         #expect(buyer.orders.isEmpty)
         #expect(buyer.orders.mostRecent == nil)

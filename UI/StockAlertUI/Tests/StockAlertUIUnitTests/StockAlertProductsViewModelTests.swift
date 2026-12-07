@@ -1,6 +1,7 @@
 import Foundation
 import ProductTestSupport
 import SnackbarUITestSupport
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -52,8 +53,9 @@ struct StockAlertProductsViewModelTests {
         await viewModel.onAppear(in: tab)
         let loadsSoFar = getStockAlertProducts.callCount
 
+        getStockAlertProducts.result = .success([.fixture(id: 1)])
         observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(1))]))
-        await viewModel.inFlight?.value
+        await until { viewModel.products.map(\.id) == [pid(1)] }
 
         #expect(getStockAlertProducts.callCount > loadsSoFar)
     }
@@ -63,14 +65,17 @@ struct StockAlertProductsViewModelTests {
         let viewModel = makeViewModel()
         await viewModel.onAppear(in: tab)
         let same = StockAlerts(items: [StockAlert(productId: pid(1))])
+        getStockAlertProducts.result = .success([.fixture(id: 1)])
         observeStockAlerts.send(same)
-        await viewModel.inFlight?.value
+        await until { viewModel.products.map(\.id) == [pid(1)] }
         let loadsSoFar = getStockAlertProducts.callCount
 
         observeStockAlerts.send(same)
-        await viewModel.inFlight?.value
+        getStockAlertProducts.result = .success([.fixture(id: 2)])
+        observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(2))]))
+        await until { viewModel.products.map(\.id) == [pid(2)] }
 
-        #expect(getStockAlertProducts.callCount == loadsSoFar)
+        #expect(getStockAlertProducts.callCount == loadsSoFar + 1)
     }
 
     @Test("A dropped connection leaves the list exactly as it was, rather than emptying it")

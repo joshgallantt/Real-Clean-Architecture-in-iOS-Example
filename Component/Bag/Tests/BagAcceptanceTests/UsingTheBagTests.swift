@@ -18,8 +18,8 @@ struct UsingTheBagTests {
     func choosesTwoThings() async {
         let shopper = Shopper()
 
-        shopper.choose(productId: 1, atPrice: 9.99)
-        shopper.choose(productId: 2, atPrice: 49.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 2, atPrice: 49.99)
 
         #expect(shopper.bag.itemCount == 2)
         #expect(shopper.bag.total == usd(59.98))
@@ -29,9 +29,9 @@ struct UsingTheBagTests {
     func totalsAreExact() async {
         let shopper = Shopper()
 
-        shopper.choose(productId: 1, atPrice: 0.07)
-        shopper.changeQuantity(ofProductId: 1, to: 3)
-        shopper.choose(productId: 2, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 0.07)
+        await shopper.changeQuantity(ofProductId: 1, to: 3)
+        await shopper.choose(productId: 2, atPrice: 9.99)
 
         #expect(shopper.bag.total == usd(10.20))
     }
@@ -40,8 +40,8 @@ struct UsingTheBagTests {
     func choosesTheSameThingTwice() async {
         let shopper = Shopper()
 
-        shopper.choose(productId: 1, atPrice: 9.99)
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
         #expect(shopper.bag.items.count == 1)
         #expect(shopper.bag.total == usd(19.98))
@@ -51,8 +51,8 @@ struct UsingTheBagTests {
     func takingAnotherReprices() async {
         let shopper = Shopper()
 
-        shopper.choose(productId: 1, atPrice: 4.99)
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 4.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
         #expect(shopper.bag.total == usd(19.98))
     }
@@ -60,9 +60,9 @@ struct UsingTheBagTests {
     @Test("Taking three of one thing counts as three items, not one")
     func itemCountCountsEachOne() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
-        shopper.changeQuantity(ofProductId: 1, to: 3)
+        await shopper.changeQuantity(ofProductId: 1, to: 3)
 
         #expect(shopper.bag.items.count == 1)
         #expect(shopper.bag.itemCount == 3)
@@ -71,9 +71,9 @@ struct UsingTheBagTests {
     @Test("Taking more of something costs proportionally more")
     func changesQuantity() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
-        shopper.changeQuantity(ofProductId: 1, to: 3)
+        await shopper.changeQuantity(ofProductId: 1, to: 3)
 
         #expect(shopper.bag.total == usd(29.97))
     }
@@ -81,9 +81,9 @@ struct UsingTheBagTests {
     @Test("Changing how many leaves the price alone")
     func quantityChangeKeepsThePrice() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 4.99)
+        await shopper.choose(productId: 1, atPrice: 4.99)
 
-        shopper.changeQuantity(ofProductId: 1, to: 3)
+        await shopper.changeQuantity(ofProductId: 1, to: 3)
 
         #expect(shopper.bag.total == usd(14.97))
     }
@@ -92,8 +92,8 @@ struct UsingTheBagTests {
     func newestFirst() async {
         let shopper = Shopper()
 
-        shopper.choose(productId: 1, atPrice: 1)
-        shopper.choose(productId: 2, atPrice: 2)
+        await shopper.choose(productId: 1, atPrice: 1)
+        await shopper.choose(productId: 2, atPrice: 2)
 
         #expect(shopper.bag.items.map(\.id) == [pid(2), pid(1)])
     }
@@ -101,10 +101,10 @@ struct UsingTheBagTests {
     @Test("Putting something back leaves the rest of the bag alone")
     func removesSomething() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
-        shopper.choose(productId: 2, atPrice: 49.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 2, atPrice: 49.99)
 
-        shopper.remove(productId: 1)
+        await shopper.remove(productId: 1)
 
         #expect(shopper.bag.items.map(\.id) == [pid(2)])
         #expect(shopper.bag.total == usd(49.99))
@@ -113,9 +113,9 @@ struct UsingTheBagTests {
     @Test("Asking for none of something is how a shopper puts it back")
     func askingForNoneRemoves() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
-        shopper.changeQuantity(ofProductId: 1, to: 0)
+        await shopper.changeQuantity(ofProductId: 1, to: 0)
 
         #expect(shopper.bag.isEmpty)
     }
@@ -123,9 +123,9 @@ struct UsingTheBagTests {
     @Test("An emptied bag is worth nothing at all, not zero of something")
     func emptiedBag() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
-        shopper.remove(productId: 1)
+        await shopper.remove(productId: 1)
 
         #expect(shopper.bag.isEmpty)
         #expect(shopper.bag.total == nil)
@@ -134,9 +134,9 @@ struct UsingTheBagTests {
     @Test("Changing how many of something the shopper never chose changes nothing")
     func changingSomethingNotThere() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
-        shopper.changeQuantity(ofProductId: 99, to: 5)
+        await shopper.changeQuantity(ofProductId: 99, to: 5)
 
         #expect(shopper.bag.items.map(\.id) == [pid(1)])
         #expect(shopper.bag.total == usd(9.99))
@@ -145,9 +145,9 @@ struct UsingTheBagTests {
     @Test("Putting back something that was never in the bag changes nothing")
     func removingSomethingNotThere() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
-        shopper.remove(productId: 99)
+        await shopper.remove(productId: 99)
 
         #expect(shopper.bag.items.map(\.id) == [pid(1)])
     }

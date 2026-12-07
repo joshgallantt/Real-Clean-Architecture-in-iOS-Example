@@ -2,6 +2,7 @@ import BagTestSupport
 import Foundation
 import ProductTestSupport
 import SnackbarUITestSupport
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -21,7 +22,7 @@ struct BagButtonViewModelTests {
         setBagItem: SpySetBagItemUseCase = SpySetBagItemUseCase(),
         navigation: SpyProductActionsNavigation = SpyProductActionsNavigation(),
         snackbarPresenter: SpySnackbarPresenting = SpySnackbarPresenting()
-    ) -> BagButtonViewModel {
+    ) async -> BagButtonViewModel {
         let viewModel = BagButtonViewModel(
             product: product,
             observeBag: observeBag,
@@ -32,27 +33,26 @@ struct BagButtonViewModelTests {
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()
         )
-        /// The screen subscribes on appear rather than in `init`, so the test has
-        /// to do what the screen does before it can expect anything published.
         viewModel.onAppear()
+        await until { viewModel.quantity == observeBag.bag.quantity(of: product.id) }
         return viewModel
     }
 
     @Test("The count shown is how many of this product the bag holds, whatever else is in it")
-    func quantityFollowsTheBag() {
+    func quantityFollowsTheBag() async {
         let bag = Bag(items: [
             BagItem(productId: pid(1), quantity: 3, lastKnownPrice: Money(amount: 5, currency: .usd), dateAdded: .distantPast),
             BagItem(productId: pid(2), quantity: 7, lastKnownPrice: Money(amount: 5, currency: .usd), dateAdded: .distantPast)
         ])
-        let viewModel = makeViewModel(observeBag: StubObserveBagUseCase(bag))
+        let viewModel = await makeViewModel(observeBag: StubObserveBagUseCase(bag))
 
         #expect(viewModel.quantity == 3)
     }
 
     @Test("Tapping adds exactly one of the product, at its price, to the bag")
-    func tappingAddsOneAtItsPrice() {
+    func tappingAddsOneAtItsPrice() async {
         let setBagItem = SpySetBagItemUseCase()
-        let viewModel = makeViewModel(product: .fixture(id: 1), setBagItem: setBagItem)
+        let viewModel = await makeViewModel(product: .fixture(id: 1), setBagItem: setBagItem)
 
         viewModel.didTap(in: .screen("product_details"))
 
@@ -61,10 +61,10 @@ struct BagButtonViewModelTests {
     }
 
     @Test("Tapping tells the shopper it is in the bag, with somewhere to go and see it")
-    func tappingShowsASnackbarThatOpensTheBag() {
+    func tappingShowsASnackbarThatOpensTheBag() async {
         let navigation = SpyProductActionsNavigation()
         let snackbarPresenter = SpySnackbarPresenting()
-        let viewModel = makeViewModel(navigation: navigation, snackbarPresenter: snackbarPresenter)
+        let viewModel = await makeViewModel(navigation: navigation, snackbarPresenter: snackbarPresenter)
 
         viewModel.didTap(in: .screen("product_details"))
 
@@ -74,10 +74,10 @@ struct BagButtonViewModelTests {
     }
 
     @Test("A bag button can never put in something the shop cannot supply")
-    func neverAddsWhatCannotBeSupplied() {
+    func neverAddsWhatCannotBeSupplied() async {
         let setBagItem = SpySetBagItemUseCase()
         let snackbarPresenter = SpySnackbarPresenting()
-        let viewModel = makeViewModel(
+        let viewModel = await makeViewModel(
             product: .fixture(id: 1, availability: .outOfStock),
             setBagItem: setBagItem,
             snackbarPresenter: snackbarPresenter

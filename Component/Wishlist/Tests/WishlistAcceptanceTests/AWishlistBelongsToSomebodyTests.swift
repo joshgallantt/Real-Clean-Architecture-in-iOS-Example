@@ -31,7 +31,7 @@ struct AWishlistBelongsToSomebodyTests {
         let shopper = Saver()
         #expect(await shopper.save(productId: 1).failure == .unauthenticated)
 
-        shopper.signIn(asUserId: 42)
+        await shopper.signIn(asUserId: 42)
 
         #expect(await shopper.save(productId: 1).failure == nil)
         #expect(shopper.wishlist.items.map(\.id) == [pid(1)])
@@ -43,7 +43,7 @@ struct AWishlistBelongsToSomebodyTests {
         await shopper.save(productId: 1)
         await shopper.save(productId: 2)
 
-        let returning = shopper.leaveAndComeBack()
+        let returning = await shopper.leaveAndComeBack()
 
         #expect(returning.wishlist.items.map(\.id) == [pid(2), pid(1)])
     }
@@ -53,11 +53,11 @@ struct AWishlistBelongsToSomebodyTests {
         let shopper = Saver(signedInAs: 1)
         await shopper.save(productId: 7)
 
-        shopper.signIn(asUserId: 2)
+        await shopper.signIn(asUserId: 2)
 
         #expect(shopper.wishlist.isEmpty)
 
-        shopper.signIn(asUserId: 1)
+        await shopper.signIn(asUserId: 1)
         #expect(shopper.wishlist.items.map(\.id) == [pid(7)])
     }
 
@@ -66,7 +66,7 @@ struct AWishlistBelongsToSomebodyTests {
         let shopper = Saver(signedInAs: 42)
         await shopper.save(productId: 1)
 
-        shopper.signOut()
+        await shopper.signOut()
 
         #expect(shopper.wishlist.isEmpty)
     }

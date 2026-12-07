@@ -9,7 +9,7 @@ struct TurningAToggleTests {
     @Test("Turning a toggle writes through immediately — no separate save step")
     func togglingWritesThroughImmediately() async {
         let shopper = Shopper()
-        shopper.opensScreen()
+        await shopper.opensScreen()
 
         shopper.toggles(.pushNotifications, to: true)
         await shopper.settle()
@@ -21,7 +21,7 @@ struct TurningAToggleTests {
     @Test("Turning one toggle leaves every other row exactly as it was")
     func togglingOneLeavesTheRest() async {
         let shopper = Shopper(signedIn: true)
-        shopper.opensScreen()
+        await shopper.opensScreen()
         let others = SettingKey.allCases.filter { $0 != .bagChangesSection }
         let before = others.map { shopper.isOn($0) }
 

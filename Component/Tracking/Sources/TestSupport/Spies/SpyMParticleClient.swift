@@ -1,16 +1,12 @@
-import Synchronization
 public import TrackingData
 
+@MainActor
 public final class SpyMParticleClient: MParticleClient {
-    private let logged = Mutex<[MParticleEventDTO]>([])
+    public private(set) var events: [MParticleEventDTO] = []
 
     public init() {}
 
-    public var events: [MParticleEventDTO] {
-        logged.withLock { $0 }
-    }
-
     public func logEvent(_ event: MParticleEventDTO) {
-        logged.withLock { $0.append(event) }
+        events.append(event)
     }
 }

@@ -13,7 +13,7 @@ struct AskingToBeToldTests {
     @Test("A shopper taps the bell and the ask is recorded, not just acknowledged")
     func recordsTheAsk() async {
         let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
-        let bell = shown.stockAlertButton()
+        let bell = await shown.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
@@ -25,7 +25,7 @@ struct AskingToBeToldTests {
     @Test("The bell shows whether they have asked, so they are not left guessing")
     func theBellShowsTheAsk() async {
         let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
-        let bell = shown.stockAlertButton()
+        let bell = await shown.stockAlertButton()
 
         #expect(bell.isWaiting == false)
 
@@ -38,7 +38,7 @@ struct AskingToBeToldTests {
     @Test("Tapping it again is changing their mind, and it stops")
     func changesTheirMind() async {
         let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
-        let bell = shown.stockAlertButton()
+        let bell = await shown.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
@@ -53,7 +53,7 @@ struct AskingToBeToldTests {
     @Test("Changing their mind twice in a row leaves them off the list, not on it")
     func changingTheirMindTwiceQuickly() async {
         let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
-        let bell = shown.stockAlertButton()
+        let bell = await shown.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         bell.didTap(in: .screen("product_details"))
@@ -67,7 +67,7 @@ struct AskingToBeToldTests {
     @Test("A guest is asked to sign in, because there is nowhere to tell them otherwise")
     func guestIsAskedToSignIn() async {
         let shown = AProduct(.fixture(id: 1, availability: .outOfStock), signedIn: false)
-        let bell = shown.stockAlertButton()
+        let bell = await shown.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
@@ -80,7 +80,7 @@ struct AskingToBeToldTests {
     @Test("A guest who dismisses the sheet is not left thinking they will be told")
     func guestWhoWalksAwayIsNotPromisedAnything() async {
         let shown = AProduct(.fixture(id: 1, availability: .outOfStock), signedIn: false)
-        let bell = shown.stockAlertButton()
+        let bell = await shown.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value

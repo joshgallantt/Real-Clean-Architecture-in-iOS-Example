@@ -1,52 +1,58 @@
-public import Combine
+import Broadcast
 import Foundation
 public import Session
 public import Settings
 
 @MainActor
-/// Evans, *Domain-Driven Design* (2003), Ch. 6 — Repositories. Fowler, *PoEAA* (2002), Ch. 13 —
-/// Repository: it keeps and hands back the aggregate and decides nothing about what it means.
-///
-/// Martin, *Clean Architecture* (2017), Ch. 22 — The Clean Architecture: takes a session and a
-/// stream of sessions, and reads only who is signed in. It needs to know whose settings are live,
-/// not to understand identity, so it compares ids — a changed profile is not a changed owner.
 public final class DefaultSettingsRepository: SettingsRepository {
     private let store: SettingsStore
-    private let subject: CurrentValueSubject<Settings, Never>
+    private let broadcast: MainBroadcast<Settings>
+    private let currentSession: @MainActor () -> Session
     private var session: Session
-    private var cancellables = Set<AnyCancellable>()
 
     public init(
         store: SettingsStore,
-        session: Session,
-        sessionPublisher: AnyPublisher<Session, Never>
+        session: @escaping @MainActor () -> Session,
+        sessionValues: AsyncStream<Session>
     ) {
+        let present = session()
         self.store = store
-        self.session = session
-        self.subject = CurrentValueSubject(store.getSettings(for: session))
+        self.currentSession = session
+        self.session = present
+        self.broadcast = MainBroadcast(store.getSettings(for: present))
 
-        sessionPublisher
-            .sink { [weak self] session in
-                self?.switchSession(to: session)
+        Task { [weak self] in
+            for await _ in sessionValues {
+                self?.followSession()
             }
-            .store(in: &cancellables)
+        }
     }
 
-    public var settings: Settings { subject.value }
+    public var settings: Settings {
+        followSession()
+        return broadcast.value
+    }
 
-    public var settingsPublisher: AnyPublisher<Settings, Never> { subject.eraseToAnyPublisher() }
+    public func settingsValues() -> AsyncStream<Settings> {
+        followSession()
+        return broadcast.values()
+    }
 
-    /// Fowler, *PoEAA* (2002) — Repository: kept first, published second. Publishing optimistically
-    /// and writing behind it would show the shopper a setting that does not exist anywhere, with no
-    /// honest moment to take it back.
+    public func settingValues(_ key: SettingKey) -> AsyncStream<Bool> {
+        followSession()
+        return broadcast.values { $0.value(for: key) }
+    }
+
     public func save(_ settings: Settings) async throws {
+        followSession()
         try await store.setSettings(settings, for: session)
-        subject.value = settings
+        broadcast.send(settings)
     }
 
-    private func switchSession(to session: Session) {
-        guard session.user?.id != self.session.user?.id else { return }
-        self.session = session
-        subject.value = store.getSettings(for: session)
+    private func followSession() {
+        let present = currentSession()
+        guard present.user?.id != session.user?.id else { return }
+        session = present
+        broadcast.send(store.getSettings(for: present))
     }
 }

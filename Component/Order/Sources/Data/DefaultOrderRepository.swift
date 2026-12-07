@@ -1,47 +1,48 @@
-public import Combine
+import Broadcast
 import Foundation
 import OSLog
 public import Order
 public import Session
 
 @MainActor
-/// Evans, *Domain-Driven Design* (2003), Ch. 6 — Repositories. Fowler, *PoEAA* (2002), Ch. 13 —
-/// Repository: it keeps and hands back aggregates and decides nothing about what they mean.
-///
-/// Martin, *Clean Architecture* (2017), Ch. 22 — The Clean Architecture: takes an owner and a stream
-/// of owners, never a `Session`. It needs to know whose orders are live, not to understand identity.
 public final class DefaultOrderRepository: OrderRepository {
     private let store: OrderStore
-    private let ordersSubject: CurrentValueSubject<Orders, Never>
+    private let orders: MainBroadcast<Orders>
+    private let currentOwner: @MainActor () -> UserID?
     private var owner: UserID?
-    private var cancellables = Set<AnyCancellable>()
     private var pendingWrite: Task<Void, Never>?
     private let retryAfter: [Duration]
     private let log = Logger(subsystem: "Orders", category: "Store")
 
     public init(
         store: OrderStore,
-        owner: UserID?,
-        ownerPublisher: AnyPublisher<UserID?, Never>,
+        owner: @escaping @MainActor () -> UserID?,
+        ownerValues: AsyncStream<UserID?>,
         retryAfter: [Duration]
     ) {
+        let present = owner()
         self.store = store
         self.retryAfter = retryAfter
-        self.owner = owner
-        self.ordersSubject = CurrentValueSubject(store.getOrders(for: owner))
+        self.currentOwner = owner
+        self.owner = present
+        self.orders = MainBroadcast(store.getOrders(for: present))
 
-        ownerPublisher
-            .sink { [weak self] owner in
-                self?.switchOwner(to: owner)
+        Task { [weak self] in
+            for await _ in ownerValues {
+                self?.followOwner()
             }
-            .store(in: &cancellables)
+        }
     }
 
-    public var ordersPublisher: AnyPublisher<Orders, Never> { ordersSubject.eraseToAnyPublisher() }
+    public func ordersValues() -> AsyncStream<Orders> {
+        followOwner()
+        return orders.values()
+    }
 
     public func save(_ order: Order) {
-        let orders = ordersSubject.value.adding(order)
-        ordersSubject.value = orders
+        followOwner()
+        let orders = orders.value.adding(order)
+        self.orders.send(orders)
 
         let store = store
         let owner = owner
@@ -63,11 +64,10 @@ public final class DefaultOrderRepository: OrderRepository {
         }
     }
 
-    /// Signing out takes the orders off the screen with it. They are not gone — they are filed
-    /// under whoever placed them, and signing back in brings them back.
-    private func switchOwner(to owner: UserID?) {
-        guard owner != self.owner else { return }
-        self.owner = owner
-        ordersSubject.value = store.getOrders(for: owner)
+    private func followOwner() {
+        let present = currentOwner()
+        guard present != owner else { return }
+        owner = present
+        orders.send(store.getOrders(for: present))
     }
 }

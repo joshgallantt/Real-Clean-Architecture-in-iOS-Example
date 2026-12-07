@@ -1,4 +1,4 @@
-import Combine
+import Broadcast
 import Foundation
 import Product
 import ProductTestSupport
@@ -9,22 +9,16 @@ import StockAlertData
 import StockAlertDI
 
 @MainActor
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: the testing API. Tests say what
-/// a shopper did and what they were shown afterwards, never which type held it.
-///
-/// Martin, Ch. 26 — The Main Component: the feature wired exactly as the composition root wires it,
-/// over a real `FileStockAlertStore` in a temporary directory.
 final class Shopper {
     private let directory: URL
     private let legacyDirectory: URL
-    private let sessions: CurrentValueSubject<Session, Never>
+    private let sessions: MainBroadcast<Session>
     private let di: StockAlertDI
-    private var cancellables = Set<AnyCancellable>()
+    private var bellsWatched: [ProductID] = []
 
     private(set) var stockAlerts = StockAlerts()
     private(set) var bellIsOn: [ProductID: Bool] = [:]
 
-    /// The one thing the app cannot own here: the catalog.
     let shop = FakeLookUpProductsUseCase()
 
     init(
@@ -34,43 +28,31 @@ final class Shopper {
     ) {
         self.directory = directory
         self.legacyDirectory = legacyDirectory
-        self.sessions = CurrentValueSubject(Self.session(forUserId: userId))
+        self.sessions = MainBroadcast(Self.session(forUserId: userId))
         self.di = StockAlertDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             lookUpProducts: shop,
             store: FileStockAlertStore(directory: directory, legacyDirectory: legacyDirectory)
         )
-
-        di.observeStockAlertsUseCase()
-            .sink { [weak self] in self?.stockAlerts = $0 }
-            .store(in: &cancellables)
     }
-
-    // MARK: - What the shop has
 
     func theShopSells(_ shelf: OnTheShelf...) {
         shop.stock = shelf
     }
 
-    // MARK: - What a shopper is shown
-
-    /// The products the shopper has alerts on, as the shop has them now — or that it could not say.
     func alertedProducts() async -> Result<[Product], StockAlertError> {
         await di.getStockAlertProductsUseCase()
     }
 
-    /// The same, in the order shown. Nothing, where the shop could not say.
     func shown() async -> [ProductID] {
         await shownProducts().map(\.id)
     }
 
-    /// The ones shown as still sold out.
     func shownAsSoldOut() async -> [ProductID] {
         await shownProducts().filter { !$0.availability.isAvailable }.map(\.id)
     }
 
-    /// The ones shown as back on the shelf.
     func shownAsBack() async -> [ProductID] {
         await shownProducts().filter(\.availability.isAvailable).map(\.id)
     }
@@ -80,39 +62,55 @@ final class Shopper {
         return products
     }
 
-    // MARK: - What a shopper does
-
     @discardableResult
     func setAlert(productId: Int) async -> Result<Void, StockAlertError> {
-        await di.setProductStockAlertUseCase(productId: pid(productId), isOn: true)
+        let outcome = await di.setProductStockAlertUseCase(productId: pid(productId), isOn: true)
+        await looks()
+        return outcome
     }
 
     @discardableResult
     func clearAlert(productId: Int) async -> Result<Void, StockAlertError> {
-        await di.setProductStockAlertUseCase(productId: pid(productId), isOn: false)
+        let outcome = await di.setProductStockAlertUseCase(productId: pid(productId), isOn: false)
+        await looks()
+        return outcome
     }
 
-    /// The bell on a product card, which watches one product and nothing else.
-    func watchTheBell(onProductId productId: Int) {
-        di.observeProductHasStockAlertUseCase(productId: pid(productId))
-            .sink { [weak self] in self?.bellIsOn[pid(productId)] = $0 }
-            .store(in: &cancellables)
+    func watchTheBell(onProductId productId: Int) async {
+        bellsWatched.append(pid(productId))
+        await looks()
     }
 
-    func signIn(asUserId userId: Int) {
+    func signIn(asUserId userId: Int) async {
         sessions.send(Self.session(forUserId: userId))
+        await looks()
     }
 
-    func signOut() {
+    func signOut() async {
         sessions.send(.guest)
+        await looks()
     }
 
-    // MARK: - Leaving and coming back
+    func opensTheApp() async -> Shopper {
+        await looks()
+        return self
+    }
 
-    /// No waiting for anything to settle: setting an alert is not done until it is kept, so by the
-    /// time `setAlert` has returned there is nothing in flight to wait for.
-    func leaveAndComeBack() -> Shopper {
-        Shopper(in: directory, legacyDirectory: legacyDirectory, signedInAs: signedInUserId)
+    func leaveAndComeBack() async -> Shopper {
+        await Shopper(in: directory, legacyDirectory: legacyDirectory, signedInAs: signedInUserId).opensTheApp()
+    }
+
+    private func looks() async {
+        for await stockAlerts in di.observeStockAlertsUseCase() {
+            self.stockAlerts = stockAlerts
+            break
+        }
+        for productId in bellsWatched {
+            for await isOn in di.observeProductHasStockAlertUseCase(productId: productId) {
+                bellIsOn[productId] = isOn
+                break
+            }
+        }
     }
 
     private var signedInUserId: Int? {
@@ -132,16 +130,11 @@ final class Shopper {
     }
 }
 
-// MARK: - Fixtures
-
 extension URL {
     static var newTemporaryDirectory: URL {
         FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     }
 
-    /// Somewhere the alerts genuinely cannot be written: a directory that cannot be created,
-    /// because the path it would sit under is a file. A real failure rather than a fake store —
-    /// the store under test is the one that ships.
     static func unwritableDirectory() throws -> URL {
         let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try Data("not a directory".utf8).write(to: file)

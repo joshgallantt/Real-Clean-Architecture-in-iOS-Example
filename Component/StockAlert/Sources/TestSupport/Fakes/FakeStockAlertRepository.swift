@@ -1,29 +1,29 @@
-public import Combine
+import Broadcast
+public import Product
 public import StockAlert
 
-/// A fake in Meszaros' sense: a working implementation, unfit for production. It keeps the alerts
-/// in memory, so the real use cases genuinely read, apply and save. `whenItCannotKeep` is the one
-/// thing a disk does that memory does not.
 @MainActor
 public final class FakeStockAlertRepository: StockAlertRepository {
-    private let subject: CurrentValueSubject<StockAlerts, Never>
+    private let broadcast: MainBroadcast<StockAlerts>
 
     public var whenItCannotKeep = false
 
     public init(stockAlerts: StockAlerts = StockAlerts()) {
-        subject = CurrentValueSubject(stockAlerts)
+        broadcast = MainBroadcast(stockAlerts)
     }
 
-    public var stockAlerts: StockAlerts { subject.value }
-    public var stockAlertsPublisher: AnyPublisher<StockAlerts, Never> { subject.eraseToAnyPublisher() }
+    public var stockAlerts: StockAlerts { broadcast.value }
 
-    /// The yield is the round trip. A store that keeps something suspends before it has kept it,
-    /// and a shopper can tap again inside that gap — which is only true of this stand-in if it
-    /// suspends too.
+    public func stockAlertsValues() -> AsyncStream<StockAlerts> { broadcast.values() }
+
+    public func hasStockAlertValues(productId: ProductID) -> AsyncStream<Bool> {
+        broadcast.values { $0.contains(productId: productId) }
+    }
+
     public func save(_ stockAlerts: StockAlerts) async throws {
         await Task.yield()
         if whenItCannotKeep { throw CouldNotKeep() }
-        subject.value = stockAlerts
+        broadcast.send(stockAlerts)
     }
 
     public struct CouldNotKeep: Error {}

@@ -1,11 +1,3 @@
-public import Combine
-
-// Martin, *Clean Architecture* (2017), Ch. 20 — Business Rules. Fowler, *PoEAA* (2002), Ch. 9 —
-// Service Layer. Evans, *Domain-Driven Design* (2003), Ch. 10 — Intention-Revealing Interfaces.
-//
-// Everything the application can ask about who is signed in. Those three hold for every protocol
-// below, so they are cited once; a comment on any one of them says only what is true of that one.
-
 public protocol CreateAccountUseCase: Sendable {
     func callAsFunction(
         name: PersonName,
@@ -29,5 +21,5 @@ public protocol LogoutUseCase: Sendable {
 
 public protocol ObserveSessionUseCase: Sendable {
     @MainActor
-    func callAsFunction() -> AnyPublisher<Session, Never>
+    func callAsFunction() -> AsyncStream<Session>
 }

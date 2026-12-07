@@ -31,7 +31,8 @@ let package = Package(
         .package(path: "../../Component/Money"),
         .package(path: "../../Component/Session"),
         .package(path: "../AuthUI"),
-        .package(path: "../SnackbarUI")
+        .package(path: "../SnackbarUI"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
@@ -75,6 +76,7 @@ let package = Package(
         .testTarget(
             name: "ProductActionsUIAcceptanceTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 .product(name: "SessionTestSupport", package: "Session"),
@@ -112,6 +114,7 @@ let package = Package(
         .testTarget(
             name: "ProductActionsUIUnitTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 .product(name: "TrackingUI", package: "TrackingUI"),
@@ -139,6 +142,7 @@ let package = Package(
         .testTarget(
             name: "ProductActionsUISnapshotTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 .product(name: "BagTestSupport", package: "Bag"),

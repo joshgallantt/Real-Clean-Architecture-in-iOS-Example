@@ -1,5 +1,3 @@
-public import Combine
-
 public struct DefaultObserveWishlistUseCase: ObserveWishlistUseCase {
     private let repository: WishlistRepository
 
@@ -8,7 +6,7 @@ public struct DefaultObserveWishlistUseCase: ObserveWishlistUseCase {
     }
 
     @MainActor
-    public func callAsFunction() -> AnyPublisher<Wishlist, Never> {
-        repository.wishlistPublisher
+    public func callAsFunction() -> AsyncStream<Wishlist> {
+        repository.wishlistValues()
     }
 }

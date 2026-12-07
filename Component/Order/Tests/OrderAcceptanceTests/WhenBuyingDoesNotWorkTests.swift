@@ -44,7 +44,7 @@ struct WhenBuyingDoesNotWorkTests {
         let buyer = Buyer(signedInAs: nil)
         #expect(await buyer.buy(item(1, at: 9.99)) == .failure(.unauthenticated))
 
-        buyer.signIn(asUserId: 7)
+        await buyer.signIn(asUserId: 7)
 
         #expect((try? await buyer.buy(item(1, at: 9.99)).get())?.total == usd(9.99))
     }

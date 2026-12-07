@@ -14,8 +14,8 @@ struct ComingBackToTheBagTests {
     @Test("A shopper's bag is still there, and still worth the same, when they come back")
     func bagSurvivesLeaving() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
-        shopper.choose(productId: 2, atPrice: 49.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 2, atPrice: 49.99)
 
         let returning = await shopper.leaveAndComeBack()
 
@@ -26,9 +26,9 @@ struct ComingBackToTheBagTests {
     @Test("A bag read back off disk totals to exactly what it totalled before")
     func totalSurvivesStorage() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
-        shopper.choose(productId: 2, atPrice: 0.07)
-        shopper.changeQuantity(ofProductId: 2, to: 3)
+        await shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 2, atPrice: 0.07)
+        await shopper.changeQuantity(ofProductId: 2, to: 3)
 
         let returning = await shopper.leaveAndComeBack()
 
@@ -38,10 +38,10 @@ struct ComingBackToTheBagTests {
     @Test("A burst of changes ends as the bag the shopper actually left")
     func lastChangeWins() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 1)
-        shopper.choose(productId: 2, atPrice: 2)
-        shopper.remove(productId: 1)
-        shopper.changeQuantity(ofProductId: 2, to: 4)
+        await shopper.choose(productId: 1, atPrice: 1)
+        await shopper.choose(productId: 2, atPrice: 2)
+        await shopper.remove(productId: 1)
+        await shopper.changeQuantity(ofProductId: 2, to: 4)
 
         let returning = await shopper.leaveAndComeBack()
 
@@ -52,26 +52,26 @@ struct ComingBackToTheBagTests {
     @Test("Signing in swaps the guest's bag for the shopper's own")
     func signingInSwapsTheBag() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
 
-        shopper.signIn(asUserId: 42)
+        await shopper.signIn(asUserId: 42)
 
         #expect(shopper.bag.isEmpty)
 
-        shopper.choose(productId: 9, atPrice: 5)
+        await shopper.choose(productId: 9, atPrice: 5)
         #expect(shopper.bag.total == usd(5))
     }
 
     @Test("A shopper who signs out gets their guest bag back, not the one they just had")
     func signingOutRestoresTheGuestBag() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
         await shopper.writesToSettle()
 
-        shopper.signIn(asUserId: 42)
-        shopper.choose(productId: 9, atPrice: 5)
+        await shopper.signIn(asUserId: 42)
+        await shopper.choose(productId: 9, atPrice: 5)
         await shopper.writesToSettle()
-        shopper.signOut()
+        await shopper.signOut()
 
         #expect(shopper.bag.items.map(\.id) == [pid(1)])
         #expect(shopper.bag.total == usd(9.99))
@@ -80,22 +80,22 @@ struct ComingBackToTheBagTests {
     @Test("Two shoppers' bags never mix, because they are filed under who they belong to")
     func bagsAreKeptApart() async {
         let first = Shopper(signedInAs: 1)
-        first.choose(productId: 1, atPrice: 1)
+        await first.choose(productId: 1, atPrice: 1)
         await first.writesToSettle()
 
-        first.signIn(asUserId: 2)
-        first.choose(productId: 2, atPrice: 2)
+        await first.signIn(asUserId: 2)
+        await first.choose(productId: 2, atPrice: 2)
         await first.writesToSettle()
 
-        first.signIn(asUserId: 1)
+        await first.signIn(asUserId: 1)
         #expect(first.bag.items.map(\.id) == [pid(1)])
 
-        first.signIn(asUserId: 2)
+        await first.signIn(asUserId: 2)
         #expect(first.bag.items.map(\.id) == [pid(2)])
     }
 
     @Test("A bag left by an older build is put right on the way in, not trusted as it is")
-    func repairsWhatItIsHanded() throws {
+    func repairsWhatItIsHanded() async throws {
         let directory = URL.newTemporaryDirectory
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try """
@@ -114,7 +114,7 @@ struct ComingBackToTheBagTests {
         }
         """.write(to: directory.appending(path: "guest.json"), atomically: true, encoding: .utf8)
 
-        let shopper = Shopper(in: directory)
+        let shopper = await Shopper(in: directory).opensTheApp()
 
         #expect(shopper.bag.items.map(\.id) == [pid(3), pid(1)])
         #expect(shopper.bag.quantity(of: pid(1)) == 2)
@@ -122,7 +122,7 @@ struct ComingBackToTheBagTests {
     }
 
     @Test("A bag left by a build that kept what the shop had changed still opens, and keeps every line")
-    func opensABagThatStillListsChanges() throws {
+    func opensABagThatStillListsChanges() async throws {
         let directory = URL.newTemporaryDirectory
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try """
@@ -140,7 +140,7 @@ struct ComingBackToTheBagTests {
         }
         """.write(to: directory.appending(path: "guest.json"), atomically: true, encoding: .utf8)
 
-        let shopper = Shopper(in: directory)
+        let shopper = await Shopper(in: directory).opensTheApp()
 
         #expect(shopper.bag.items.map(\.id) == [pid(1)])
         #expect(shopper.bag.total == usd(19.98))
@@ -150,7 +150,7 @@ struct ComingBackToTheBagTests {
     func aFailedWriteIsTriedAgain() async {
         let shopper = Shopper(theDiskRefusesTheFirst: 2)
 
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
         let returning = await shopper.leaveAndComeBack()
 
         #expect(returning.bag.items.map(\.id) == [pid(1)])

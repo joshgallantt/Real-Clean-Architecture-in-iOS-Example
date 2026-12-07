@@ -1,5 +1,3 @@
-public import Combine
-
 public struct DefaultObserveStockAlertsUseCase: ObserveStockAlertsUseCase {
     private let repository: StockAlertRepository
 
@@ -8,7 +6,7 @@ public struct DefaultObserveStockAlertsUseCase: ObserveStockAlertsUseCase {
     }
 
     @MainActor
-    public func callAsFunction() -> AnyPublisher<StockAlerts, Never> {
-        repository.stockAlertsPublisher
+    public func callAsFunction() -> AsyncStream<StockAlerts> {
+        repository.stockAlertsValues()
     }
 }

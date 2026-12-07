@@ -15,7 +15,7 @@ struct AChangeIsToldOnceTests {
     @Test("Looking keeps nothing: the bag is still the one they last saw")
     func lookingKeepsNothing() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
         shopper.theShopNowSells(shopSells(1, at: 12.99))
 
         await shopper.looks()
@@ -26,7 +26,7 @@ struct AChangeIsToldOnceTests {
     @Test("A shopper who looks again before leaving is told the same thing")
     func stillToldUntilTheyLeave() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
         shopper.theShopNowSells(shopSells(1, at: 12.99))
         await shopper.looks()
 
@@ -38,7 +38,7 @@ struct AChangeIsToldOnceTests {
     @Test("Leaving keeps the bag as they saw it, so there is nothing to tell them next time")
     func leavingKeepsWhatTheySaw() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
         shopper.theShopNowSells(shopSells(1, at: 12.99))
         await shopper.visits()
 
@@ -52,8 +52,8 @@ struct AChangeIsToldOnceTests {
     @Test("Something that sold out is out of the kept bag once they have seen it, and is not told again")
     func soldOutIsToldOnce() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 10)
-        shopper.choose(productId: 2, atPrice: 20)
+        await shopper.choose(productId: 1, atPrice: 10)
+        await shopper.choose(productId: 2, atPrice: 20)
         shopper.theShopNowSells(shopHasSoldOutOf(1), shopSells(2, at: 20))
         await shopper.visits()
 
@@ -66,8 +66,8 @@ struct AChangeIsToldOnceTests {
     @Test("A line cut to what was left is kept at what was left")
     func cutIsKept() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 10)
-        shopper.changeQuantity(ofProductId: 1, to: 5)
+        await shopper.choose(productId: 1, atPrice: 10)
+        await shopper.changeQuantity(ofProductId: 1, to: 5)
         shopper.theShopNowSells(shopSells(1, at: 10, remaining: 2))
 
         await shopper.visits()
@@ -78,7 +78,7 @@ struct AChangeIsToldOnceTests {
     @Test("A price that moves twice before the shopper looks reads as one move from what they knew")
     func twoMovesReadAsOne() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 10)
+        await shopper.choose(productId: 1, atPrice: 10)
 
         shopper.theShopNowSells(shopSells(1, at: 12))
         shopper.theShopNowSells(shopSells(1, at: 15))
@@ -91,7 +91,7 @@ struct AChangeIsToldOnceTests {
     @Test("A price that moved again before they left is still one move from what they knew")
     func movedAgainBeforeLeaving() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 10)
+        await shopper.choose(productId: 1, atPrice: 10)
         shopper.theShopNowSells(shopSells(1, at: 12))
         await shopper.looks()
 
@@ -104,7 +104,7 @@ struct AChangeIsToldOnceTests {
     @Test("A price that goes up and comes back down before they look is no news")
     func moveAndMoveBack() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 10)
+        await shopper.choose(productId: 1, atPrice: 10)
         shopper.theShopNowSells(shopSells(1, at: 12))
         await shopper.looks()
 
@@ -118,7 +118,7 @@ struct AChangeIsToldOnceTests {
     @Test("Once a move has been seen, the next one starts from the price they were shown")
     func nextMoveStartsFromWhatTheySaw() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 10)
+        await shopper.choose(productId: 1, atPrice: 10)
         shopper.theShopNowSells(shopSells(1, at: 12))
         await shopper.visits()
 
@@ -131,11 +131,11 @@ struct AChangeIsToldOnceTests {
     @Test("A visit that never reached the shop keeps the bag exactly as it was")
     func aVisitThatNeverReachedTheShop() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 10)
+        await shopper.choose(productId: 1, atPrice: 10)
         shopper.theShopNowSells(shopSells(1, at: 12))
 
         await shopper.looksWhileTheShopCannotBeReached()
-        shopper.leaves()
+        await shopper.leaves()
         await shopper.looks()
 
         #expect(shopper.bag.total == usd(10))
@@ -145,7 +145,7 @@ struct AChangeIsToldOnceTests {
     @Test("Something that sold out and came back before they looked again is simply in their bag")
     func soldOutAndBackBeforeLeaving() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 10)
+        await shopper.choose(productId: 1, atPrice: 10)
         shopper.theShopNowSells(shopHasSoldOutOf(1))
         await shopper.looks()
 
@@ -159,7 +159,7 @@ struct AChangeIsToldOnceTests {
     @Test("A shopper who closed the app before leaving the bag is still told when they open it again")
     func closingTheAppIsNotLeaving() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
         shopper.theShopNowSells(shopSells(1, at: 12.99))
         await shopper.looks()
 
@@ -173,7 +173,7 @@ struct AChangeIsToldOnceTests {
     @Test("What they saw is still what is kept after the app is closed and opened")
     func whatTheySawSurvivesLeaving() async {
         let shopper = Shopper()
-        shopper.choose(productId: 1, atPrice: 9.99)
+        await shopper.choose(productId: 1, atPrice: 9.99)
         shopper.theShopNowSells(shopSells(1, at: 12.99))
         await shopper.visits()
 

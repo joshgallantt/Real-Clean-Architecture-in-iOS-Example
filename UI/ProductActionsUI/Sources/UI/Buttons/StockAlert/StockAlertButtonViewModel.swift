@@ -1,4 +1,3 @@
-import Combine
 public import Foundation
 public import Product
 public import StockAlert
@@ -9,20 +8,6 @@ import TrackingUI
 
 @MainActor
 @Observable
-/// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: state and behaviour
-/// live here so the view has nothing in it worth testing. It depends on use case protocols alone —
-/// never a repository, a store or a data source.
-///
-/// Martin, Ch. 10 — Interface Segregation Principle: it is injected the capabilities it calls, not
-/// a container that could resolve anything.
-///
-/// The same shape as the wishlist heart, for the same reason: asking to be told needs an account,
-/// so `.unauthenticated` is an answer the shopper gets back from what they tried, and the prompt
-/// resumes what they were after rather than gating it first.
-///
-/// One use case with a state, rather than one for asking and another for stopping. Two use cases
-/// meant this had to read its own `isWaiting` to decide which to call — a toggle re-derived from
-/// the thing it was toggling.
 public final class StockAlertButtonViewModel {
     private(set) var isWaiting = false
 
@@ -33,9 +18,7 @@ public final class StockAlertButtonViewModel {
     private let snackbarPresenter: SnackbarPresenting
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
-    private var cancellables = Set<AnyCancellable>()
-    /// The work the last tap started. Public so a test can wait for exactly
-    /// that, and so the screen could cancel it on disappear.
+    @ObservationIgnored private var following: [Task<Void, Never>] = []
     public private(set) var inFlight: Task<Void, Never>?
 
     public init(
@@ -56,24 +39,23 @@ public final class StockAlertButtonViewModel {
         self.trackElementInteraction = trackElementInteraction
     }
 
-    /// Subscribing happens here rather than in `init`. See `WishlistButtonViewModel`:
-    /// `@State` builds its initial value on every view initialisation, and this
-    /// button is built once per product card.
-    func onAppear() {
-        guard cancellables.isEmpty else { return }
-
-        observeProductHasStockAlert(productId: product.id)
-            .sink { [weak self] value in
-                self?.isWaiting = value
-            }
-            .store(in: &cancellables)
+    deinit {
+        for task in following {
+            task.cancel()
+        }
     }
 
-    /// Which way a tap goes is read from `isWaiting`, and that only changes once the ask has been
-    /// written down and published. Deciding at the moment of the tap meant a second tap read the
-    /// state the first one had set out to change, so tapping on and straight off again left the
-    /// shopper on the list. The decision is made inside the queued work instead, once the tap
-    /// before it has settled.
+    func onAppear() {
+        guard following.isEmpty else { return }
+
+        let values = observeProductHasStockAlert(productId: product.id)
+        following.append(Task { [weak self] in
+            for await value in values {
+                self?.isWaiting = value
+            }
+        })
+    }
+
     func didTap(in context: TrackingContext) {
         enqueue { [weak self] in
             guard let self else { return }
@@ -83,8 +65,6 @@ public final class StockAlertButtonViewModel {
         }
     }
 
-    /// Taking it off the list, whatever the bell happens to say. A minus on a stock alert card means
-    /// one thing, and it must not become "put it back" because the state arrived late.
     func didTapRemove(in context: TrackingContext) {
         enqueue { [weak self] in
             guard let self else { return }
@@ -100,8 +80,6 @@ public final class StockAlertButtonViewModel {
         snackbarPresenter.show(snackbar)
     }
 
-    /// One tap at a time, in the order the shopper made them, so two taps are two decisions rather
-    /// than the same decision twice.
     private func enqueue(_ work: @escaping @MainActor () async -> Void) {
         let previous = inFlight
         inFlight = Task {
@@ -113,6 +91,7 @@ public final class StockAlertButtonViewModel {
     private func apply(isOn: Bool, in context: TrackingContext) async {
         switch await setProductStockAlert(productId: product.id, isOn: isOn) {
         case .success:
+            isWaiting = isOn
             show(told(isOn), in: context)
 
         case .failure(.unauthenticated):

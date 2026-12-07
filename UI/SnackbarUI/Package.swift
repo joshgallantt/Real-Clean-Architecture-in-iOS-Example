@@ -47,7 +47,7 @@ let package = Package(
             dependencies: ["SnackbarUI"],
             path: "Sources",
             exclude: ["SnackbarUI", "TestSupport"],
-            sources: ["SnackbarUIHost", "SnackbarUIDI"],
+            sources: ["SnackbarUIHost", "DI"],
             swiftSettings: [
                 .enableUpcomingFeature("MemberImportVisibility"),
                 .enableUpcomingFeature("InternalImportsByDefault")

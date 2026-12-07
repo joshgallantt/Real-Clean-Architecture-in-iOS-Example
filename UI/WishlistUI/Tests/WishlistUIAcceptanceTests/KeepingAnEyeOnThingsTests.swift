@@ -9,8 +9,6 @@ import SnackbarUITestSupport
 
 @MainActor
 @Suite("Keeping an eye on things", .serialized)
-/// Evans, *Domain-Driven Design* (2003), Ch. 2 — Ubiquitous Language: what a shopper sees on the
-/// tab they keep things on, of the things they saved because they liked them.
 struct KeepingAnEyeOnThingsTests {
     @Test("What a shopper has kept is filled in from the shop")
     func showsWhatIsKept() async {
@@ -28,12 +26,17 @@ struct KeepingAnEyeOnThingsTests {
     @Test("Keeping nothing shows nothing, and asks the shop nothing")
     func nothingKept() async {
         let keeper = AKeeper()
+        keeper.shop.sells(1)
         keeper.list.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
 
         await keeper.settle()
 
         #expect(keeper.list.isEmpty)
-        #expect(keeper.shop.asked.isEmpty)
+
+        keeper.keeps(1)
+        await keeper.settle()
+
+        #expect(keeper.shop.asked == [[pid(1)]])
     }
 
     @Test("Something the shop no longer answers about is not shown")
@@ -48,7 +51,6 @@ struct KeepingAnEyeOnThingsTests {
         #expect(keeper.list.products.map(\.id) == [pid(1)])
     }
 
-    /// The one that matters most: a dropped connection must never empty a shopper's list.
     @Test("A shop that cannot be reached leaves the list as it was")
     func cannotBeReached() async {
         let keeper = AKeeper()

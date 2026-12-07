@@ -1,6 +1,5 @@
 import AuthUITestSupport
 import BagTestSupport
-import Combine
 import Foundation
 import Tracking
 import TrackingTestSupport
@@ -14,13 +13,11 @@ import AuthUI
 import SnackbarUI
 import SnackbarUITestSupport
 import StockAlertTestSupport
+import TestClock
 @testable import ProductActionsUITestSupport
 @testable import ProductActionsUI
 
 @MainActor
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: the testing API. A product in
-/// front of a shopper, and the three things they can do to it. Only the two stores and the auth
-/// sheet are stood in for — every use case the buttons are handed is the real one.
 final class AProduct {
     let product: Product
 
@@ -36,18 +33,12 @@ final class AProduct {
         self.session = StubGetSessionUseCase(signedIn ? Self.shopper : .guest)
     }
 
-    // MARK: - What the shopper sees
-
     var snackbarTitles: [String] { snackbars.shown.map(\.title) }
     var bagContains: [ProductID] { bagRepository.bag.items.map(\.id) }
     var waitingFor: [ProductID] { stockAlertRepository.stockAlerts.items.map(\.productId) }
     var wasAskedToSignIn: Bool { auth.wasAsked }
 
-    // MARK: - The buttons, built the way the app builds them
-
-    /// Built and appeared, the way the app does both: the button subscribes when
-    /// it comes on screen rather than when it is constructed.
-    func bagButton() -> BagButtonViewModel {
+    func bagButton() async -> BagButtonViewModel {
         let button = BagButtonViewModel(
             product: product,
             observeBag: DefaultObserveBagUseCase(repository: bagRepository),
@@ -59,10 +50,11 @@ final class AProduct {
             trackEvent: SpyTrackEventUseCase()
         )
         button.onAppear()
+        await until { button.quantity == self.bagRepository.bag.quantity(of: self.product.id) }
         return button
     }
 
-    func stockAlertButton() -> StockAlertButtonViewModel {
+    func stockAlertButton() async -> StockAlertButtonViewModel {
         let button = StockAlertButtonViewModel(
             product: product,
             observeProductHasStockAlert: DefaultObserveProductHasStockAlertUseCase(repository: stockAlertRepository),
@@ -76,6 +68,7 @@ final class AProduct {
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
         button.onAppear()
+        await until { button.isWaiting == self.stockAlertRepository.stockAlerts.contains(productId: self.product.id) }
         return button
     }
 

@@ -27,12 +27,14 @@ let package = Package(
     dependencies: [
         .package(path: "../Product"),
         .package(path: "../Session"),
-        .package(path: "../Money")
+        .package(path: "../Money"),
+        .package(path: "../../Library/Broadcast")
     ],
     targets: [
         .target(
             name: "OrderTestSupport",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "MoneyTestSupport", package: "Money"),
                 .product(name: "ProductTestSupport", package: "Product"),
                 .product(name: "Product", package: "Product"),
@@ -63,6 +65,7 @@ let package = Package(
         .target(
             name: "OrderData",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 "Order",
                 .product(name: "Product", package: "Product"),
                 .product(name: "Session", package: "Session"),
@@ -79,6 +82,7 @@ let package = Package(
         .target(
             name: "OrderDI",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 "Order",
                 "OrderData",
                 .product(name: "Session", package: "Session")
@@ -107,6 +111,7 @@ let package = Package(
         .testTarget(
             name: "OrderAcceptanceTests",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "MoneyTestSupport", package: "Money"),
                 .product(name: "ProductTestSupport", package: "Product"),
                 .product(name: "SessionTestSupport", package: "Session"),

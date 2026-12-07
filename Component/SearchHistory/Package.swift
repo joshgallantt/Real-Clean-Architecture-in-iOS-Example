@@ -26,7 +26,8 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Session"),
-        .package(path: "../Product")
+        .package(path: "../Product"),
+        .package(path: "../../Library/Broadcast")
     ],
     targets: [
         .target(
@@ -97,6 +98,7 @@ let package = Package(
         .testTarget(
             name: "SearchHistoryAcceptanceTests",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "SessionTestSupport", package: "Session"),
                 "SearchHistory",
                 "SearchHistoryDI",

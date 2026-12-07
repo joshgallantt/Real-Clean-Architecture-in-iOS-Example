@@ -1,5 +1,3 @@
-public import Combine
-
 public struct DefaultObserveSessionUseCase: ObserveSessionUseCase {
     let sessionRepository: SessionRepository
 
@@ -8,7 +6,7 @@ public struct DefaultObserveSessionUseCase: ObserveSessionUseCase {
     }
 
     @MainActor
-    public func callAsFunction() -> AnyPublisher<Session, Never> {
-        sessionRepository.sessionPublisher
+    public func callAsFunction() -> AsyncStream<Session> {
+        sessionRepository.sessionValues()
     }
 }

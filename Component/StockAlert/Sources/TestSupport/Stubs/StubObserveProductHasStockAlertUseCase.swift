@@ -1,16 +1,18 @@
-public import Combine
+import Broadcast
 public import Product
 public import StockAlert
 
 @MainActor
 public final class StubObserveProductHasStockAlertUseCase: ObserveProductHasStockAlertUseCase {
-    private let subject: CurrentValueSubject<Bool, Never>
+    private let broadcast: MainBroadcast<Bool>
 
     public init(_ isOn: Bool = false) {
-        subject = CurrentValueSubject(isOn)
+        broadcast = MainBroadcast(isOn)
     }
 
-    public func send(_ isOn: Bool) { subject.value = isOn }
+    public var isOn: Bool { broadcast.value }
 
-    public func callAsFunction(productId: ProductID) -> AnyPublisher<Bool, Never> { subject.eraseToAnyPublisher() }
+    public func send(_ isOn: Bool) { broadcast.send(isOn) }
+
+    public func callAsFunction(productId: ProductID) -> AsyncStream<Bool> { broadcast.values() }
 }

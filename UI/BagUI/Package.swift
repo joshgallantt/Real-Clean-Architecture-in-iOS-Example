@@ -30,6 +30,7 @@ let package = Package(
         .package(path: "../../Component/Money"),
         .package(path: "../OrderUI"),
         .package(path: "../ProductActionsUI"),
+        .package(path: "../../Library/TestClock"),
         .package(url: "https://github.com/onevcat/Kingfisher.git", exact: "8.11.0")
     ],
     targets: [
@@ -73,6 +74,7 @@ let package = Package(
         .testTarget(
             name: "BagUIAcceptanceTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 .product(name: "MoneyTestSupport", package: "Money"),

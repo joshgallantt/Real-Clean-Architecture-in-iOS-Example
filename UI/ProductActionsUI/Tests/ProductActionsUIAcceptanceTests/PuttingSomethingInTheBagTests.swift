@@ -15,7 +15,7 @@ struct PuttingSomethingInTheBagTests {
     func addsToBag() async {
         let shown = AProduct()
 
-        shown.bagButton().didTap(in: .screen("product_details"))
+        await shown.bagButton().didTap(in: .screen("product_details"))
 
         #expect(shown.bagContains == [pid(1)])
         #expect(shown.snackbarTitles == ["In the Bag"])
@@ -24,7 +24,7 @@ struct PuttingSomethingInTheBagTests {
     @Test("The count on the button follows what is in the bag")
     func theCountFollows() async {
         let shown = AProduct()
-        let button = shown.bagButton()
+        let button = await shown.bagButton()
 
         button.didTap(in: .screen("product_details"))
         button.didTap(in: .screen("product_details"))
@@ -36,7 +36,7 @@ struct PuttingSomethingInTheBagTests {
     func neverAddsWhatCannotBeSupplied() async {
         let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
 
-        shown.bagButton().didTap(in: .screen("product_details"))
+        await shown.bagButton().didTap(in: .screen("product_details"))
 
         #expect(shown.bagContains.isEmpty)
         #expect(shown.snackbarTitles.isEmpty)

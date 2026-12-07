@@ -2,6 +2,7 @@ import AuthUITestSupport
 import Foundation
 import SessionTestSupport
 import SettingsTestSupport
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -29,7 +30,7 @@ struct WishlistScreenViewModelTests {
     }
 
     @Test("Someone already signed in when the tab appears is shown as signed in")
-    func alreadySignedInIsAuthenticated() {
+    func alreadySignedInIsAuthenticated() async {
         let viewModel = WishlistScreenViewModel(
             observeSession: SpyObserveSessionUseCase(initial: .authenticated(.fixture())),
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
@@ -39,12 +40,13 @@ struct WishlistScreenViewModelTests {
         )
 
         viewModel.onAppear()
+        await until { viewModel.isAuthenticated }
 
         #expect(viewModel.isAuthenticated)
     }
 
     @Test("Signing in after arriving is picked up too")
-    func signingInLaterIsPickedUp() {
+    func signingInLaterIsPickedUp() async {
         let observeSession = SpyObserveSessionUseCase()
         let viewModel = WishlistScreenViewModel(
             observeSession: observeSession,
@@ -56,12 +58,13 @@ struct WishlistScreenViewModelTests {
         viewModel.onAppear()
 
         observeSession.send(.authenticated(.fixture()))
+        await until { viewModel.isAuthenticated }
 
         #expect(viewModel.isAuthenticated)
     }
 
     @Test("Signing out after arriving is picked up too")
-    func signingOutLaterIsPickedUp() {
+    func signingOutLaterIsPickedUp() async {
         let observeSession = SpyObserveSessionUseCase(initial: .authenticated(.fixture()))
         let viewModel = WishlistScreenViewModel(
             observeSession: observeSession,
@@ -71,8 +74,10 @@ struct WishlistScreenViewModelTests {
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
         viewModel.onAppear()
+        await until { viewModel.isAuthenticated }
 
         observeSession.send(.guest)
+        await until { !viewModel.isAuthenticated }
 
         #expect(viewModel.isAuthenticated == false)
     }
@@ -95,8 +100,6 @@ struct WishlistScreenViewModelTests {
         #expect(observeSession.callCount == 1)
     }
 
-    // MARK: - The stock alerts section
-
     private func makeViewModel(settings: StubObserveSettingUseCase) -> WishlistScreenViewModel {
         WishlistScreenViewModel(
             observeSession: SpyObserveSessionUseCase(initial: .authenticated(.fixture())),
@@ -117,24 +120,27 @@ struct WishlistScreenViewModelTests {
     }
 
     @Test("A shopper who switched the stock alerts section off is not shown it")
-    func stockAlertsSwitchedOff() {
+    func stockAlertsSwitchedOff() async {
         let viewModel = makeViewModel(settings: StubObserveSettingUseCase(turnedOff: [.favoritesStockAlertsSection]))
 
         viewModel.onAppear()
+        await until { !viewModel.showsStockAlerts }
 
         #expect(viewModel.showsStockAlerts == false)
     }
 
     @Test("Switching the section off or on in Settings is picked up without leaving the tab")
-    func switchingIsPickedUp() {
+    func switchingIsPickedUp() async {
         let settings = StubObserveSettingUseCase(turnedOff: [])
         let viewModel = makeViewModel(settings: settings)
         viewModel.onAppear()
 
         settings.turn(.favoritesStockAlertsSection, on: false)
+        await until { !viewModel.showsStockAlerts }
         #expect(viewModel.showsStockAlerts == false)
 
         settings.turn(.favoritesStockAlertsSection, on: true)
+        await until { viewModel.showsStockAlerts }
         #expect(viewModel.showsStockAlerts)
     }
 

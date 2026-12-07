@@ -25,6 +25,9 @@ let package = Package(
             targets: ["SessionDI"]
         )
     ],
+    dependencies: [
+        .package(path: "../../Library/Broadcast")
+    ],
     targets: [
         .target(
             name: "Session",
@@ -40,7 +43,8 @@ let package = Package(
         .target(
             name: "SessionData",
             dependencies: [
-                "Session"
+                "Session",
+                .product(name: "Broadcast", package: "Broadcast")
             ],
             path: "Sources",
             exclude: ["Domain", "DI", "TestSupport"],
@@ -61,7 +65,7 @@ let package = Package(
         ),
         .target(
             name: "SessionTestSupport",
-            dependencies: ["Session"],
+            dependencies: ["Session", .product(name: "Broadcast", package: "Broadcast")],
             path: "Sources/TestSupport",
             swiftSettings: [
                 .enableUpcomingFeature("MemberImportVisibility"),

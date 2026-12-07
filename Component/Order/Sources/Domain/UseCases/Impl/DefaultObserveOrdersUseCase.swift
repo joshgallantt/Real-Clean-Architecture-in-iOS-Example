@@ -1,5 +1,3 @@
-public import Combine
-
 public struct DefaultObserveOrdersUseCase: ObserveOrdersUseCase {
     private let repository: OrderRepository
 
@@ -8,7 +6,7 @@ public struct DefaultObserveOrdersUseCase: ObserveOrdersUseCase {
     }
 
     @MainActor
-    public func callAsFunction() -> AnyPublisher<Orders, Never> {
-        repository.ordersPublisher
+    public func callAsFunction() -> AsyncStream<Orders> {
+        repository.ordersValues()
     }
 }

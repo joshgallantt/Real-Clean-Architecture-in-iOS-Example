@@ -11,13 +11,13 @@ struct TheScreenReactsToSessionChangesTests {
     // SettingsMenu-19: Signing in while the screen is open makes Favorites appear immediately,
     // already filled in with that account's own settings.
     @Test("Signing in while the screen is open makes Favorites appear immediately, already filled in")
-    func signingInShowsFavoritesImmediately() {
+    func signingInShowsFavoritesImmediately() async {
         let shopper = Shopper()
-        shopper.opensScreen()
+        await shopper.opensScreen()
         #expect(shopper.sectionsShown == ["Notifications", "Bag"])
         #expect(shopper.isOn(.favoritesStockAlertsSection) == nil)
 
-        shopper.signIn(settings: Settings([.favoritesStockAlertsSection: false]))
+        await shopper.signIn(settings: Settings([.favoritesStockAlertsSection: false]))
 
         #expect(shopper.sectionsShown == ["Notifications", "Bag", "Favorites"])
         #expect(shopper.isOn(.favoritesStockAlertsSection) == false)
@@ -26,12 +26,12 @@ struct TheScreenReactsToSessionChangesTests {
     // SettingsMenu-20: Signing out while the screen is open makes Favorites disappear immediately,
     // and the remaining rows switch to the guest's own settings.
     @Test("Signing out while the screen is open makes Favorites disappear immediately, and the rest switches to the guest's own settings")
-    func signingOutHidesFavoritesImmediately() {
+    func signingOutHidesFavoritesImmediately() async {
         let shopper = Shopper(signedIn: true, settings: Settings([.pushNotifications: true]))
-        shopper.opensScreen()
+        await shopper.opensScreen()
         #expect(shopper.sectionsShown == ["Notifications", "Bag", "Favorites"])
 
-        shopper.signOut(settings: Settings([.pushNotifications: false]))
+        await shopper.signOut(settings: Settings([.pushNotifications: false]))
 
         #expect(shopper.sectionsShown == ["Notifications", "Bag"])
         #expect(shopper.isOn(.favoritesStockAlertsSection) == nil)

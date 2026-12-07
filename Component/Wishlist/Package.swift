@@ -26,12 +26,14 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Session"),
-        .package(path: "../Product")
+        .package(path: "../Product"),
+        .package(path: "../../Library/Broadcast")
     ],
     targets: [
         .target(
             name: "WishlistTestSupport",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "Product", package: "Product"),
                 "Wishlist"
             ],
@@ -58,6 +60,7 @@ let package = Package(
         .target(
             name: "WishlistData",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 "Wishlist",
                 .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product")
@@ -73,6 +76,7 @@ let package = Package(
         .target(
             name: "WishlistDI",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 "Wishlist",
                 "WishlistData",
                 .product(name: "Session", package: "Session")
@@ -98,6 +102,7 @@ let package = Package(
         .testTarget(
             name: "WishlistAcceptanceTests",
             dependencies: [
+                .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "ProductTestSupport", package: "Product"),
                 .product(name: "SessionTestSupport", package: "Session"),
                 "Wishlist",

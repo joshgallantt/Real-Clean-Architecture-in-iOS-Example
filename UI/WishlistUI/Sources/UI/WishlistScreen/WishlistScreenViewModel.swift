@@ -1,4 +1,3 @@
-import Combine
 public import Foundation
 public import AuthUI
 public import Session
@@ -7,18 +6,8 @@ public import Tracking
 
 @MainActor
 @Observable
-/// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: state and behaviour
-/// live here so the view has nothing in it worth testing.
-///
-/// Martin, Ch. 7 — Single Responsibility Principle: what the tab itself decides — whether there is
-/// anybody to show a list to, and whether the stock alerts are one of the things shown. The lists
-/// are not here: the faves are `SavedProductsViewModel`'s and the stock alerts belong to their own
-/// feature, so this holds only what is about the tab rather than about any list on it.
 public final class WishlistScreenViewModel {
     private(set) var isAuthenticated = false
-
-    /// Whether the stock alerts section is drawn above the faves. A shopper switches it in
-    /// Settings; the alerts themselves are untouched either way, and their own screen still opens.
     private(set) var showsStockAlerts = true
 
     private let observeSession: ObserveSessionUseCase
@@ -26,7 +15,8 @@ public final class WishlistScreenViewModel {
     private let authPresenter: AuthPresenting
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
-    private var cancellables = Set<AnyCancellable>()
+    @ObservationIgnored private var following: [Task<Void, Never>] = []
+    @ObservationIgnored public private(set) var inFlight: Task<Void, Never>?
 
     public init(
         observeSession: ObserveSessionUseCase,
@@ -42,16 +32,16 @@ public final class WishlistScreenViewModel {
         self.trackElementInteraction = trackElementInteraction
     }
 
-    /// The work the last interaction started, so a test can wait for exactly that.
-    @ObservationIgnored public private(set) var inFlight: Task<Void, Never>?
+    deinit {
+        for task in following {
+            task.cancel()
+        }
+    }
 
-    /// The tab is one screen whichever of its lists the shopper looks at, so the visit is reported
-    /// here, once, and not by the lists on it.
     func didAppear(in context: TrackingContext) {
         trackScreenView(context.screen)
     }
 
-    /// View All opens the faves' own screen; what it is about is that list.
     func didTapViewAllFaves(in context: TrackingContext) {
         trackElementInteraction(WishlistTrackingPlan.viewAll, about: WishlistTrackingPlan.item(WishlistTrackingPlan.faves), in: context)
     }
@@ -68,18 +58,20 @@ public final class WishlistScreenViewModel {
     }
 
     func onAppear() {
-        guard cancellables.isEmpty else { return }
+        guard following.isEmpty else { return }
 
-        observeSession()
-            .sink { [weak self] session in
+        let sessions = observeSession()
+        following.append(Task { [weak self] in
+            for await session in sessions {
                 self?.isAuthenticated = session.isLoggedIn
             }
-            .store(in: &cancellables)
+        })
 
-        observeSetting(.favoritesStockAlertsSection)
-            .sink { [weak self] isOn in
+        let settings = observeSetting(.favoritesStockAlertsSection)
+        following.append(Task { [weak self] in
+            for await isOn in settings {
                 self?.showsStockAlerts = isOn
             }
-            .store(in: &cancellables)
+        })
     }
 }

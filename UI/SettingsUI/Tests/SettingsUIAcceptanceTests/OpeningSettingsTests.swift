@@ -14,10 +14,10 @@ struct OpeningSettingsTests {
     // SettingsMenu-14: A guest opening Settings sees Notifications and Bag, in that order, and never
     // sees Favorites.
     @Test("A guest opening Settings sees Notifications and Bag, in that order, and never sees Favorites")
-    func guestSeesNotificationsAndBagOnly() {
+    func guestSeesNotificationsAndBagOnly() async {
         let shopper = Shopper()
 
-        shopper.opensScreen()
+        await shopper.opensScreen()
 
         #expect(shopper.sectionsShown == ["Notifications", "Bag"])
     }
@@ -25,10 +25,10 @@ struct OpeningSettingsTests {
     // SettingsMenu-15: A signed-in shopper opening Settings sees Notifications, Bag and Favorites,
     // in that order.
     @Test("A signed-in shopper opening Settings sees Notifications, Bag and Favorites, in that order")
-    func signedInSeesAllThreeSections() {
+    func signedInSeesAllThreeSections() async {
         let shopper = Shopper(signedIn: true)
 
-        shopper.opensScreen()
+        await shopper.opensScreen()
 
         #expect(shopper.sectionsShown == ["Notifications", "Bag", "Favorites"])
     }
@@ -36,13 +36,13 @@ struct OpeningSettingsTests {
     // SettingsMenu-16: Every row is worded for the shopper, not for the code, and shows its current
     // value.
     @Test("Every row is worded for the shopper, and shows its current value")
-    func rowsAreWordedAndCurrent() {
+    func rowsAreWordedAndCurrent() async {
         let shopper = Shopper(
             signedIn: true,
             settings: Settings([.pushNotifications: true, .bagChangesSection: false])
         )
 
-        shopper.opensScreen()
+        await shopper.opensScreen()
 
         #expect(shopper.rowsShown(in: "Notifications") == ["Push Notifications"])
         #expect(shopper.rowsShown(in: "Bag") == ["Show Changes Since You Last Viewed"])

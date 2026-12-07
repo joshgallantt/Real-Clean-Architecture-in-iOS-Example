@@ -1,4 +1,3 @@
-import Combine
 public import Foundation
 public import Product
 public import SnackbarUI
@@ -8,25 +7,9 @@ public import Tracking
 
 @MainActor
 @Observable
-/// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: state and behaviour
-/// live here so the view has nothing in it worth testing.
-///
-/// Martin, Ch. 7 — Single Responsibility Principle: one job — the shopper's faves, filled in from
-/// the catalog a page at a time. A wishlist holds ids and nothing else, so what each one is called
-/// and what it costs today is asked of the shop here, and only for as much of the list as has been
-/// reached.
 public final class SavedProductsViewModel {
-    /// Carries the cancellation: a fresh load replaces the one before it.
     @ObservationIgnored private var hydrationTask: Task<Void, Never>?
-
-    /// The work the last interaction started.
-    ///
-    /// SwiftUI calls a button's action synchronously, so anything that has to be
-    /// awaited starts a `Task` and returns. Keeping the handle is what lets a
-    /// test wait for that work rather than guess at how long it takes.
-    ///
-    /// `@ObservationIgnored` because no view body reads it: it exists for the
-    /// caller that started the work, not for anything drawn from it.
+    @ObservationIgnored private var following: [Task<Void, Never>] = []
     @ObservationIgnored public private(set) var inFlight: Task<Void, Never>?
     private(set) var products: [Product] = []
     private(set) var isLoading = false
@@ -43,7 +26,6 @@ public final class SavedProductsViewModel {
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let cardTracking: ProductCardTracking
 
-    private var cancellables = Set<AnyCancellable>()
     private var saved: [ProductID] = []
     private var cache: [ProductID: Product] = [:]
     private var loadedCount: Int
@@ -72,14 +54,16 @@ public final class SavedProductsViewModel {
         self.loadedCount = pageSize
     }
 
+    deinit {
+        for task in following {
+            task.cancel()
+        }
+    }
+
     var isEmpty: Bool { products.isEmpty }
 
-    /// How many belong on this list, which is not how many a carousel shows: a row shows a handful
-    /// and the heading still says how many there are altogether. Counted from what the shopper
-    /// holds, so it is right before a single product has been fetched.
     var savedCount: Int { saved.count }
 
-    /// Everything the shopper would lose, taken from the list as it is drawn.
     func didConfirmClear(in context: TrackingContext) {
         let losing = products.map(\.id)
         guard !losing.isEmpty else { return }
@@ -91,10 +75,6 @@ public final class SavedProductsViewModel {
         }
     }
 
-    // MARK: - What the shopper saw and did
-
-    /// Only on the list's own screen. On the tab this list is one of several, and the tab's view
-    /// is the tab's to report.
     func didAppear(in context: TrackingContext) {
         trackScreenView(context.screen)
     }
@@ -103,8 +83,6 @@ public final class SavedProductsViewModel {
         cardTracking.seen(product, in: context)
     }
 
-    /// The card is reported where it was — which list, which position — and then opened. Opening it
-    /// is the view model's to do, so no screen can open a product without saying so.
     func didSelect(_ product: Product, in context: TrackingContext) {
         cardTracking.selected(product, in: context)
         navigation.openProductDetails(product: product)
@@ -116,17 +94,16 @@ public final class SavedProductsViewModel {
     }
 
     func onAppear(in context: TrackingContext) {
-        guard cancellables.isEmpty else { return }
+        guard following.isEmpty else { return }
 
-        observeWishlist()
-            .sink { [weak self] wishlist in
-                self?.savedChanged(wishlist.items.map(\.productId), in: context)
+        let wishlists = observeWishlist()
+        following.append(Task { [weak self] in
+            for await wishlist in wishlists {
+                await self?.savedChanged(wishlist.items.map(\.productId), in: context)
             }
-            .store(in: &cancellables)
+        })
     }
 
-    /// Told about every card as the grid lays it out. Only the last one means anything: the shopper
-    /// has reached the end of what is loaded, so the next page is worth fetching.
     func didLayOut(_ product: Product, in context: TrackingContext) {
         guard product.id == products.last?.id else { return }
         loadNextPage(in: context)
@@ -138,13 +115,14 @@ public final class SavedProductsViewModel {
         hydrate(isPaging: true, in: context)
     }
 
-    private func savedChanged(_ ids: [ProductID], in context: TrackingContext) {
+    private func savedChanged(_ ids: [ProductID], in context: TrackingContext) async {
         saved = ids
 
         let held = Set(ids)
         cache = cache.filter { held.contains($0.key) }
 
         hydrate(isPaging: false, in: context)
+        await hydrationTask?.value
     }
 
     private func hydrate(isPaging: Bool, in context: TrackingContext) {

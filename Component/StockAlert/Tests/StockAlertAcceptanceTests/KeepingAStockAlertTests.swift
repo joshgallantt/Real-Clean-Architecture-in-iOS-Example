@@ -50,7 +50,7 @@ struct KeepingAStockAlertTests {
     @Test("The bell follows the alert, not the shelf")
     func theBellFollowsTheAlert() async {
         let shopper = Shopper(signedInAs: 1)
-        shopper.watchTheBell(onProductId: 1)
+        await shopper.watchTheBell(onProductId: 1)
         shopper.theShopSells(inStock(1))
 
         await shopper.setAlert(productId: 1)

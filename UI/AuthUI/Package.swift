@@ -49,7 +49,7 @@ let package = Package(
             ],
             path: "Sources",
             exclude: ["AuthUI"],
-            sources: ["AuthUIHost", "AuthUIDI"],
+            sources: ["AuthUIHost", "DI"],
             swiftSettings: [
                 .enableUpcomingFeature("MemberImportVisibility"),
                 .enableUpcomingFeature("InternalImportsByDefault")

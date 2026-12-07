@@ -13,11 +13,11 @@ struct ASettingShowsOrHidesItsSectionTests {
     )
     func shownUntilTurnedOff(_ key: SettingKey) async {
         let shopper = Shopper(signedInAs: 42)
-        #expect(shopper.sees(key) == true)
+        #expect(await shopper.sees(key) == true)
 
         await shopper.turn(key, false)
 
-        #expect(shopper.sees(key) == false)
+        #expect(await shopper.sees(key) == false)
     }
 
     @Test("Turning one section off leaves the other shown")
@@ -26,7 +26,7 @@ struct ASettingShowsOrHidesItsSectionTests {
 
         await shopper.turn(.bagChangesSection, false)
 
-        #expect(shopper.sees(.favoritesStockAlertsSection) == true)
+        #expect(await shopper.sees(.favoritesStockAlertsSection) == true)
     }
 
     @Test("A guest, who cannot turn the stock alerts off, is told they are shown")
@@ -35,7 +35,7 @@ struct ASettingShowsOrHidesItsSectionTests {
 
         await shopper.turn(.favoritesStockAlertsSection, false)
 
-        #expect(shopper.sees(.favoritesStockAlertsSection) == true)
+        #expect(await shopper.sees(.favoritesStockAlertsSection) == true)
     }
 
     @Test("A section a shopper turned off is still off when they come back")
@@ -45,6 +45,6 @@ struct ASettingShowsOrHidesItsSectionTests {
 
         let returning = shopper.leaveAndComeBack()
 
-        #expect(returning.sees(.bagChangesSection) == false)
+        #expect(await returning.sees(.bagChangesSection) == false)
     }
 }

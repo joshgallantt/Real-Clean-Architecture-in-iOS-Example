@@ -1,13 +1,15 @@
 public import Bag
-public import Combine
+import Broadcast
 
 @MainActor
 public final class StubObserveBagUseCase: ObserveBagUseCase {
-    private let subject: CurrentValueSubject<Bag, Never>
+    private let broadcast: MainBroadcast<Bag>
 
     public init(_ bag: Bag = Bag()) {
-        subject = CurrentValueSubject(bag)
+        broadcast = MainBroadcast(bag)
     }
 
-    public func callAsFunction() -> AnyPublisher<Bag, Never> { subject.eraseToAnyPublisher() }
+    public var bag: Bag { broadcast.value }
+
+    public func callAsFunction() -> AsyncStream<Bag> { broadcast.values() }
 }

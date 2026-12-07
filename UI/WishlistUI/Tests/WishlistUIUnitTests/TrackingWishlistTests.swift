@@ -1,10 +1,10 @@
 import AuthUITestSupport
-import Combine
 import Foundation
 import ProductTestSupport
 import SessionTestSupport
 import SettingsTestSupport
 import SnackbarUITestSupport
+import TestClock
 import Testing
 import Product
 import Tracking
@@ -17,8 +17,6 @@ import WishlistTestSupport
 
 @MainActor
 @Suite("What the wishlist tab tells the shop")
-/// Where each event happened arrives as the context the view read — the tab, a full list's own
-/// screen, or a card's position in a list — so these say what the wishlist reports, given where.
 struct TrackingWishlistTests {
     private let screens = SpyTrackScreenViewUseCase()
     private let views = SpyTrackElementViewUseCase()
@@ -105,7 +103,7 @@ struct TrackingWishlistTests {
         let viewModel = faves(lookUp: lookUp)
 
         viewModel.onAppear(in: tab)
-        await viewModel.inFlight?.value
+        await until { viewModel.savedCount == 2 && !viewModel.isLoading }
 
         #expect(views.events == [TrackingEvent(name: .elementViewed, context: tab, items: [], properties: ["element": "faves_won_t_load"])])
     }

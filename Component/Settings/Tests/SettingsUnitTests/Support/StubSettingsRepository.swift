@@ -1,31 +1,33 @@
-import Combine
+import Broadcast
 import Foundation
 @testable import Settings
 
 @MainActor
 final class StubSettingsRepository: SettingsRepository {
-    private let subject: CurrentValueSubject<Settings, Never>
+    private let broadcast: MainBroadcast<Settings>
 
-    /// Set to have `save` throw, so a test can say what a store that will not keep something means
-    /// to the shopper without needing a store that genuinely cannot.
     var whenItCannotKeep = false
     private(set) var saves: [Settings] = []
 
     init(_ settings: Settings = Settings()) {
-        subject = CurrentValueSubject(settings)
+        broadcast = MainBroadcast(settings)
     }
 
-    var settings: Settings { subject.value }
+    var settings: Settings { broadcast.value }
 
-    var settingsPublisher: AnyPublisher<Settings, Never> { subject.eraseToAnyPublisher() }
+    func settingsValues() -> AsyncStream<Settings> { broadcast.values() }
+
+    func settingValues(_ key: SettingKey) -> AsyncStream<Bool> {
+        broadcast.values { $0.value(for: key) }
+    }
 
     func save(_ settings: Settings) async throws {
         if whenItCannotKeep { throw CouldNotKeep() }
         saves.append(settings)
-        subject.send(settings)
+        broadcast.send(settings)
     }
 
-    func send(_ settings: Settings) { subject.send(settings) }
+    func send(_ settings: Settings) { broadcast.send(settings) }
 
     struct CouldNotKeep: Error {}
 }

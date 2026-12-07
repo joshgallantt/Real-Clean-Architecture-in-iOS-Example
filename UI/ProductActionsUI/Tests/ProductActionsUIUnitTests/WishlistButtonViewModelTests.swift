@@ -2,6 +2,7 @@ import AuthUITestSupport
 import Foundation
 import ProductTestSupport
 import SnackbarUITestSupport
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -20,7 +21,7 @@ struct WishlistButtonViewModelTests {
         setProductIsWishlisted: SpySetProductIsWishlistedUseCase = SpySetProductIsWishlistedUseCase(),
         authPresenter: SpyAuthPresenting = SpyAuthPresenting(),
         snackbarPresenter: SpySnackbarPresenting = SpySnackbarPresenting()
-    ) -> WishlistButtonViewModel {
+    ) async -> WishlistButtonViewModel {
         let viewModel = WishlistButtonViewModel(
             product: product,
             observeProductIsWishlisted: observeProductIsWishlisted,
@@ -31,15 +32,14 @@ struct WishlistButtonViewModelTests {
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase()
         )
-        /// The screen subscribes on appear rather than in `init`, so the test has
-        /// to do what the screen does before it can expect anything published.
         viewModel.onAppear()
+        await until { viewModel.isInWishlist == observeProductIsWishlisted.isWishlisted }
         return viewModel
     }
 
     @Test("Whether the heart is filled follows what the use case already says")
-    func isInWishlistFollowsTheUseCase() {
-        let viewModel = makeViewModel(observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(true))
+    func isInWishlistFollowsTheUseCase() async {
+        let viewModel = await makeViewModel(observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(true))
 
         #expect(viewModel.isInWishlist)
     }
@@ -47,7 +47,7 @@ struct WishlistButtonViewModelTests {
     @Test("Tapping while not saved saves it")
     func tappingWhenNotSavedSavesIt() async {
         let setProductIsWishlisted = SpySetProductIsWishlistedUseCase()
-        let viewModel = makeViewModel(
+        let viewModel = await makeViewModel(
             product: .fixture(id: 1),
             setProductIsWishlisted: setProductIsWishlisted
         )
@@ -62,7 +62,7 @@ struct WishlistButtonViewModelTests {
     @Test("Tapping while already saved unsaves it")
     func tappingWhenSavedUnsavesIt() async {
         let setProductIsWishlisted = SpySetProductIsWishlistedUseCase()
-        let viewModel = makeViewModel(
+        let viewModel = await makeViewModel(
             product: .fixture(id: 1),
             observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(true),
             setProductIsWishlisted: setProductIsWishlisted
@@ -79,7 +79,7 @@ struct WishlistButtonViewModelTests {
         let observeProductIsWishlisted = StubObserveProductIsWishlistedUseCase()
         let setProductIsWishlisted = SpySetProductIsWishlistedUseCase()
         setProductIsWishlisted.onSuccess = { observeProductIsWishlisted.send($0) }
-        let viewModel = makeViewModel(
+        let viewModel = await makeViewModel(
             product: .fixture(id: 1),
             observeProductIsWishlisted: observeProductIsWishlisted,
             setProductIsWishlisted: setProductIsWishlisted
@@ -96,7 +96,7 @@ struct WishlistButtonViewModelTests {
     @Test("Saving tells the shopper it saved")
     func savingSaysSo() async {
         let snackbarPresenter = SpySnackbarPresenting()
-        let viewModel = makeViewModel(snackbarPresenter: snackbarPresenter)
+        let viewModel = await makeViewModel(snackbarPresenter: snackbarPresenter)
 
         viewModel.didTap(in: .screen("product_details"))
         await viewModel.inFlight?.value
@@ -107,7 +107,7 @@ struct WishlistButtonViewModelTests {
     @Test("Unsaving tells the shopper it is gone")
     func unsavingSaysSo() async {
         let snackbarPresenter = SpySnackbarPresenting()
-        let viewModel = makeViewModel(
+        let viewModel = await makeViewModel(
             observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(true),
             snackbarPresenter: snackbarPresenter
         )
@@ -124,7 +124,7 @@ struct WishlistButtonViewModelTests {
         setProductIsWishlisted.result = .failure(.unauthenticated)
         let authPresenter = SpyAuthPresenting(onSignIn: { setProductIsWishlisted.result = .success(()) })
         authPresenter.signsIn = true
-        let viewModel = makeViewModel(setProductIsWishlisted: setProductIsWishlisted, authPresenter: authPresenter)
+        let viewModel = await makeViewModel(setProductIsWishlisted: setProductIsWishlisted, authPresenter: authPresenter)
 
         viewModel.didTap(in: .screen("product_details"))
         await viewModel.inFlight?.value
@@ -140,7 +140,7 @@ struct WishlistButtonViewModelTests {
         let authPresenter = SpyAuthPresenting()
         authPresenter.signsIn = false
         let snackbarPresenter = SpySnackbarPresenting()
-        let viewModel = makeViewModel(
+        let viewModel = await makeViewModel(
             setProductIsWishlisted: setProductIsWishlisted,
             authPresenter: authPresenter,
             snackbarPresenter: snackbarPresenter

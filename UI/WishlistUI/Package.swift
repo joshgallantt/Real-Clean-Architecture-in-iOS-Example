@@ -33,7 +33,8 @@ let package = Package(
         .package(path: "../SnackbarUI"),
         .package(path: "../AuthUI"),
         .package(path: "../ProductActionsUI"),
-        .package(path: "../StockAlertUI")
+        .package(path: "../StockAlertUI"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
@@ -81,6 +82,7 @@ let package = Package(
         .testTarget(
             name: "WishlistUIAcceptanceTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 .product(name: "ProductTestSupport", package: "Product"),
@@ -115,6 +117,7 @@ let package = Package(
         .testTarget(
             name: "WishlistUIUnitTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "AuthUITestSupport", package: "AuthUI"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),

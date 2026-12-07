@@ -1,5 +1,3 @@
-public import Combine
-
 public struct DefaultObserveBagUseCase: ObserveBagUseCase {
     private let repository: BagRepository
 
@@ -8,7 +6,7 @@ public struct DefaultObserveBagUseCase: ObserveBagUseCase {
     }
 
     @MainActor
-    public func callAsFunction() -> AnyPublisher<Bag, Never> {
-        repository.bagPublisher
+    public func callAsFunction() -> AsyncStream<Bag> {
+        repository.bagValues()
     }
 }

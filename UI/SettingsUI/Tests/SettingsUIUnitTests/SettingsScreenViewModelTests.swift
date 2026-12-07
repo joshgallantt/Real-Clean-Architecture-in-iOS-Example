@@ -1,14 +1,12 @@
 import Foundation
 import SettingsTestSupport
+import TestClock
 import Testing
 import Settings
 import Tracking
 import TrackingTestSupport
 @testable import SettingsUI
 
-/// Martin, *The Clean Coder* (2011), Ch. 8 — Unit Tests: the screen's own rules, driven through its
-/// seams rather than the Shopper testing API. The acceptance suite says what a shopper sees and
-/// taps; these say what the view model does with what it is handed.
 @MainActor
 @Suite("Settings screen")
 struct SettingsScreenViewModelTests {
@@ -24,13 +22,16 @@ struct SettingsScreenViewModelTests {
         )
     }
 
-    private func makeViewModel(showing settings: [Setting]) -> SettingsScreenViewModel {
-        makeViewModel(observeOfferedSettings: SpyObserveOfferedSettingsUseCase(settings))
+    private func makeViewModel(showing settings: [Setting]) async -> SettingsScreenViewModel {
+        let viewModel = makeViewModel(observeOfferedSettings: SpyObserveOfferedSettingsUseCase(settings))
+        viewModel.onAppear()
+        await until { viewModel.sections.flatMap(\.rows).count == settings.count }
+        return viewModel
     }
 
     @Test("Settings a guest has become Notifications and Bag, and no Favorites section")
-    func guestSectionsExcludeFavorites() {
-        let viewModel = makeViewModel(showing: Setting.offered(from: Settings(), signedIn: false))
+    func guestSectionsExcludeFavorites() async {
+        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings(), signedIn: false))
 
         viewModel.onAppear()
 
@@ -38,8 +39,8 @@ struct SettingsScreenViewModelTests {
     }
 
     @Test("Settings a signed-in shopper has become all three sections, Favorites last")
-    func signedInSectionsIncludeFavorites() {
-        let viewModel = makeViewModel(showing: Setting.offered(from: Settings(), signedIn: true))
+    func signedInSectionsIncludeFavorites() async {
+        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings(), signedIn: true))
 
         viewModel.onAppear()
 
@@ -47,8 +48,8 @@ struct SettingsScreenViewModelTests {
     }
 
     @Test("A section is shown only where the shopper has a setting in it")
-    func emptySectionsAreLeftOut() {
-        let viewModel = makeViewModel(showing: [Setting(key: .bagChangesSection, isOn: true)])
+    func emptySectionsAreLeftOut() async {
+        let viewModel = await makeViewModel(showing: [Setting(key: .bagChangesSection, isOn: true)])
 
         viewModel.onAppear()
 
@@ -64,8 +65,8 @@ struct SettingsScreenViewModelTests {
             (.favoritesStockAlertsSection, "Show Stock Alerts")
         ] as [(SettingKey, String)]
     )
-    func rowWording(_ example: (SettingKey, String)) {
-        let viewModel = makeViewModel(showing: Setting.offered(from: Settings(), signedIn: true))
+    func rowWording(_ example: (SettingKey, String)) async {
+        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings(), signedIn: true))
 
         viewModel.onAppear()
 
@@ -74,8 +75,8 @@ struct SettingsScreenViewModelTests {
     }
 
     @Test("Every row sits in its own key's section", arguments: SettingKey.allCases)
-    func rowsSitInTheirOwnSection(_ key: SettingKey) {
-        let viewModel = makeViewModel(showing: Setting.offered(from: Settings(), signedIn: true))
+    func rowsSitInTheirOwnSection(_ key: SettingKey) async {
+        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings(), signedIn: true))
 
         viewModel.onAppear()
 
@@ -84,12 +85,12 @@ struct SettingsScreenViewModelTests {
     }
 
     @Test("Every row shows the value it was handed")
-    func rowsShowTheValueTheyWereHanded() {
+    func rowsShowTheValueTheyWereHanded() async {
         let handed = Setting.offered(
             from: Settings([.pushNotifications: true, .bagChangesSection: false]),
             signedIn: true
         )
-        let viewModel = makeViewModel(showing: handed)
+        let viewModel = await makeViewModel(showing: handed)
 
         viewModel.onAppear()
 
@@ -100,7 +101,7 @@ struct SettingsScreenViewModelTests {
     }
 
     @Test("It redraws from whatever the shop publishes next")
-    func redrawsOnEveryPublish() {
+    func redrawsOnEveryPublish() async {
         let observeOfferedSettings = SpyObserveOfferedSettingsUseCase(
             Setting.offered(from: Settings(), signedIn: false)
         )
@@ -108,6 +109,7 @@ struct SettingsScreenViewModelTests {
         viewModel.onAppear()
 
         observeOfferedSettings.send(Setting.offered(from: Settings(), signedIn: true))
+        await until { viewModel.sections.count == 3 }
 
         #expect(viewModel.sections.map(\.id) == [.notifications, .bag, .favorites])
     }

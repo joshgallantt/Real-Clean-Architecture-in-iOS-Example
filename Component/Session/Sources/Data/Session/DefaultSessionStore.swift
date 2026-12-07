@@ -1,5 +1,5 @@
+import Broadcast
 import Foundation
-public import Combine
 import OSLog
 public import Session
 
@@ -7,7 +7,7 @@ public import Session
 public final class DefaultSessionStore: SessionStore {
     private var authToken: AuthToken?
     private var expiryTask: Task<Void, Never>?
-    private let sessionSubject: CurrentValueSubject<Session, Never>
+    private let sessions: MainBroadcast<Session>
     private let vault: SessionVault
     private let log = Logger(subsystem: "Session", category: "Store")
 
@@ -16,10 +16,10 @@ public final class DefaultSessionStore: SessionStore {
 
         if let restored = Self.loadSnapshot(from: vault), !restored.token.isExpired {
             self.authToken = restored.token
-            self.sessionSubject = CurrentValueSubject(.authenticated(restored.user))
+            self.sessions = MainBroadcast(.authenticated(restored.user))
         } else {
             self.authToken = nil
-            self.sessionSubject = CurrentValueSubject(.guest)
+            self.sessions = MainBroadcast(.guest)
             vault.remove()
         }
 
@@ -29,23 +29,23 @@ public final class DefaultSessionStore: SessionStore {
     }
 
     public var session: Session {
-        sessionSubject.value
+        sessions.value
     }
 
-    public var sessionPublisher: AnyPublisher<Session, Never> {
-        sessionSubject.eraseToAnyPublisher()
+    public func sessionValues() -> AsyncStream<Session> {
+        sessions.values()
     }
 
     public func setUser(_ user: User, token: AuthToken) {
         self.authToken = token
-        sessionSubject.send(.authenticated(user))
+        sessions.send(.authenticated(user))
         saveSnapshot(user: user, token: token)
         scheduleExpiry(for: token)
     }
 
     public func clear() {
         self.authToken = nil
-        sessionSubject.send(.guest)
+        sessions.send(.guest)
         vault.remove()
         cancelExpiryTask()
     }

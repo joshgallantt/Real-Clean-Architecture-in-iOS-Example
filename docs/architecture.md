@@ -556,8 +556,8 @@ SnackbarUI/
 ├── Sources/
 │   ├── SnackbarUI/       # product `SnackbarUI`   — the port: protocol + value types
 │   ├── SnackbarUIHost/   # the SwiftUI implementation
-│   └── SnackbarUIDI/     # the container that constructs it
-└── product `SnackbarUIDI` = SnackbarUIHost + SnackbarUIDI
+│   └── DI/               # the container that constructs it
+└── product `SnackbarUIDI` = SnackbarUIHost + DI
 ```
 
 **A feature links the port. Only the composition root links the host.** `HomeUI` depends on `SnackbarUI` and can call `show(_:)`. It cannot see `SnackbarPresenter`, `SnackbarView` or the `.snackbarHost(_:)` modifier, because those are in a product that `HomeUI` does not link. SwiftPM applies this boundary. Discipline does not.
