@@ -2,7 +2,7 @@ public import Foundation
 public import Order
 public import Session
 
-public struct FileOrderStore: OrderStore, @unchecked Sendable {
+public struct FileOrderStore: OrderStore {
     private let directory: URL
 
     public init(directory: URL = FileOrderStore.defaultDirectory) {
@@ -16,8 +16,6 @@ public struct FileOrderStore: OrderStore, @unchecked Sendable {
         return base.appending(path: "Orders", directoryHint: .isDirectory)
     }
 
-    /// An unreadable file gives back no orders rather than throwing. Losing sight of what was
-    /// bought is a smaller harm than a shop that will not open.
     public func getOrders(for owner: UserID?) -> Orders {
         guard
             let key = Self.filename(for: owner),
@@ -50,9 +48,6 @@ public struct FileOrderStore: OrderStore, @unchecked Sendable {
         directory.appending(path: "\(key).json", directoryHint: .notDirectory)
     }
 
-    /// Martin, *Clean Architecture* (2017), Ch. 22 — The Clean Architecture: what something is filed
-    /// under is the storage layer's business. Nothing at all for a guest — an order belongs to
-    /// somebody, and a guest is nobody to file one under.
     private static func filename(for owner: UserID?) -> String? {
         owner.map { String($0.rawValue) }
     }

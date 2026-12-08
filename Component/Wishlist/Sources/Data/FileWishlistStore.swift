@@ -61,8 +61,6 @@ public struct FileWishlistStore: WishlistStore, @unchecked Sendable {
             return []
         }
 
-        // A migration that cannot be written is still a list that can be read. The shopper gets
-        // their wishlist; the copy forward is retried on their next visit.
         try? Self.write(dtos, to: url(for: userKey), in: directory)
         return dtos.map { $0.toDomain() }
     }
@@ -77,8 +75,6 @@ public struct FileWishlistStore: WishlistStore, @unchecked Sendable {
         directory.appending(path: "\(userKey).json", directoryHint: .notDirectory)
     }
 
-    /// Martin, *Clean Architecture* (2017), Ch. 22 — The Clean Architecture: what something is
-    /// filed under is the storage layer's business. The only place an owner becomes a string.
     private static func filename(for owner: UserID?) -> String? {
         owner.map { String($0.rawValue) }
     }

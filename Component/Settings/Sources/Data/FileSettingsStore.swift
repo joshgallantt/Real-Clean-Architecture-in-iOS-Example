@@ -2,7 +2,7 @@ public import Foundation
 public import Session
 public import Settings
 
-public struct FileSettingsStore: SettingsStore, @unchecked Sendable {
+public struct FileSettingsStore: SettingsStore {
     private let directory: URL
 
     public init(directory: URL = FileSettingsStore.defaultDirectory) {
@@ -46,8 +46,6 @@ public struct FileSettingsStore: SettingsStore, @unchecked Sendable {
         directory.appending(path: "\(Self.filename(for: session)).json", directoryHint: .notDirectory)
     }
 
-    /// Martin, *Clean Architecture* (2017), Ch. 22 — The Clean Architecture: what something is
-    /// filed under is the storage layer's business. The only place a signed-in id becomes a string.
     private static func filename(for session: Session) -> String {
         switch session {
         case .guest: "guest"
