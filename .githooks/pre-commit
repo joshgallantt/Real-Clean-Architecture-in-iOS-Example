@@ -1,5 +1,6 @@
 #!/bin/sh
 # Enable once per clone:  git config core.hooksPath .githooks
 Scripts/change-size.sh || exit 1
+Scripts/baselines.sh || exit 1
 Scripts/architecture.sh || exit 1
 exec Scripts/dead-code.sh
