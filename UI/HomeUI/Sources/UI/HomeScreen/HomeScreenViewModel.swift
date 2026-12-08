@@ -6,22 +6,7 @@ public import Tracking
 
 @MainActor
 @Observable
-/// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: state and behaviour
-/// live here so the view has nothing in it worth testing. It depends on use case protocols alone —
-/// never a repository, a store or a data source.
-///
-/// Martin, Ch. 10 — Interface Segregation Principle: it is injected the one capability it calls.
-/// What a category needs to earn a carousel, and how many carousels Home draws, are
-/// `DrawHomeFeedUseCase`'s business, not this screen's.
 public final class HomeScreenViewModel {
-    /// The work the last interaction started.
-    ///
-    /// SwiftUI calls a button's action synchronously, so anything that has to be
-    /// awaited starts a `Task` and returns. Keeping the handle is what lets a
-    /// test wait for that work rather than guess at how long it takes.
-    ///
-    /// `@ObservationIgnored` because no view body reads it: it exists for the
-    /// caller that started the work, not for anything drawn from it.
     @ObservationIgnored public private(set) var inFlight: Task<Void, Never>?
     private(set) var state: HomeScreenState = .loading
 
@@ -30,6 +15,7 @@ public final class HomeScreenViewModel {
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let cardTracking: ProductCardTracking
+    private var isDrawing = false
 
     public init(
         drawHomeFeed: DrawHomeFeedUseCase,
@@ -45,9 +31,6 @@ public final class HomeScreenViewModel {
         self.cardTracking = ProductCardTracking(trackElementView: trackElementView, trackElementInteraction: trackElementInteraction)
     }
 
-    /// Every time Home comes into view, not only the first: a shopper coming back to the tab is a
-    /// visit. Kept apart from `onAppear()`, whose guard skips the load once the feed is drawn — a
-    /// guard that must never skip the visit too.
     func didAppear(in context: TrackingContext) {
         trackScreenView(context.screen)
     }
@@ -58,12 +41,15 @@ public final class HomeScreenViewModel {
     }
 
     func didTapRetry(in context: TrackingContext) {
+        guard !isDrawing else { return }
         trackElementInteraction(HomeTrackingPlan.retry, in: context)
         inFlight = Task { await load() }
     }
 
     private func load() async {
-        state = .loading
+        guard !isDrawing else { return }
+        isDrawing = true
+        defer { isDrawing = false }
 
         switch await drawHomeFeed() {
         case .success(let feed):
@@ -73,9 +59,6 @@ public final class HomeScreenViewModel {
         }
     }
 
-    /// Which carousel and where in it are part of the tap — the third card in Beauty and the first
-    /// card in Toys are different decisions about the same feed — and both arrive in `context`,
-    /// from the carousel and the card that drew it.
     func didSelect(_ product: Product, in context: TrackingContext) {
         cardTracking.selected(product, in: context)
         navigation.openProductDetails(product: product)

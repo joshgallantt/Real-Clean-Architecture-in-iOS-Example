@@ -60,6 +60,20 @@ struct CheckoutButtonViewModelTests {
         ]])
     }
 
+    @Test("Two taps before the first has started placing its order place one")
+    func twoTapsAtOncePlaceOneOrder() async {
+        let drawn = bag(BagItem(productId: pid(1), quantity: 1, lastKnownPrice: usd(9.99), dateAdded: .now))
+        let placeOrder = SpyPlaceOrderUseCase()
+        let viewModel = makeViewModel(bag: drawn, placeOrder: placeOrder)
+
+        viewModel.didTap(in: CheckoutButtonViewModel.whereItSits)
+        viewModel.didTap(in: CheckoutButtonViewModel.whereItSits)
+        await viewModel.settle()
+
+        #expect(placeOrder.calls.count == 1)
+        #expect(!viewModel.isPlacing)
+    }
+
     @Test("What is ordered is the bag as it is drawn when the button is tapped, not as it was when the button was made")
     func ordersTheBagAsItIsWhenTapped() async {
         let screen = FakeBagRepository(bag: bag(BagItem(productId: pid(1), quantity: 1, lastKnownPrice: usd(9.99), dateAdded: .now)))

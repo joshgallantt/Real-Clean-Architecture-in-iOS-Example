@@ -85,4 +85,49 @@ struct AccountScreenViewModelTests {
 
         #expect(logoutUseCase.callCount == 1)
     }
+
+    @Test("A second tap on log out is ignored while the first is still being answered")
+    func ignoresASecondLogOutTap() async {
+        let logoutUseCase = SpyLogoutUseCaseThatWaits()
+        let viewModel = AccountScreenViewModel(
+            getSession: StubGetSessionUseCase(),
+            observeSession: SpyObserveSessionUseCase(),
+            logoutUseCase: logoutUseCase,
+            navigation: SpyAccountNavigation(),
+            trackScreenView: SpyTrackScreenViewUseCase(),
+            trackElementInteraction: SpyTrackElementInteractionUseCase()
+        )
+
+        let first = Task { await viewModel.didTapLogOut(in: .screen("account")) }
+        await logoutUseCase.asked(1)
+        await viewModel.didTapLogOut(in: .screen("account"))
+        logoutUseCase.finish(ask: 1)
+        await first.value
+
+        #expect(logoutUseCase.callCount == 1)
+    }
+
+    @Test("Log out can be tapped again once the first has been answered")
+    func logsOutAgainOnceAnswered() async {
+        let logoutUseCase = SpyLogoutUseCaseThatWaits()
+        let viewModel = AccountScreenViewModel(
+            getSession: StubGetSessionUseCase(),
+            observeSession: SpyObserveSessionUseCase(),
+            logoutUseCase: logoutUseCase,
+            navigation: SpyAccountNavigation(),
+            trackScreenView: SpyTrackScreenViewUseCase(),
+            trackElementInteraction: SpyTrackElementInteractionUseCase()
+        )
+
+        let first = Task { await viewModel.didTapLogOut(in: .screen("account")) }
+        await logoutUseCase.asked(1)
+        logoutUseCase.finish(ask: 1)
+        await first.value
+        let second = Task { await viewModel.didTapLogOut(in: .screen("account")) }
+        await logoutUseCase.asked(2)
+        logoutUseCase.finish(ask: 2)
+        await second.value
+
+        #expect(logoutUseCase.callCount == 2)
+    }
 }

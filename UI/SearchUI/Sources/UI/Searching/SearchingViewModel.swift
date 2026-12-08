@@ -19,6 +19,7 @@ public final class SearchingViewModel {
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let clock: any Clock<Duration>
     private let pauseBeforeSuggesting: Duration = .milliseconds(300)
+    private var latestQuery = 0
 
     public init(
         getSearchHistory: GetSearchHistoryUseCase,
@@ -42,21 +43,25 @@ public final class SearchingViewModel {
 
     func queryChanged(_ typed: String) {
         inFlight?.cancel()
+        latestQuery += 1
+        let query = latestQuery
 
         guard let term = SearchTerm(typed) else {
             suggestions = []
+            isSuggesting = false
             return
         }
 
         inFlight = Task {
             try? await clock.sleep(for: pauseBeforeSuggesting)
-            guard !Task.isCancelled else { return }
+            guard query == latestQuery else { return }
 
             isSuggesting = true
-            defer { isSuggesting = false }
+            let answer = await browseCatalog(matching: .search(term, page: 0, pageSize: 10))
+            guard query == latestQuery else { return }
 
-            if case .success(let products) = await browseCatalog(matching: .search(term, page: 0, pageSize: 10)) {
-                guard !Task.isCancelled else { return }
+            isSuggesting = false
+            if case .success(let products) = answer {
                 suggestions = products
             }
         }

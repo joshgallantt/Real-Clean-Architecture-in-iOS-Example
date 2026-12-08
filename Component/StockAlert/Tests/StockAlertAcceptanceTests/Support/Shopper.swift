@@ -14,6 +14,7 @@ final class Shopper {
     private let legacyDirectory: URL
     private let sessions: MainBroadcast<Session>
     private let di: StockAlertDI
+    private let store: FakeHeldStockAlertStore
     private var bellsWatched: [ProductID] = []
 
     private(set) var stockAlerts = StockAlerts()
@@ -29,12 +30,31 @@ final class Shopper {
         self.directory = directory
         self.legacyDirectory = legacyDirectory
         self.sessions = MainBroadcast(Self.session(forUserId: userId))
+        let store = FakeHeldStockAlertStore(
+            over: FileStockAlertStore(directory: directory, legacyDirectory: legacyDirectory)
+        )
+        self.store = store
         self.di = StockAlertDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             lookUpProducts: shop,
-            store: FileStockAlertStore(directory: directory, legacyDirectory: legacyDirectory)
+            store: store
         )
+    }
+
+    func startsSettingAnAlertWhileTheDiskIsSlow(productId: Int) async -> Task<Void, Never> {
+        await store.holdWrites()
+        let setting = Task {
+            _ = await di.setProductStockAlertUseCase(productId: pid(productId), isOn: true)
+        }
+        await store.untilAWriteIsHeld()
+        return setting
+    }
+
+    func theDiskFinishes(_ setting: Task<Void, Never>) async {
+        await store.letWritesThrough()
+        await setting.value
+        await looks()
     }
 
     func theShopSells(_ shelf: OnTheShelf...) {

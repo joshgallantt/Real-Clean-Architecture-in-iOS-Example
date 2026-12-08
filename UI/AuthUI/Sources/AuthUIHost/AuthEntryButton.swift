@@ -2,14 +2,11 @@ import SwiftUI
 import Tracking
 import TrackingUI
 
-/// A way into signing in that another feature draws on its own screen — Log In on Account. Which
-/// screen that is comes from the environment the button is drawn into, so a Log In on Account and
-/// one anywhere else are the same button and two different places to have been persuaded.
 @MainActor
 @Observable
 final class AuthEntryButtonViewModel {
-    /// The work the last tap started, so a test can wait for exactly that.
     @ObservationIgnored private(set) var inFlight: Task<Void, Never>?
+    @ObservationIgnored private var isSigningIn = false
 
     private let element: String
     private let authenticate: @MainActor (String) async -> Bool
@@ -29,9 +26,13 @@ final class AuthEntryButtonViewModel {
     }
 
     func didTap(in context: TrackingContext) {
+        guard !isSigningIn else { return }
+        isSigningIn = true
         trackElementInteraction(element, in: context)
         inFlight = Task {
-            if await authenticate(context.screen) { onAuthenticated() }
+            let signedIn = await authenticate(context.screen)
+            isSigningIn = false
+            if signedIn { onAuthenticated() }
         }
     }
 }

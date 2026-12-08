@@ -18,8 +18,6 @@ struct BagScreenViewModelTests {
     private let navigation = SpyBagNavigation()
     private let setBagItem = SpySetBagItemUseCase()
 
-    /// A screen over a kept bag and a shop that describes exactly these products. A line the shop
-    /// does not describe was not asked about, so it stays as it was kept.
     private func makeViewModel(_ items: [BagItem], shopSays products: [Product]) -> (BagScreenViewModel, SpyCheckBagUseCase) {
         let kept = Bag(items: items)
         let checkBag = SpyCheckBagUseCase(answer: kept.checked(against: products, asked: Set(products.map(\.id))))
@@ -178,8 +176,6 @@ struct BagScreenViewModelTests {
     }
 
     @Test("Tapping a line the shop has not answered about yet opens nothing")
-    /// The product is what gets opened, so a line the screen cannot name is a line with no page
-    /// behind it. It draws as a picture-less row until the answer lands, and then it opens.
     func tappingARowTheShopHasNotAnsweredAboutOpensNothing() async {
         let (viewModel, _) = makeViewModel([bagItem(3, price: 9.99)], shopSays: [])
         await viewModel.onAppear()
@@ -201,8 +197,35 @@ struct BagScreenViewModelTests {
 
         #expect(navigation.openedProducts == [.fixture(id: 3, availability: .outOfStock)])
     }
+
+    @Test("An answer the shop gave to an older question does not replace its answer to a newer one")
+    func anOlderAnswerDoesNotReplaceANewerOne() async {
+        let kept = Bag(items: [bagItem(1, price: 9.99)])
+        let checkBag = SpyCheckBagUseCaseThatWaits()
+        let viewModel = BagScreenViewModel(
+            navigation: navigation,
+            observeBag: StubObserveBagUseCase(kept),
+            setBagItem: setBagItem,
+            checkBag: checkBag,
+            observeSetting: StubObserveSettingUseCase(turnedOff: []),
+            trackScreenView: SpyTrackScreenViewUseCase(),
+            trackElementView: SpyTrackElementViewUseCase(),
+            trackElementInteraction: SpyTrackElementInteractionUseCase(),
+            trackEvent: SpyTrackEventUseCase()
+        )
+        let appearing = Task { await viewModel.onAppear() }
+        await checkBag.asked(1)
+        viewModel.didChangeQuantity(productId: pid(1), quantity: 2, in: inTheBag)
+        await checkBag.asked(2)
+
+        checkBag.answer(kept.checked(against: [.fixture(id: 1, price: 12)], asked: [pid(1)]), toAsk: 2)
+        await viewModel.inFlight?.value
+        checkBag.answer(kept.checked(against: [.fixture(id: 1, price: 10)], asked: [pid(1)]), toAsk: 1)
+        await appearing.value
+
+        #expect(viewModel.rows.map(\.lineTotal) == [usd(24)])
+        #expect(viewModel.products[pid(1)] == .fixture(id: 1, price: 12))
+    }
 }
 
-/// Where the bag's own buttons are drawn. A test about what a tap does to the bag has no reason to
-/// say more than that.
 private let inTheBag = TrackingContext.screen("bag")

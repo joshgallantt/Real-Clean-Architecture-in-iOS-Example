@@ -6,12 +6,6 @@ import Tracking
 
 @MainActor
 @Observable
-/// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: state and behaviour
-/// live here so the view has nothing in it worth testing. It depends on use case protocols alone —
-/// never a repository, a store or a data source.
-///
-/// Martin, Ch. 10 — Interface Segregation Principle: it is injected the capabilities it calls, not
-/// a container that could resolve anything.
 final class AuthViewModel {
     private(set) var mode: AuthMode
     var firstName = ""
@@ -101,21 +95,18 @@ final class AuthViewModel {
 
     func submit(in context: TrackingContext) async {
         guard canSubmit else { return }
-        trackElementInteraction(AuthTrackingPlan.submit(for: mode), in: context)
-        error = nil
+        let submitted = mode
+        trackElementInteraction(AuthTrackingPlan.submit(for: submitted), in: context)
         isLoading = true
         defer { isLoading = false }
 
-        switch mode {
+        switch submitted {
         case .logIn:
             switch await loginUseCase(email: Email(email), password: Password(password)) {
             case .success:
-                trackEvent(authenticated(.signedIn, in: context))
-                confirmationMessage = greeting("Welcome back")
-                onAuthenticated()
+                welcome("Welcome back", as: .signedIn, in: context)
             case .failure(let failure):
-                trackElementView(AuthTrackingPlan.error, in: context)
-                error = AuthenticationErrorMessages.message(for: failure)
+                refuse(AuthenticationErrorMessages.message(for: failure), on: submitted, in: context)
             }
         case .createAccount:
             let result = await createAccountUseCase(
@@ -125,18 +116,26 @@ final class AuthViewModel {
             )
             switch result {
             case .success:
-                trackEvent(authenticated(.signedUp, in: context))
-                confirmationMessage = greeting("Welcome")
-                onAuthenticated()
+                welcome("Welcome", as: .signedUp, in: context)
             case .failure(let failure):
-                trackElementView(AuthTrackingPlan.error, in: context)
-                error = AuthenticationErrorMessages.message(for: failure)
+                refuse(AuthenticationErrorMessages.message(for: failure), on: submitted, in: context)
             }
         }
     }
 
-    /// A shopper got in. Logging in and creating an account are two events, and the name says
-    /// which; how they got in is the same for both, because this sheet has one way.
+    private func welcome(_ lead: String, as name: EventName, in context: TrackingContext) {
+        error = nil
+        trackEvent(authenticated(name, in: context))
+        confirmationMessage = greeting(lead)
+        onAuthenticated()
+    }
+
+    private func refuse(_ message: String, on submitted: AuthMode, in context: TrackingContext) {
+        guard mode == submitted else { return }
+        trackElementView(AuthTrackingPlan.error, in: context)
+        error = message
+    }
+
     private func authenticated(_ name: EventName, in context: TrackingContext) -> TrackingEvent {
         TrackingEvent(name: name, context: context, items: [], properties: ["method": AuthTrackingPlan.Method.email.rawValue])
     }

@@ -76,6 +76,19 @@ struct BuyNowButtonViewModelTests {
         #expect(placeOrder.calls.count == 1)
     }
 
+    @Test("Two taps before the first has started placing its order place one")
+    func twoTapsAtOncePlaceOneOrder() async {
+        let placeOrder = SpyPlaceOrderUseCase()
+        let viewModel = makeViewModel(placeOrder: placeOrder)
+
+        viewModel.didTap(in: BuyNowButtonViewModel.whereItSits)
+        viewModel.didTap(in: BuyNowButtonViewModel.whereItSits)
+        await viewModel.settle()
+
+        #expect(placeOrder.calls.count == 1)
+        #expect(!viewModel.isPlacing)
+    }
+
     @Test("A guest is asked to sign in, and buying resumes once they have")
     func guestIsAskedThenResumes() async {
         let placeOrder = SpyPlaceOrderUseCase()

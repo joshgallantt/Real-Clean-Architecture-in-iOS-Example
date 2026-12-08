@@ -67,6 +67,7 @@ let package = Package(
             name: "BagTestSupport",
             dependencies: [
                 .product(name: "Broadcast", package: "Broadcast"),
+                .product(name: "TestClock", package: "TestClock"),
                 "Bag",
                 .product(name: "Product", package: "Product")
             ],

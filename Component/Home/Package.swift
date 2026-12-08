@@ -22,12 +22,14 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Product"),
-        .package(path: "../Money")
+        .package(path: "../Money"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
             name: "HomeTestSupport",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 "Home"
             ],
             path: "Sources/TestSupport",

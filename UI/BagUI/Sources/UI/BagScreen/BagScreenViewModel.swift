@@ -38,6 +38,7 @@ public final class BagScreenViewModel {
 
     private var kept = Bag()
     @ObservationIgnored private var echoes: [Bag] = []
+    @ObservationIgnored private var asks = 0
 
     private var shopSaid = Bag().checked(against: [], asked: [])
 
@@ -147,11 +148,13 @@ public final class BagScreenViewModel {
         }
         await everyFirstValue()
 
+        asks += 1
+        let ask = asks
         let said = await checkBag()
         guard !Task.isCancelled else { return }
 
         changesOnArrival = said.changes
-        learn(said)
+        learn(said, isLatest: ask == asks)
     }
 
     func didDisappear() {
@@ -277,20 +280,22 @@ public final class BagScreenViewModel {
 
     private func startAskingTheShop() {
         inFlight?.cancel()
+        asks += 1
+        let ask = asks
         inFlight = Task { [weak self] in
             guard let self else { return }
             let said = await self.checkBag()
-            guard !Task.isCancelled else { return }
-            self.learn(said)
+            guard !Task.isCancelled, ask == self.asks else { return }
+            self.learn(said, isLatest: true)
         }
     }
 
-    private func learn(_ said: CheckedBag) {
-        if !said.asked.isEmpty {
+    private func learn(_ said: CheckedBag, isLatest: Bool) {
+        if isLatest, !said.asked.isEmpty {
             shopSaid = said
         }
 
-        for product in said.products {
+        for product in said.products where isLatest || catalog[product.id] == nil {
             catalog[product.id] = product
         }
 

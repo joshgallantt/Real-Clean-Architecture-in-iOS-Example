@@ -11,15 +11,32 @@ final class Shopper {
     private let directory: URL
     private let sessions: MainBroadcast<Session>
     private let di: SettingsDI
+    private let store: FakeHeldSettingsStore
 
     init(in directory: URL = .newTemporaryDirectory, signedInAs userId: Int? = nil) {
         self.directory = directory
         self.sessions = MainBroadcast(Self.session(forUserId: userId))
+        let store = FakeHeldSettingsStore(over: FileSettingsStore(directory: directory))
+        self.store = store
         self.di = SettingsDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
-            store: FileSettingsStore(directory: directory)
+            store: store
         )
+    }
+
+    func startsTurningWhileTheDiskIsSlow(_ key: SettingKey, _ isOn: Bool) async -> Task<Void, Never> {
+        await store.holdWrites()
+        let turning = Task {
+            _ = await di.setSettingUseCase(key, isOn: isOn)
+        }
+        await store.untilAWriteIsHeld()
+        return turning
+    }
+
+    func theDiskFinishes(_ turning: Task<Void, Never>) async {
+        await store.letWritesThrough()
+        await turning.value
     }
 
     var offered: [Setting] {

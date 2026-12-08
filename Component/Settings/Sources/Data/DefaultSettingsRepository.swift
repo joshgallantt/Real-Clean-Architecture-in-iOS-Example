@@ -45,7 +45,10 @@ public final class DefaultSettingsRepository: SettingsRepository {
 
     public func save(_ settings: Settings) async throws {
         followSession()
-        try await store.setSettings(settings, for: session)
+        let writtenFor = session
+        try await store.setSettings(settings, for: writtenFor)
+        followSession()
+        guard session.user?.id == writtenFor.user?.id else { return }
         broadcast.send(settings)
     }
 

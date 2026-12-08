@@ -4,15 +4,8 @@ public import Tracking
 @MainActor
 @Observable
 public final class WelcomeScreenViewModel {
-    /// The work the last interaction started.
-    ///
-    /// SwiftUI calls a button's action synchronously, so anything that has to be
-    /// awaited starts a `Task` and returns. Keeping the handle is what lets a
-    /// test wait for that work rather than guess at how long it takes.
-    ///
-    /// `@ObservationIgnored` because no view body reads it: it exists for the
-    /// caller that started the work, not for anything drawn from it.
     @ObservationIgnored public private(set) var inFlight: Task<Void, Never>?
+    @ObservationIgnored private var isSigningIn = false
     private let presenter: AuthPresenter
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
@@ -43,17 +36,24 @@ public final class WelcomeScreenViewModel {
     }
 
     func didTapLogIn(in context: TrackingContext) {
+        guard !isSigningIn else { return }
+        isSigningIn = true
         trackElementInteraction(AuthTrackingPlan.logIn, in: context)
         inFlight = Task {
-            if await presenter.logIn(on: context.screen) { onAuthenticated() }
+            let signedIn = await presenter.logIn(on: context.screen)
+            isSigningIn = false
+            if signedIn { onAuthenticated() }
         }
     }
 
     func didTapCreateAccount(in context: TrackingContext) {
+        guard !isSigningIn else { return }
+        isSigningIn = true
         trackElementInteraction(AuthTrackingPlan.createAccount, in: context)
         inFlight = Task {
-            if await presenter.createAccount(on: context.screen) { onAuthenticated() }
+            let signedIn = await presenter.createAccount(on: context.screen)
+            isSigningIn = false
+            if signedIn { onAuthenticated() }
         }
     }
-
 }

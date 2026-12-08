@@ -6,8 +6,6 @@ import Wishlist
 
 @MainActor
 @Suite("A wishlist belongs to somebody")
-/// Requiring an account is a business rule, so it is met here as a shopper meets it — as an answer
-/// from the operation they attempted, not as a check they had to remember to make first.
 struct AWishlistBelongsToSomebodyTests {
     @Test("A guest is asked to sign in rather than quietly saving nothing")
     func guestIsAskedToSignIn() async {
@@ -59,6 +57,17 @@ struct AWishlistBelongsToSomebodyTests {
 
         await shopper.signIn(asUserId: 1)
         #expect(shopper.wishlist.items.map(\.id) == [pid(7)])
+    }
+
+    @Test("The user who signs out while a save is still being written leaves nothing on screen for whoever is next")
+    func signingOutWhileASaveIsBeingWritten() async {
+        let shopper = Saver(signedInAs: 42)
+        let saving = await shopper.startsSavingWhileTheDiskIsSlow(productId: 1)
+
+        await shopper.signOut()
+        await shopper.theDiskFinishes(saving)
+
+        #expect(shopper.wishlist.isEmpty)
     }
 
     @Test("Signing out leaves nothing of the shopper's list on screen")

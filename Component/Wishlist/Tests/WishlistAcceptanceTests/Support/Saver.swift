@@ -13,6 +13,7 @@ final class Saver {
     private let directory: URL
     private let sessions: MainBroadcast<Session>
     private let di: WishlistDI
+    private let store: FakeHeldWishlistStore
     private var heartsWatched: [ProductID] = []
 
     private(set) var wishlist = Wishlist()
@@ -21,14 +22,33 @@ final class Saver {
     init(in directory: URL = .newTemporaryDirectory, signedInAs userId: Int? = nil) {
         self.directory = directory
         self.sessions = MainBroadcast(Self.session(forUserId: userId))
-        self.di = WishlistDI(
-            getSession: StubGetSessionUseCase(sessions: sessions),
-            observeSession: SpyObserveSessionUseCase(sessions: sessions),
-            store: FileWishlistStore(
+        let store = FakeHeldWishlistStore(
+            over: FileWishlistStore(
                 directory: directory,
                 legacyDefaults: UserDefaults(suiteName: UUID().uuidString)!
             )
         )
+        self.store = store
+        self.di = WishlistDI(
+            getSession: StubGetSessionUseCase(sessions: sessions),
+            observeSession: SpyObserveSessionUseCase(sessions: sessions),
+            store: store
+        )
+    }
+
+    func startsSavingWhileTheDiskIsSlow(productId: Int) async -> Task<Void, Never> {
+        await store.holdWrites()
+        let saving = Task {
+            _ = await di.setProductIsWishlistedUseCase(productId: pid(productId), isWishlisted: true)
+        }
+        await store.untilAWriteIsHeld()
+        return saving
+    }
+
+    func theDiskFinishes(_ saving: Task<Void, Never>) async {
+        await store.letWritesThrough()
+        await saving.value
+        await looks()
     }
 
     @discardableResult

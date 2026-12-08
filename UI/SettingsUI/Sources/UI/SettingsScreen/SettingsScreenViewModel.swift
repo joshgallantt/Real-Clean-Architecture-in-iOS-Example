@@ -13,6 +13,7 @@ public final class SettingsScreenViewModel {
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     @ObservationIgnored private var following: [Task<Void, Never>] = []
+    @ObservationIgnored private var answering: Set<SettingKey> = []
 
     public init(
         observeOfferedSettings: ObserveOfferedSettingsUseCase,
@@ -48,9 +49,12 @@ public final class SettingsScreenViewModel {
     }
 
     func didToggle(_ key: SettingKey, to isOn: Bool, in context: TrackingContext) {
+        guard !answering.contains(key) else { return }
+        answering.insert(key)
         trackElementInteraction(SettingsTrackingPlan.toggle(key, isOn: isOn), in: context)
-        inFlight = Task { [setSetting] in
+        inFlight = Task { [weak self, setSetting] in
             _ = await setSetting(key, isOn: isOn)
+            self?.answering.remove(key)
         }
     }
 

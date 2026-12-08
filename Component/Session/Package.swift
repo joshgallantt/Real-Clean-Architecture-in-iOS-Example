@@ -66,7 +66,11 @@ let package = Package(
         ),
         .target(
             name: "SessionTestSupport",
-            dependencies: ["Session", .product(name: "Broadcast", package: "Broadcast")],
+            dependencies: [
+                "Session",
+                .product(name: "Broadcast", package: "Broadcast"),
+                .product(name: "TestClock", package: "TestClock")
+            ],
             path: "Sources/TestSupport",
             swiftSettings: [
                 .enableUpcomingFeature("MemberImportVisibility"),

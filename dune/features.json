@@ -8,6 +8,27 @@
       "examples": [
         "The user whose sign-in runs out while the app is open becomes a guest there and then"
       ]
+    },
+    {
+      "name": "wishlist/belongs-to-somebody",
+      "what": "Keeps each shopper's saved products to themselves",
+      "examples": [
+        "The user who signs out while a save is still being written leaves nothing on screen for whoever is next"
+      ]
+    },
+    {
+      "name": "stock-alerts/somebody-has-to-be-told",
+      "what": "Keeps each shopper's stock alerts to themselves",
+      "examples": [
+        "The user who signs out while an alert is still being written leaves nobody waiting on it"
+      ]
+    },
+    {
+      "name": "settings/belong-to-whoever-is-signed-in",
+      "what": "Keeps each shopper's settings to themselves",
+      "examples": [
+        "The user who signs out while a setting is still being written does not hand it to the guest who follows"
+      ]
     }
   ],
   "unmapped": 319

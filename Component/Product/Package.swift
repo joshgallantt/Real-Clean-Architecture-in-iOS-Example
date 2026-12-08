@@ -26,7 +26,8 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../../Library/Networking"),
-        .package(path: "../Money")
+        .package(path: "../Money"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
@@ -60,6 +61,7 @@ let package = Package(
         .target(
             name: "ProductTestSupport",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 "Product",
                 .product(name: "Money", package: "Money")
             ],

@@ -137,4 +137,46 @@ struct SettingsScreenViewModelTests {
         #expect(setSetting.calls.map(\.key) == [.bagChangesSection])
         #expect(setSetting.calls.map(\.isOn) == [false])
     }
+
+    @Test("A second flip of a setting is ignored while the first is still being written")
+    func ignoresASecondFlipWhileTheFirstIsWritten() async {
+        let setSetting = SpySetSettingUseCaseThatWaits()
+        let viewModel = SettingsScreenViewModel(
+            observeOfferedSettings: SpyObserveOfferedSettingsUseCase(),
+            setSetting: setSetting,
+            trackScreenView: SpyTrackScreenViewUseCase(),
+            trackElementInteraction: SpyTrackElementInteractionUseCase()
+        )
+
+        viewModel.didToggle(.bagChangesSection, to: false, in: .screen("settings"))
+        viewModel.didToggle(.bagChangesSection, to: true, in: .screen("settings"))
+        await setSetting.asked(1)
+        setSetting.answer(.success(()), toAsk: 1)
+        await viewModel.inFlight?.value
+
+        #expect(setSetting.calls.map(\.isOn) == [false])
+    }
+
+    @Test("A setting can be flipped again once the first flip has been written, and another can be meanwhile")
+    func flipsAgainOnceWritten() async {
+        let setSetting = SpySetSettingUseCaseThatWaits()
+        let viewModel = SettingsScreenViewModel(
+            observeOfferedSettings: SpyObserveOfferedSettingsUseCase(),
+            setSetting: setSetting,
+            trackScreenView: SpyTrackScreenViewUseCase(),
+            trackElementInteraction: SpyTrackElementInteractionUseCase()
+        )
+
+        viewModel.didToggle(.bagChangesSection, to: false, in: .screen("settings"))
+        let first = viewModel.inFlight
+        viewModel.didToggle(.pushNotifications, to: true, in: .screen("settings"))
+        await setSetting.asked(2)
+        setSetting.answer(.success(()), toAsk: 1)
+        await first?.value
+        viewModel.didToggle(.bagChangesSection, to: true, in: .screen("settings"))
+        await setSetting.asked(3)
+
+        #expect(setSetting.calls.map(\.key) == [.bagChangesSection, .pushNotifications, .bagChangesSection])
+        #expect(setSetting.calls.map(\.isOn) == [false, true, true])
+    }
 }

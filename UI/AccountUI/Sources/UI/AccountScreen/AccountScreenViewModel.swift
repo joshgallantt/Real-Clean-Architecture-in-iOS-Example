@@ -14,6 +14,7 @@ public final class AccountScreenViewModel {
     private let trackScreenView: TrackScreenViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     @ObservationIgnored private var following: [Task<Void, Never>] = []
+    @ObservationIgnored private var isLoggingOut = false
 
     var currentUser: User? { session.user }
 
@@ -56,6 +57,9 @@ public final class AccountScreenViewModel {
     }
 
     func didTapLogOut(in context: TrackingContext) async {
+        guard !isLoggingOut else { return }
+        isLoggingOut = true
+        defer { isLoggingOut = false }
         trackElementInteraction(AccountTrackingPlan.logOut, in: context)
         await logoutUseCase()
     }

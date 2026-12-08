@@ -4,11 +4,7 @@ import Settings
 
 @MainActor
 @Suite("Settings belong to whoever is signed in")
-/// Mirrors how the bag itself already treats an owner switch, applied to preferences instead of a
-/// bag: the guest and each account keep their own settings, independently and durably, and nothing
-/// is inherited by crossing between them.
 struct SettingsBelongToWhoeverIsSignedInTests {
-    // SettingsMenu-08: A shopper's settings are still there when they come back.
     @Test(
         "A shopper's settings are still there when they come back",
         arguments: SettingKey.allCases
@@ -26,7 +22,18 @@ struct SettingsBelongToWhoeverIsSignedInTests {
         }
     }
 
-    // SettingsMenu-09: Two shoppers do not see each other's settings.
+    @Test("The user who signs out while a setting is still being written does not hand it to the guest who follows")
+    func signingOutWhileASettingIsBeingWritten() async {
+        let asAGuest = await Shopper().sees(.pushNotifications)
+        let shopper = Shopper(signedInAs: 1)
+        let turning = await shopper.startsTurningWhileTheDiskIsSlow(.pushNotifications, !asAGuest)
+
+        shopper.signOut()
+        await shopper.theDiskFinishes(turning)
+
+        #expect(await shopper.sees(.pushNotifications) == asAGuest)
+    }
+
     @Test("Two shoppers do not see each other's settings")
     func settingsAreNotShared() async {
         let shopper = Shopper(signedInAs: 1)
@@ -39,8 +46,6 @@ struct SettingsBelongToWhoeverIsSignedInTests {
         #expect(await shopper.isOn(.pushNotifications) == true)
     }
 
-    // SettingsMenu-10: Signing in and back out again does not carry settings between the guest and
-    // the account in either direction.
     @Test("Signing in and back out again does not carry settings between the guest and the account")
     func guestAndAccountSettingsAreKeptApart() async {
         let shopper = Shopper()

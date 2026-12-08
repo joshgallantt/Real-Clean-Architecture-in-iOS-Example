@@ -26,13 +26,15 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../Session"),
-        .package(path: "../../Library/Broadcast")
+        .package(path: "../../Library/Broadcast"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
             name: "SettingsTestSupport",
             dependencies: [
                 .product(name: "Broadcast", package: "Broadcast"),
+                .product(name: "TestClock", package: "TestClock"),
                 "Settings"
             ],
             path: "Sources/TestSupport",

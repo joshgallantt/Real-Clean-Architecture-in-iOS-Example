@@ -46,7 +46,10 @@ public final class DefaultStockAlertRepository: StockAlertRepository {
 
     public func save(_ stockAlerts: StockAlerts) async throws {
         followOwner()
-        try await store.setItems(stockAlerts.items, for: owner)
+        let writtenFor = owner
+        try await store.setItems(stockAlerts.items, for: writtenFor)
+        followOwner()
+        guard owner == writtenFor else { return }
         broadcast.send(stockAlerts)
     }
 

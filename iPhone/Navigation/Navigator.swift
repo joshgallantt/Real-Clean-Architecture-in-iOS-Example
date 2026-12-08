@@ -4,9 +4,6 @@ import AuthUI
 
 @MainActor
 @Observable
-/// Martin, *Clean Architecture* (2017), Ch. 11 — Dependency Inversion Principle: conforms to every
-/// feature's navigation protocol, so the features depend on their own declarations and never on
-/// this.
 final class Navigator {
     enum Tabs: Hashable {
         case home, search, bag, wishlist, account
@@ -20,12 +17,11 @@ final class Navigator {
     var accountPath = NavigationPath()
 
     private let authPresenter: AuthPresenting
+    @ObservationIgnored private var isAskingWhoTheyAre = false
 
     init(authPresenter: AuthPresenting) {
         self.authPresenter = authPresenter
     }
-
-    // MARK: - Single entry point for all navigation (taps, deep links)
 
     func open(_ destination: Destination, tab: Tabs? = nil) {
         guard !destination.requiresAuthentication else {
@@ -40,13 +36,16 @@ final class Navigator {
             push(destination, tab: nil)
             return
         }
-        Task { [weak self] in
-            guard let self, await self.authPresenter.show(.default, on: screen) else { return }
+        guard !isAskingWhoTheyAre else { return }
+        isAskingWhoTheyAre = true
+        Task { [weak self, authPresenter] in
+            let signedIn = await authPresenter.show(.default, on: screen)
+            guard let self else { return }
+            self.isAskingWhoTheyAre = false
+            guard signedIn else { return }
             self.push(destination, tab: nil)
         }
     }
-
-    // MARK: - NavigationPath controls
 
     private func push(_ destination: Destination, tab: Tabs?) {
         let destinationTab = tab ?? selectedTab
