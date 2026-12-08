@@ -2,47 +2,46 @@ import Bag
 import BagData
 import Session
 
-actor FakeReluctantBagStore: BagStore {
+@MainActor
+final class FakeReluctantBagStore: BagStore {
     struct Refused: Error {}
 
     private struct Waiter {
-        let owner: Int?
+        let key: String
         let bag: Bag
         let kept: CheckedContinuation<Void, Never>
     }
 
     private var refusalsLeft: Int
-    private var kept: [Int?: Bag] = [:]
+    private var kept: [String: Bag]
     private var waiting: [Waiter] = []
-    private let store: BagStore
 
-    init(refusing refusals: Int, over store: BagStore) {
+    init(refusing refusals: Int, keeping kept: [String: Bag]) {
         self.refusalsLeft = refusals
-        self.store = store
+        self.kept = kept
     }
 
-    nonisolated func getBag(for session: Session) -> Bag {
-        store.getBag(for: session)
+    func getBag(for session: Session) -> Bag {
+        guard let bag = kept[BagKey(for: session).name] else { return Bag() }
+        return bag
     }
 
-    func setBag(_ bag: Bag, for session: Session) async throws {
+    func setBag(_ bag: Bag, for session: Session) throws {
         let refuses = refusalsLeft > 0
         refusalsLeft = max(0, refusalsLeft - 1)
         if refuses { throw Refused() }
-        try await store.setBag(bag, for: session)
 
-        let owner = session.user?.id.rawValue
-        kept[owner] = bag
-        let answered = waiting.filter { $0.owner == owner && $0.bag == bag }
-        waiting.removeAll { $0.owner == owner && $0.bag == bag }
+        let key = BagKey(for: session).name
+        kept[key] = bag
+        let answered = waiting.filter { $0.key == key && $0.bag == bag }
+        waiting.removeAll { $0.key == key && $0.bag == bag }
         answered.forEach { $0.kept.resume() }
     }
 
     func untilKept(_ bag: Bag, for session: Session) async {
-        let owner = session.user?.id.rawValue
-        if kept[owner] == bag || store.getBag(for: session) == bag { return }
+        if getBag(for: session) == bag { return }
         await withCheckedContinuation { (kept: CheckedContinuation<Void, Never>) in
-            waiting.append(Waiter(owner: owner, bag: bag, kept: kept))
+            waiting.append(Waiter(key: BagKey(for: session).name, bag: bag, kept: kept))
         }
     }
 }

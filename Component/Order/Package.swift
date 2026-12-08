@@ -100,6 +100,8 @@ let package = Package(
                 .product(name: "MoneyTestSupport", package: "Money"),
                 .product(name: "ProductTestSupport", package: "Product"),
                 "Order",
+                "OrderData",
+                .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product"),
                 .product(name: "Money", package: "Money")
             ],

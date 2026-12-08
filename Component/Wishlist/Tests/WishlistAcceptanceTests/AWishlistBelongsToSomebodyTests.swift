@@ -59,17 +59,6 @@ struct AWishlistBelongsToSomebodyTests {
         #expect(user.wishlist.items.map(\.id) == [pid(7)])
     }
 
-    @Test("The user who signs out while a save is still being written leaves nothing on screen for whoever is next")
-    func signingOutWhileASaveIsBeingWritten() async {
-        let user = User(signedInAs: 42)
-        let saving = await user.startsSavingWhileTheDiskIsSlow(productId: 1)
-
-        await user.signOut()
-        await user.theDiskFinishes(saving)
-
-        #expect(user.wishlist.isEmpty)
-    }
-
     @Test("The user who signs out leaves nothing of their saved list on screen")
     func signingOutClearsTheList() async {
         let user = User(signedInAs: 42)

@@ -93,9 +93,7 @@ struct ComingBackToTheBagTests {
 
     @Test("The user whose bag was left by an older build has it put right on the way in, not trusted as it is")
     func repairsWhatItIsHanded() async throws {
-        let directory = URL.newTemporaryDirectory
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try """
+        let user = try await User(keptByAnOlderBuild: """
         {
           "items": [
             { "productId": 1, "quantity": 1, "lastKnownPriceMinorUnits": 500,
@@ -109,9 +107,7 @@ struct ComingBackToTheBagTests {
           ],
           "pendingChanges": []
         }
-        """.write(to: directory.appending(path: "guest.json"), atomically: true, encoding: .utf8)
-
-        let user = await User(in: directory).opensTheApp()
+        """).opensTheApp()
 
         #expect(user.bag.items.map(\.id) == [pid(3), pid(1)])
         #expect(user.bag.quantity(of: pid(1)) == 2)
@@ -120,9 +116,7 @@ struct ComingBackToTheBagTests {
 
     @Test("The user whose bag was left by a build that kept what the shop had changed still opens it, with every line")
     func opensABagThatStillListsChanges() async throws {
-        let directory = URL.newTemporaryDirectory
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try """
+        let user = try await User(keptByAnOlderBuild: """
         {
           "items": [
             { "productId": 1, "quantity": 2, "lastKnownPriceMinorUnits": 999,
@@ -135,9 +129,7 @@ struct ComingBackToTheBagTests {
             { "kind": "theShopMovedHouse", "productId": 1 }
           ]
         }
-        """.write(to: directory.appending(path: "guest.json"), atomically: true, encoding: .utf8)
-
-        let user = await User(in: directory).opensTheApp()
+        """).opensTheApp()
 
         #expect(user.bag.items.map(\.id) == [pid(1)])
         #expect(user.bag.total == usd(19.98))
@@ -151,10 +143,5 @@ struct ComingBackToTheBagTests {
         let returning = await user.leaveAndComeBack()
 
         #expect(returning.bag.items.map(\.id) == [pid(1)])
-    }
-
-    @Test("The user whose bag cannot be written to disk is not left with a write that kept quiet")
-    func aFailedWriteIsReported() async {
-        #expect(await aDiskThatCannotBeWrittenToSaysSo())
     }
 }

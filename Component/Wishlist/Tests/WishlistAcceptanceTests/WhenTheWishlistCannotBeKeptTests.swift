@@ -1,4 +1,3 @@
-import Foundation
 import ProductTestSupport
 import Testing
 import Product
@@ -9,14 +8,14 @@ import Wishlist
 struct WhenTheWishlistCannotBeKeptTests {
     @Test("The user is told when a save could not be kept, rather than having it quietly forgotten")
     func savingFails() async throws {
-        let user = User(in: try .unwritableDirectory(), signedInAs: 42)
+        let user = User(on: .thatKeepsNothing, signedInAs: 42)
 
         #expect(await user.save(productId: 1).failure == .unavailable)
     }
 
     @Test("The user does not see a list that could not be saved as though it was")
     func theListDoesNotPretend() async throws {
-        let user = User(in: try .unwritableDirectory(), signedInAs: 42)
+        let user = User(on: .thatKeepsNothing, signedInAs: 42)
         await user.watchTheHeart(onProductId: 1)
 
         await user.save(productId: 1)
@@ -30,7 +29,7 @@ struct WhenTheWishlistCannotBeKeptTests {
         let user = User(signedInAs: 42)
         await user.save(productId: 1)
 
-        let unlucky = User(in: try .unwritableDirectory(), signedInAs: 42)
+        let unlucky = User(on: .thatKeepsNothing, signedInAs: 42)
         await unlucky.save(productId: 2)
 
         #expect(await unlucky.unsave(productId: 2).failure == .unavailable)
@@ -38,8 +37,8 @@ struct WhenTheWishlistCannotBeKeptTests {
 
     @Test("The user gets different answers for not being signed in and for a saved list that cannot be kept")
     func differentAnswers() async throws {
-        let guest = User(in: try .unwritableDirectory())
-        let user = User(in: try .unwritableDirectory(), signedInAs: 42)
+        let guest = User(on: .thatKeepsNothing)
+        let user = User(on: .thatKeepsNothing, signedInAs: 42)
 
         #expect(await guest.save(productId: 1).failure == .unauthenticated)
         #expect(await user.save(productId: 1).failure == .unavailable)

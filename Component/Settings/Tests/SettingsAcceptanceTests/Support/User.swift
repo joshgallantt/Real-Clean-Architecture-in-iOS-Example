@@ -8,35 +8,44 @@ import SettingsDI
 
 @MainActor
 final class User {
-    private let directory: URL
     private let sessions: MainBroadcast<Session>
     private let di: SettingsDI
-    private let store: FakeHeldSettingsStore
+    private let store: InMemorySettingsStore
 
-    init(in directory: URL = .newTemporaryDirectory, signedInAs userId: Int? = nil) {
-        self.directory = directory
-        self.sessions = MainBroadcast(Self.session(forUserId: userId))
-        let store = FakeHeldSettingsStore(over: FileSettingsStore(directory: directory))
+    convenience init() {
+        self.init(keepingIn: InMemorySettingsStore(on: .thatKeepsWhatItIsGiven), session: .guest)
+    }
+
+    convenience init(signedInAs userId: Int) {
+        self.init(
+            keepingIn: InMemorySettingsStore(on: .thatKeepsWhatItIsGiven),
+            session: Self.session(forUserId: userId)
+        )
+    }
+
+    convenience init(on device: Device) {
+        self.init(keepingIn: InMemorySettingsStore(on: device), session: .guest)
+    }
+
+    convenience init(on device: Device, signedInAs userId: Int) {
+        self.init(keepingIn: InMemorySettingsStore(on: device), session: Self.session(forUserId: userId))
+    }
+
+    convenience init(keptByAnOlderBuild json: String, signedInAs userId: Int) throws {
+        let store = InMemorySettingsStore(on: .thatKeepsWhatItIsGiven)
+        let session = Self.session(forUserId: userId)
+        try store.setSettings(try StoredSettings(data: Data(json.utf8)).settings, for: session)
+        self.init(keepingIn: store, session: session)
+    }
+
+    private init(keepingIn store: InMemorySettingsStore, session: Session) {
+        self.sessions = MainBroadcast(session)
         self.store = store
         self.di = SettingsDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             store: store
         )
-    }
-
-    func startsTurningWhileTheDiskIsSlow(_ key: SettingKey, _ isOn: Bool) async -> Task<Void, Never> {
-        await store.holdWrites()
-        let turning = Task {
-            _ = await di.setSettingUseCase(key, isOn: isOn)
-        }
-        await store.untilAWriteIsHeld()
-        return turning
-    }
-
-    func theDiskFinishes(_ turning: Task<Void, Never>) async {
-        await store.letWritesThrough()
-        await turning.value
     }
 
     var offered: [Setting] {
@@ -73,35 +82,17 @@ final class User {
     }
 
     func leaveAndComeBack() -> User {
-        User(in: directory, signedInAs: signedInUserId)
+        User(keepingIn: store, session: sessions.value)
     }
 
-    private var signedInUserId: Int? {
-        if case .authenticated(let user) = sessions.value { return user.id.rawValue }
-        return nil
-    }
-
-    private static func session(forUserId userId: Int?) -> Session {
-        guard let userId else { return .guest }
-        return .authenticated(
+    private static func session(forUserId userId: Int) -> Session {
+        .authenticated(
             .init(
                 id: UserID(rawValue: userId),
                 email: Email("shopper@example.com"),
                 name: PersonName(first: "Ada", last: nil)
             )
         )
-    }
-}
-
-extension URL {
-    static var newTemporaryDirectory: URL {
-        FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-    }
-
-    static func unwritableDirectory() throws -> URL {
-        let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-        try Data("not a directory".utf8).write(to: file)
-        return file.appending(path: "settings", directoryHint: .isDirectory)
     }
 }
 

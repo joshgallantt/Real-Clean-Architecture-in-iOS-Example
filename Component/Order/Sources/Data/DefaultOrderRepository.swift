@@ -55,18 +55,18 @@ public final class DefaultOrderRepository: OrderRepository {
         let log = log
         pendingWrite = Task {
             await previous?.value
-            if await Self.kept(orders, for: owner, in: store) { return }
+            if Self.kept(orders, for: owner, in: store) { return }
             for wait in retryAfter {
                 try? await clock.sleep(for: wait)
-                if await Self.kept(orders, for: owner, in: store) { return }
+                if Self.kept(orders, for: owner, in: store) { return }
             }
             log.fault("Orders could not be written to this device after \(retryAfter.count + 1) tries")
         }
     }
 
-    private static func kept(_ orders: Orders, for owner: UserID?, in store: OrderStore) async -> Bool {
+    private static func kept(_ orders: Orders, for owner: UserID?, in store: OrderStore) -> Bool {
         do {
-            try await store.setOrders(orders, for: owner)
+            try store.setOrders(orders, for: owner)
             return true
         } catch {
             return false

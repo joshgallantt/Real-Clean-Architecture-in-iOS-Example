@@ -1,51 +1,45 @@
 import Broadcast
-import Foundation
 import Product
 import ProductTestSupport
 import Session
 import SessionTestSupport
 import Wishlist
-import WishlistData
 import WishlistDI
 
 @MainActor
 final class User {
-    private let directory: URL
     private let sessions: MainBroadcast<Session>
     private let di: WishlistDI
-    private let store: FakeHeldWishlistStore
+    private let store: InMemoryWishlistStore
     private var heartsWatched: [ProductID] = []
 
     private(set) var wishlist = Wishlist()
     private(set) var heartIsFilled: [ProductID: Bool] = [:]
 
-    init(in directory: URL = .newTemporaryDirectory, signedInAs userId: Int? = nil) {
-        self.directory = directory
-        self.sessions = MainBroadcast(Self.session(forUserId: userId))
-        let store = FakeHeldWishlistStore(
-            over: FileWishlistStore(directory: directory, legacy: DummyLegacyWishlistStore())
-        )
+    convenience init() {
+        self.init(keepingIn: InMemoryWishlistStore(on: .thatKeepsWhatItIsGiven), session: .guest)
+    }
+
+    convenience init(signedInAs userId: Int) {
+        self.init(keepingIn: InMemoryWishlistStore(on: .thatKeepsWhatItIsGiven), session: Self.session(forUserId: userId))
+    }
+
+    convenience init(on device: Device) {
+        self.init(keepingIn: InMemoryWishlistStore(on: device), session: .guest)
+    }
+
+    convenience init(on device: Device, signedInAs userId: Int) {
+        self.init(keepingIn: InMemoryWishlistStore(on: device), session: Self.session(forUserId: userId))
+    }
+
+    private init(keepingIn store: InMemoryWishlistStore, session: Session) {
+        self.sessions = MainBroadcast(session)
         self.store = store
         self.di = WishlistDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             store: store
         )
-    }
-
-    func startsSavingWhileTheDiskIsSlow(productId: Int) async -> Task<Void, Never> {
-        await store.holdWrites()
-        let saving = Task {
-            _ = await di.setProductIsWishlistedUseCase(productId: pid(productId), isWishlisted: true)
-        }
-        await store.untilAWriteIsHeld()
-        return saving
-    }
-
-    func theDiskFinishes(_ saving: Task<Void, Never>) async {
-        await store.letWritesThrough()
-        await saving.value
-        await looks()
     }
 
     @discardableResult
@@ -78,7 +72,7 @@ final class User {
     }
 
     func leaveAndComeBack() async -> User {
-        let returning = User(in: directory, signedInAs: signedInUserId)
+        let returning = User(keepingIn: store, session: sessions.value)
         await returning.looks()
         return returning
     }
@@ -96,32 +90,14 @@ final class User {
         }
     }
 
-    private var signedInUserId: Int? {
-        if case .authenticated(let user) = sessions.value { return user.id.rawValue }
-        return nil
-    }
-
-    private static func session(forUserId userId: Int?) -> Session {
-        guard let userId else { return .guest }
-        return .authenticated(
+    private static func session(forUserId userId: Int) -> Session {
+        .authenticated(
             .init(
                 id: UserID(rawValue: userId),
                 email: Email("shopper@example.com"),
                 name: PersonName(first: "Ada", last: nil)
             )
         )
-    }
-}
-
-extension URL {
-    static var newTemporaryDirectory: URL {
-        FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-    }
-
-    static func unwritableDirectory() throws -> URL {
-        let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-        try Data("not a directory".utf8).write(to: file)
-        return file.appending(path: "wishlist", directoryHint: .isDirectory)
     }
 }
 

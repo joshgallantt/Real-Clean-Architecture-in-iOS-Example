@@ -122,7 +122,7 @@ but views has no unit for a unit test to name. Enforced by `tier-required`.
 **The tier decides what you are allowed to double**, and doubles get fewer and
 further out as you climb:
 
-- an **acceptance** test fakes the system's edges — network, disk, other
+- an **acceptance** test fakes the system's edges — network, storage, other
   components — and runs the real use cases, entities and rules in between
 - a **unit** test fakes the unit's immediate collaborators, because those are
   exactly what it is isolating from
@@ -213,7 +213,7 @@ is about the system, and it reads the same whether or not anybody would notice.
 "The user" is dull on purpose. What is left to vary in the sentence is the
 behaviour.
 
-The driver may name concrete types — a `FileBagStore`, a `FakeCatalog`, a
+The driver may name concrete types — a `FakeReluctantBagStore`, a `FakeCatalog`, a
 `TestClock`. The tests may not, and other role objects are folded into it: the
 product suite's `User` owns the fake catalogue, so a test writes
 `user.losesSignal()` and never constructs a shop.
@@ -274,7 +274,7 @@ decision, so it is the same order every run.
 ## Apple's APIs
 
 `UserDefaults` and the Keychain sit behind protocols the app owns — `UserStore`,
-`SessionVault`, `SearchHistoryStore`, `LegacyWishlistStore` — and the adapter
+`SessionVault`, `SearchHistoryStore`, `WishlistStore`, `BagStore` and the rest — and the adapter
 over each is a few lines with no unit test, because a test of it would be a
 test of Apple. No test injects a `UserDefaults`, makes a suite of one, or
 subclasses an Apple class to fake it. A test uses an in-memory fake of the
@@ -282,8 +282,8 @@ protocol.
 
 What the app decides for itself is tested, with the stored bytes written out in
 the test: `StoredUsersTests` reads the JSON an earlier version kept,
-`SearchHistoryKeyTests` states the key names, `WishlistKeptBeforeFilesTests`
-reads a wishlist from the old key and checks the file that replaces it. A key
+`SearchHistoryKeyTests` states the key names, `StoredWishlistTests` reads a
+wishlist in the shape it was first kept in and states the key it is filed under. A key
 or a format on somebody's phone is a promise, and these are the tests that
 fail first if it is broken.
 

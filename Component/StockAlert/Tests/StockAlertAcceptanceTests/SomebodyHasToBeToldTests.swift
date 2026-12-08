@@ -46,18 +46,6 @@ struct SomebodyHasToBeToldTests {
         #expect(user.bellIsOn[pid(7)] == true)
     }
 
-    @Test("The user who signs out while an alert is still being written leaves nobody waiting on it")
-    func signingOutWhileAnAlertIsBeingWritten() async {
-        let user = User(signedInAs: 42)
-        await user.watchTheBell(onProductId: 1)
-        let setting = await user.startsSettingAnAlertWhileTheDiskIsSlow(productId: 1)
-
-        await user.signOut()
-        await user.theDiskFinishes(setting)
-
-        #expect(user.bellIsOn[pid(1)] == false)
-    }
-
     @Test("The user who signs out leaves nobody waiting on anything")
     func signingOutClearsIt() async {
         let user = User(signedInAs: 42)

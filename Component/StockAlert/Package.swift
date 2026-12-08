@@ -94,6 +94,8 @@ let package = Package(
             name: "StockAlertUnitTests",
             dependencies: [
                 "StockAlert",
+                "StockAlertData",
+                .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product")
             ],
             path: "Tests/StockAlertUnitTests",

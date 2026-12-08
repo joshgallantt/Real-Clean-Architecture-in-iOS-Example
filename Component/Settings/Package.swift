@@ -90,6 +90,7 @@ let package = Package(
                 .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "SessionTestSupport", package: "Session"),
                 "Settings",
+                "SettingsData",
                 .product(name: "Session", package: "Session")
             ],
             path: "Tests/SettingsUnitTests",

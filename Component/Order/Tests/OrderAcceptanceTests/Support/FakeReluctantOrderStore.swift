@@ -2,7 +2,8 @@ import Order
 import OrderData
 import Session
 
-actor FakeReluctantOrderStore: OrderStore {
+@MainActor
+final class FakeReluctantOrderStore: OrderStore {
     struct Refused: Error {}
 
     private struct Waiter {
@@ -12,24 +13,23 @@ actor FakeReluctantOrderStore: OrderStore {
     }
 
     private var refusalsLeft: Int
-    private var kept: [UserID?: Orders] = [:]
+    private var kept: [UserID: Orders] = [:]
     private var waiting: [Waiter] = []
-    private let store: OrderStore
 
-    init(refusing refusals: Int, over store: OrderStore) {
+    init(refusing refusals: Int) {
         self.refusalsLeft = refusals
-        self.store = store
     }
 
-    nonisolated func getOrders(for owner: UserID?) -> Orders {
-        store.getOrders(for: owner)
+    func getOrders(for owner: UserID?) -> Orders {
+        guard let owner, let orders = kept[owner] else { return Orders() }
+        return orders
     }
 
-    func setOrders(_ orders: Orders, for owner: UserID?) async throws {
+    func setOrders(_ orders: Orders, for owner: UserID?) throws {
         let refuses = refusalsLeft > 0
         refusalsLeft = max(0, refusalsLeft - 1)
         if refuses { throw Refused() }
-        try await store.setOrders(orders, for: owner)
+        guard let owner else { return }
 
         kept[owner] = orders
         let answered = waiting.filter { $0.owner == owner && $0.orders == orders }
@@ -38,7 +38,7 @@ actor FakeReluctantOrderStore: OrderStore {
     }
 
     func untilKept(_ orders: Orders, for owner: UserID?) async {
-        if kept[owner] == orders || store.getOrders(for: owner) == orders { return }
+        if getOrders(for: owner) == orders { return }
         await withCheckedContinuation { (kept: CheckedContinuation<Void, Never>) in
             waiting.append(Waiter(owner: owner, orders: orders, kept: kept))
         }

@@ -35,7 +35,7 @@ final class User {
 
     func asksAbout(_ ids: Int...) async throws {
         let askedSoFar = lookups.timesAsked
-        try await repository.save(StockAlerts(items: ids.map { StockAlert(productId: pid($0)) }))
+        try repository.save(StockAlerts(items: ids.map { StockAlert(productId: pid($0)) }))
         await lookups.asked(times: askedSoFar + 1)
     }
 

@@ -275,7 +275,7 @@ public struct DefaultSetProductIsWishlistedUseCase: SetProductIsWishlistedUseCas
             : wishlist.removing(productId: productId)
 
         do {
-            try await repository.save(updated)
+            try repository.save(updated)
             return .success(())
         } catch {
             return .failure(.unavailable)
@@ -428,7 +428,7 @@ expiryTask = Task { [weak self, clock] in
 }
 ```
 
-This is the rule for each delay in the product: the retry of a write to disk, the pause before a search suggests, the time a snackbar stays, the splash screen. Each one takes `any Clock<Duration>` through its initialiser, and the only `ContinuousClock()` is in `DataAssembler`. A test gives a `TestClock` and moves it, thus a week of sign-in passes in one line and no test waits for time. See [docs/testing.md](testing.md).
+This is the rule for each delay in the product: the retry of a write that failed, the pause before a search suggests, the time a snackbar stays, the splash screen. Each one takes `any Clock<Duration>` through its initialiser, and the only `ContinuousClock()` is in `DataAssembler`. A test gives a `TestClock` and moves it, thus a week of sign-in passes in one line and no test waits for time. See [docs/testing.md](testing.md).
 
 ### Storage for each shopper
 
@@ -454,7 +454,7 @@ Note what the application gives to the repository: an owner, and a stream of own
 
 ### Apple's storage behind the application's own protocols
 
-`UserDefaults`, the Keychain and the file system belong to Apple. The application does not give them to a repository, and no test replaces them. Each one is behind a protocol that the application owns and that says what the application needs: `UserStore`, `SessionVault`, `SearchHistoryStore`, `LegacyWishlistStore`.
+`UserDefaults` and the Keychain belong to Apple. The application does not give them to a repository, and no test replaces them. Each one is behind a protocol that the application owns and that says what the application needs: `UserStore`, `SessionVault`, `SearchHistoryStore`, `WishlistStore`, `StockAlertStore`, `SettingsStore`, `BagStore`, `OrderStore`.
 
 **[`Component/SearchHistory/Sources/Data/UserDefaultsSearchHistoryStore.swift`](../Component/SearchHistory/Sources/Data/UserDefaultsSearchHistoryStore.swift)**
 ```swift
@@ -473,7 +473,15 @@ public struct UserDefaultsSearchHistoryStore: SearchHistoryStore {
 
 The adapter is thin deliberately, and it has no unit test. It takes no `UserDefaults` through its initialiser, because the only reason to inject one would be to let a test replace an object of Apple, and a test of that adapter would prove that `UserDefaults` operates. A test uses an in-memory fake of the protocol.
 
-What the application decides itself is not in the adapter. The name that a history is filed under is in `SearchHistoryKey`. The shape of the accounts is in `StoredUsers`. The shape of a wishlist from before wishlists were files is in `FileWishlistStore`. Each one has a small test that states the key or the JSON literally — `SearchHistoryKeyTests`, `StoredUsersTests`, `WishlistKeptBeforeFilesTests` — because a stored key and a stored format are promises to each device that already holds data. A change to one of them must fail a test before it loses the data of a shopper.
+What the application decides itself is not in the adapter. The name that a history is filed under is in `SearchHistoryKey`. The shape of the accounts is in `StoredUsers`. The key and the shape of a wishlist are in `WishlistKey` and `StoredWishlist`, and the bag, the orders, the settings and the stock alerts each have the same pair. Each one has a small test that states the key or the JSON literally — `SearchHistoryKeyTests`, `StoredUsersTests`, `StoredWishlistTests`, `StoredBagTests` — because a stored key and a stored format are promises to each device that already holds data. A change to one of them must fail a test before it loses the data of a shopper.
+
+### Memory first, and one data source behind it
+
+Each repository holds the present value in memory, in a `MainBroadcast`, and each screen reads that value. Behind the repository there is one data source on the device, and it is `UserDefaults`. The application keeps no files of its own. The repository reads the store one time for each owner, and it writes the store when the value changes.
+
+No store is `async`. `UserDefaults` answers from memory and the system writes it to disk later, thus a repository has nothing to wait for. This is important for correctness and not only for speed. A use case reads a list, changes it and saves it. If the save suspended, a second change could start from the same old list, and one of the two would be lost. The wishlist, the stock alerts and the settings write and then send in one synchronous step, thus that cannot occur.
+
+The store can still refuse. `setItems` throws, the repository does not send a value that the store did not keep, and the use case gives `.unavailable` to the shopper. The bag and the orders differ in one point: they send first and write after, and they try a refused write again after a delay on the injected clock, because a bag must not wait for anything.
 
 ### DTOs
 
@@ -810,7 +818,7 @@ struct DataAssembler {
 }
 ```
 
-How long a sign-in stays valid, the selection of `UserDefaults`, the selection of a file on disk, the clock that each delay waits on — the application decides all of these *here*, and you can read them as one list. Martin states this directly in Chapter 30: the database is a detail. A separate phase for the details is what makes them a list that you can read, in the place of some lines in a longer initialiser.
+How long a sign-in stays valid, the selection of `UserDefaults` for each store, the clock that each delay waits on — the application decides all of these *here*, and you can read them as one list. Martin states this directly in Chapter 30: the database is a detail. A separate phase for the details is what makes them a list that you can read, in the place of some lines in a longer initialiser.
 
 **[`iPhone/Composition/DomainAssembler.swift`](../iPhone/Composition/DomainAssembler.swift)** — the component containers, built over those stores:
 
@@ -1057,9 +1065,9 @@ Every verb belongs to the user: `choose`, `theShopNowSells`, `looks`. The name o
 
 No acceptance test names a repository, a store, a DTO or a `Default*UseCase`. You can rearrange the feature below these tests, and they continue to assert the same behaviour. That is the purpose of a testing API.
 
-**The suites replace only what the application cannot own.** The `User` of the bag suite wires the real `BagDI` over a real `FileBagStore` in a temporary directory: a real repository, real DTOs and real JSON on a real disk. The `User` of the product suite fakes the catalog at the `HTTPClient` boundary. Thus the real client, the real decoding, the real repository and the real use cases all operate. The `User` of the session suite uses the same `FakeAuthClient` that the application contains, over an in-memory `UserStore` and an in-memory `SessionVault`, because `UserDefaults` and the Keychain belong to Apple. In the other suites only the session is a stub, because each other component reads the session but never owns it. Each driver that has a delay to wait for holds a `TestClock` and moves it.
+**The suites replace only what the application cannot own.** The `User` of the bag suite wires the real `BagDI` over an in-memory `BagStore`, because `UserDefaults` belongs to Apple: a real repository over a fake of the one protocol the application owns. A test that starts from what an older build kept gives the driver that JSON, and the driver reads it through the real `StoredBag` and the real DTOs. The `User` of the product suite fakes the catalog at the `HTTPClient` boundary. Thus the real client, the real decoding, the real repository and the real use cases all operate. The `User` of the session suite uses the same `FakeAuthClient` that the application contains, over an in-memory `UserStore` and an in-memory `SessionVault`, because `UserDefaults` and the Keychain belong to Apple. In the other suites only the session is a stub, because each other component reads the session but never owns it. Each driver that has a delay to wait for holds a `TestClock` and moves it.
 
-That is not a preference of style. A bag saved by an older build also holds a list of changes that this build no longer keeps. If that list made the file unreadable, the shopper would lose the full bag, and only a suite that goes through real JSON catches it.
+That is not a preference of style. A bag saved by an older build also holds a list of changes that this build no longer keeps. If that list made the kept bag unreadable, the shopper would lose the full bag, and only a suite that goes through real JSON catches it.
 
 | Suite | What it asserts |
 | --- | --- |

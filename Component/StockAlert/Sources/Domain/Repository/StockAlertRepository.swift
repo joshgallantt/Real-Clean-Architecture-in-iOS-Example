@@ -11,5 +11,5 @@ public protocol StockAlertRepository: Sendable {
     func hasStockAlertValues(productId: ProductID) -> AsyncStream<Bool>
 
     @MainActor
-    func save(_ stockAlerts: StockAlerts) async throws
+    func save(_ stockAlerts: StockAlerts) throws
 }

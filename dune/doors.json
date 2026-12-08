@@ -18,17 +18,23 @@
     },
     {
       "paths": [
-        "Component/Bag/Sources/Data/FileBagStore.swift",
-        "Component/Order/Sources/Data/FileOrderStore.swift",
-        "Component/Wishlist/Sources/Data/FileWishlistStore.swift",
-        "Component/Settings/Sources/Data/FileSettingsStore.swift",
-        "Component/StockAlert/Sources/Data/FileStockAlertStore.swift"
+        "Component/Bag/Sources/Data/UserDefaultsBagStore.swift",
+        "Component/Bag/Sources/Data/BagKey.swift",
+        "Component/Order/Sources/Data/UserDefaultsOrderStore.swift",
+        "Component/Order/Sources/Data/OrdersKey.swift",
+        "Component/Wishlist/Sources/Data/UserDefaultsWishlistStore.swift",
+        "Component/Wishlist/Sources/Data/WishlistKey.swift",
+        "Component/Settings/Sources/Data/UserDefaultsSettingsStore.swift",
+        "Component/Settings/Sources/Data/SettingsKey.swift",
+        "Component/StockAlert/Sources/Data/UserDefaultsStockAlertStore.swift",
+        "Component/StockAlert/Sources/Data/StockAlertKey.swift"
       ],
-      "why": "these choose the folder, the file name per owner and the encoding of each saved file, and they read the keys older builds left in the defaults; every shipped build reads what the last one wrote"
+      "why": "these choose the key each owner's bag, orders, wishlist, settings and stock alerts are kept under in the defaults, and the encoding of each; every shipped build reads what the last one wrote"
     },
     {
       "paths": [
         "Component/SearchHistory/Sources/Data/UserDefaultsSearchHistoryStore.swift",
+        "Component/SearchHistory/Sources/Data/SearchHistoryKey.swift",
         "Component/Session/Sources/Data/Auth/UserDefaultsUserStore.swift",
         "Component/Session/Sources/Data/Session/DefaultSessionStore.swift",
         "Component/Session/Sources/Data/Session/KeychainSessionVault.swift"

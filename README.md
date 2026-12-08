@@ -48,7 +48,7 @@ Five files, in the order the tap reaches them:
  ④  DefaultWishlistRepository    Component/Wishlist      data    ── the detail
        │
        ▼
- ⑤  WishlistStore                                        disk
+ ⑤  WishlistStore                                        UserDefaults
 ```
 
 Note where the line at ③ falls. The contract is in the **domain**; the thing that satisfies it is in **data**. That is why the arrow between them points *up* the page while the call goes *down* it. Hold on to that — it is the only part of this that is counter-intuitive, and it is the part that makes everything else possible.
@@ -113,7 +113,7 @@ public struct DefaultSetProductIsWishlistedUseCase: SetProductIsWishlistedUseCas
             : wishlist.removing(productId: productId)
 
         do {
-            try await repository.save(updated)
+            try repository.save(updated)
             return .success(())
         } catch {
             return .failure(.unavailable)
@@ -130,7 +130,7 @@ Four things are happening, and each one is a decision you could have made differ
 
 **The rule needs the session, so `Wishlist` depends on `Session`.** A domain component depending on another domain component is allowed and is the point: requiring an account is business, not plumbing.
 
-**The failure is in the shopper's vocabulary, not the disk's.** `WishlistError` has exactly two cases:
+**The failure is in the shopper's vocabulary, not the store's.** `WishlistError` has exactly two cases:
 
 ```swift
 public enum WishlistError: Error, Equatable, Sendable {
@@ -139,7 +139,7 @@ public enum WishlistError: Error, Equatable, Sendable {
 }
 ```
 
-A disk that would not write, a request that never arrived and a payload that came back unreadable all become `.unavailable` — because to a shopper they are one fact: *the wishlist did not change*. Nothing in the domain would act differently on the difference, so preserving it would only carry the transport's vocabulary inward.
+A store that would not keep it, a request that never arrived and a payload that came back unreadable all become `.unavailable` — because to a shopper they are one fact: *the wishlist did not change*. Nothing in the domain would act differently on the difference, so preserving it would only carry the transport's vocabulary inward.
 
 ### ③ The contract belongs to the domain
 
@@ -158,7 +158,7 @@ public protocol WishlistRepository: Sendable {
     func isWishlistedValues(productId: ProductID) -> AsyncStream<Bool>
 
     @MainActor
-    func save(_ wishlist: Wishlist) async throws
+    func save(_ wishlist: Wishlist) throws
 }
 ```
 
@@ -172,19 +172,18 @@ The other two methods are how the change gets back out. A value that changes ove
 
 **[`Component/Wishlist/Sources/Data/DefaultWishlistRepository.swift`](Component/Wishlist/Sources/Data/DefaultWishlistRepository.swift)**
 ```swift
-public func save(_ wishlist: Wishlist) async throws {
+public func save(_ wishlist: Wishlist) throws {
     followOwner()
-    let writtenFor = owner
-    try await store.setItems(wishlist.items, for: writtenFor)
-    followOwner()
-    guard owner == writtenFor else { return }
+    try store.setItems(wishlist.items, for: owner)
     wishlists.send(wishlist)
 }
 ```
 
 In this order, deliberately: write first, then send. Send first and a failed write would leave every screen showing an item that is not saved.
 
-The lines around the write are about who is signed in. A write to disk takes time, and the shopper can sign out while it is under way. `followOwner()` asks again once it has finished, and a wishlist that was written for somebody who has since left is not sent to whoever is on the screen now.
+**The repository holds the wishlist in memory, and the store is where it is kept.** `wishlists` is the present value, and every screen reads that. `WishlistStore` is the data source behind it: on the device it is `UserDefaults`, behind a protocol the app owns, read once for each owner and written on each change. Nothing inward of the repository knows which.
+
+**Nothing here waits.** `save` is not `async`, and neither is the store. So the use case's three steps at ② — read the list, change it, save it — run with nothing in between. Two hearts tapped at the same moment cannot both start from the same old list and lose one of the two saves, and nobody can sign out halfway through a write.
 
 `wishlists` is a `MainBroadcast<Wishlist>`, from `Library/Broadcast`: it holds the present value and hands an `AsyncStream` of it to anyone who asks. `send` is what ① is listening to.
 
@@ -340,7 +339,7 @@ graph TD
     subgraph PKG["Component/Wishlist/"]
         DI["target WishlistDI — Sources/DI/"]
         DOM["target Wishlist — Sources/Domain/<br/>② SetProductIsWishlistedUseCase<br/>③ WishlistRepository<br/>(the rule, the contract)"]
-        DAT["target WishlistData — Sources/Data/<br/>④ DefaultWishlistRepository<br/>⑤ WishlistStore, FileWishlistStore<br/>(the implementation)"]
+        DAT["target WishlistData — Sources/Data/<br/>④ DefaultWishlistRepository<br/>⑤ WishlistStore, UserDefaultsWishlistStore<br/>(the implementation)"]
     end
 
     UI ==> DOM

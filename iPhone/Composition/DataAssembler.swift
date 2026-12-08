@@ -41,14 +41,11 @@ struct DataAssembler {
         sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "io.flixly.iPhone"), clock: clock)
         authClient = FakeAuthClient(userStore: UserDefaultsUserStore(), tokenLifetime: Self.signInLasts)
         searchHistoryStore = UserDefaultsSearchHistoryStore()
-        wishlistStore = FileWishlistStore(
-            directory: FileWishlistStore.defaultDirectory,
-            legacy: UserDefaultsLegacyWishlistStore()
-        )
-        bagStore = FileBagStore()
-        settingsStore = FileSettingsStore()
-        stockAlertStore = FileStockAlertStore()
-        orderStore = FileOrderStore()
+        wishlistStore = UserDefaultsWishlistStore()
+        bagStore = UserDefaultsBagStore()
+        settingsStore = UserDefaultsSettingsStore()
+        stockAlertStore = UserDefaultsStockAlertStore()
+        orderStore = UserDefaultsOrderStore()
         paymentClient = FakePaymentService()
         retryWritesAfter = [.milliseconds(200), .seconds(1)]
         firebaseClient = NoOpFirebaseClient()

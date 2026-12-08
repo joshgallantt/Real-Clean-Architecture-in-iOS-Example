@@ -20,7 +20,7 @@ public final class FakeStockAlertRepository: StockAlertRepository {
         broadcast.values { $0.contains(productId: productId) }
     }
 
-    public func save(_ stockAlerts: StockAlerts) async throws {
+    public func save(_ stockAlerts: StockAlerts) throws {
         if whenItCannotKeep { throw CouldNotKeep() }
         broadcast.send(stockAlerts)
     }

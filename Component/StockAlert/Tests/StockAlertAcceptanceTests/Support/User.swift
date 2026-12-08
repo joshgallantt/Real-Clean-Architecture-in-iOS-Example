@@ -1,38 +1,46 @@
 import Broadcast
-import Foundation
 import Product
 import ProductTestSupport
 import Session
 import SessionTestSupport
 import StockAlert
-import StockAlertData
 import StockAlertDI
 
 @MainActor
 final class User {
-    private let directory: URL
-    private let legacyDirectory: URL
     private let sessions: MainBroadcast<Session>
     private let di: StockAlertDI
-    private let store: FakeHeldStockAlertStore
+    private let store: InMemoryStockAlertStore
     private var bellsWatched: [ProductID] = []
 
     private(set) var stockAlerts = StockAlerts()
     private(set) var bellIsOn: [ProductID: Bool] = [:]
 
-    let shop = FakeLookUpProductsUseCase()
+    let shop: FakeLookUpProductsUseCase
 
-    init(
-        in directory: URL = .newTemporaryDirectory,
-        legacyDirectory: URL = .newTemporaryDirectory,
-        signedInAs userId: Int? = nil
-    ) {
-        self.directory = directory
-        self.legacyDirectory = legacyDirectory
-        self.sessions = MainBroadcast(Self.session(forUserId: userId))
-        let store = FakeHeldStockAlertStore(
-            over: FileStockAlertStore(directory: directory, legacyDirectory: legacyDirectory)
+    convenience init() {
+        self.init(keepingIn: InMemoryStockAlertStore(on: .thatKeepsWhatItIsGiven), session: .guest)
+    }
+
+    convenience init(signedInAs userId: Int) {
+        self.init(
+            keepingIn: InMemoryStockAlertStore(on: .thatKeepsWhatItIsGiven),
+            session: Self.session(forUserId: userId)
         )
+    }
+
+    convenience init(on device: Device) {
+        self.init(keepingIn: InMemoryStockAlertStore(on: device), session: .guest)
+    }
+
+    convenience init(on device: Device, signedInAs userId: Int) {
+        self.init(keepingIn: InMemoryStockAlertStore(on: device), session: Self.session(forUserId: userId))
+    }
+
+    private init(keepingIn store: InMemoryStockAlertStore, session: Session) {
+        let shop = FakeLookUpProductsUseCase()
+        self.shop = shop
+        self.sessions = MainBroadcast(session)
         self.store = store
         self.di = StockAlertDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
@@ -40,21 +48,6 @@ final class User {
             lookUpProducts: shop,
             store: store
         )
-    }
-
-    func startsSettingAnAlertWhileTheDiskIsSlow(productId: Int) async -> Task<Void, Never> {
-        await store.holdWrites()
-        let setting = Task {
-            _ = await di.setProductStockAlertUseCase(productId: pid(productId), isOn: true)
-        }
-        await store.untilAWriteIsHeld()
-        return setting
-    }
-
-    func theDiskFinishes(_ setting: Task<Void, Never>) async {
-        await store.letWritesThrough()
-        await setting.value
-        await looks()
     }
 
     func theShopSells(_ shelf: OnTheShelf...) {
@@ -117,7 +110,7 @@ final class User {
     }
 
     func leaveAndComeBack() async -> User {
-        await User(in: directory, legacyDirectory: legacyDirectory, signedInAs: signedInUserId).opensTheApp()
+        await User(keepingIn: store, session: sessions.value).opensTheApp()
     }
 
     private func looks() async {
@@ -133,32 +126,14 @@ final class User {
         }
     }
 
-    private var signedInUserId: Int? {
-        if case .authenticated(let user) = sessions.value { return user.id.rawValue }
-        return nil
-    }
-
-    private static func session(forUserId userId: Int?) -> Session {
-        guard let userId else { return .guest }
-        return .authenticated(
+    private static func session(forUserId userId: Int) -> Session {
+        .authenticated(
             .init(
                 id: UserID(rawValue: userId),
                 email: Email("shopper@example.com"),
                 name: PersonName(first: "Ada", last: nil)
             )
         )
-    }
-}
-
-extension URL {
-    static var newTemporaryDirectory: URL {
-        FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-    }
-
-    static func unwritableDirectory() throws -> URL {
-        let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-        try Data("not a directory".utf8).write(to: file)
-        return file.appending(path: "alerts", directoryHint: .isDirectory)
     }
 }
 

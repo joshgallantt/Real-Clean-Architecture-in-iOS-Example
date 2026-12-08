@@ -22,18 +22,6 @@ struct SettingsBelongToWhoeverIsSignedInTests {
         }
     }
 
-    @Test("The user who signs out while a setting is still being written does not hand it to the guest who follows")
-    func signingOutWhileASettingIsBeingWritten() async {
-        let asAGuest = await User().sees(.pushNotifications)
-        let user = User(signedInAs: 1)
-        let turning = await user.startsTurningWhileTheDiskIsSlow(.pushNotifications, !asAGuest)
-
-        user.signOut()
-        await user.theDiskFinishes(turning)
-
-        #expect(await user.sees(.pushNotifications) == asAGuest)
-    }
-
     @Test("The user does not see another user's settings")
     func settingsAreNotShared() async {
         let user = User(signedInAs: 1)

@@ -97,6 +97,8 @@ let package = Package(
                 .product(name: "MoneyTestSupport", package: "Money"),
                 .product(name: "ProductTestSupport", package: "Product"),
                 "Bag",
+                "BagData",
+                .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product"),
                 .product(name: "Money", package: "Money")
             ],

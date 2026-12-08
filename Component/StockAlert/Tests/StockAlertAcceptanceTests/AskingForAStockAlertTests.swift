@@ -79,17 +79,4 @@ struct AskingForAStockAlertTests {
 
         #expect(returning.bellIsOn[pid(1)] == true)
     }
-
-    @Test("The user whose alerts were kept in the first shape they were written in has them carried forward, and only once")
-    func carriesTheOldListForward() async throws {
-        let legacy = URL.newTemporaryDirectory
-        try FileManager.default.createDirectory(at: legacy, withIntermediateDirectories: true)
-        try Data(#"[{"productId":1,"dateAsked":0}]"#.utf8).write(to: legacy.appending(path: "42.json"))
-
-        let user = await User(legacyDirectory: legacy, signedInAs: 42).opensTheApp()
-
-        #expect(user.stockAlerts.contains(productId: pid(1)))
-        #expect(!FileManager.default.fileExists(atPath: legacy.appending(path: "42.json").path()))
-        #expect(await user.leaveAndComeBack().stockAlerts.contains(productId: pid(1)))
-    }
 }

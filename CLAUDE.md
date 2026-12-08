@@ -17,4 +17,5 @@ A public teaching example: a shopping app in SwiftUI and Swift 6, built as local
 - A snapshot is recorded again only when a change alters what is drawn; look at the old and the new image first.
 - Every acceptance test is named "The user …" and speaks through the one driver, `User`, in its target's `Support/User.swift`. A new one is promised in `dune/features.json`.
 - No Combine, locks, `@unchecked Sendable`, sleeps or yields; the rules refuse them. Values arrive as `AsyncStream` (`Library/Broadcast`), a delay takes `any Clock<Duration>` through the initialiser, and a test moves a `TestClock` or awaits an event.
+- Each repository holds its value in memory and keeps it in `UserDefaults`, the one data source on the device. No store is `async`, and the app writes no files of its own.
 - Apple's stores sit behind protocols the app owns, with a thin adapter and an in-memory fake. A stored key or format is a one-way door: do not change one, and keep the small test that pins it.

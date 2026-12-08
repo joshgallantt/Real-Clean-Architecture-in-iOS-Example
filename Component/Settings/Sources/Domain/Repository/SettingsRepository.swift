@@ -9,5 +9,5 @@ public protocol SettingsRepository: Sendable {
     func settingValues(_ key: SettingKey) -> AsyncStream<Bool>
 
     @MainActor
-    func save(_ settings: Settings) async throws
+    func save(_ settings: Settings) throws
 }

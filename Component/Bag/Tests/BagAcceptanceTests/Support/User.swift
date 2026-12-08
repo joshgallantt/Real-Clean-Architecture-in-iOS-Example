@@ -13,31 +13,53 @@ import TestClock
 
 @MainActor
 final class User {
-    private let directory: URL
     private let sessions: MainBroadcast<Session>
     private let di: BagDI
     private let store: FakeReluctantBagStore
-    private let clock = TestClock()
+    private let clock: TestClock
     private let retryWait: Duration
     private var retriesToWaitFor: Int
 
-    let shop = FakeLookUpProductsUseCase()
+    let shop: FakeLookUpProductsUseCase
 
     private(set) var bag = Bag()
 
     private(set) var shown = Bag().checked(against: [], asked: [])
 
-    init(
-        in directory: URL = .newTemporaryDirectory,
-        signedInAs userId: Int? = nil,
-        theDiskRefusesTheFirst refusals: Int = 0
-    ) {
-        self.directory = directory
+    convenience init() {
+        self.init(keepingIn: FakeReluctantBagStore(refusing: 0, keeping: [:]), session: .guest, retriesToWaitFor: 0)
+    }
+
+    convenience init(signedInAs userId: Int) {
+        self.init(
+            keepingIn: FakeReluctantBagStore(refusing: 0, keeping: [:]),
+            session: Self.session(forUserId: userId),
+            retriesToWaitFor: 0
+        )
+    }
+
+    convenience init(theDiskRefusesTheFirst refusals: Int) {
+        self.init(
+            keepingIn: FakeReluctantBagStore(refusing: refusals, keeping: [:]),
+            session: .guest,
+            retriesToWaitFor: refusals
+        )
+    }
+
+    convenience init(keptByAnOlderBuild json: String) throws {
+        let kept = [BagKey(for: .guest).name: try StoredBag(data: Data(json.utf8)).bag]
+        self.init(keepingIn: FakeReluctantBagStore(refusing: 0, keeping: kept), session: .guest, retriesToWaitFor: 0)
+    }
+
+    private init(keepingIn store: FakeReluctantBagStore, session: Session, retriesToWaitFor: Int) {
         let retryWait: Duration = .seconds(1)
+        let shop = FakeLookUpProductsUseCase()
+        let clock = TestClock()
+        self.shop = shop
+        self.clock = clock
         self.retryWait = retryWait
-        self.retriesToWaitFor = refusals
-        self.sessions = MainBroadcast(Self.session(forUserId: userId))
-        let store = FakeReluctantBagStore(refusing: refusals, over: FileBagStore(directory: directory))
+        self.retriesToWaitFor = retriesToWaitFor
+        self.sessions = MainBroadcast(session)
         self.store = store
         self.di = BagDI(
             getSession: StubGetSessionUseCase(sessions: sessions),
@@ -116,7 +138,7 @@ final class User {
 
     func leaveAndComeBack() async -> User {
         await writesToSettle()
-        return await User(in: directory, signedInAs: signedInUserId).opensTheApp()
+        return await User(keepingIn: store, session: sessions.value, retriesToWaitFor: 0).opensTheApp()
     }
 
     func writesToSettle() async {
@@ -135,26 +157,14 @@ final class User {
         }
     }
 
-    private var signedInUserId: Int? {
-        if case .authenticated(let user) = sessions.value { return user.id.rawValue }
-        return nil
-    }
-
-    private static func session(forUserId userId: Int?) -> Session {
-        guard let userId else { return .guest }
-        return .authenticated(
+    private static func session(forUserId userId: Int) -> Session {
+        .authenticated(
             .init(
                 id: UserID(rawValue: userId),
                 email: Email("shopper@example.com"),
                 name: PersonName(first: "Ada", last: nil)
             )
         )
-    }
-}
-
-extension URL {
-    static var newTemporaryDirectory: URL {
-        FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     }
 }
 
@@ -179,15 +189,4 @@ private func product(_ id: Int, price: Decimal, availability: Availability) -> P
         thumbnail: "https://cdn.example.com/\(id).png",
         images: []
     )
-}
-
-func aDiskThatCannotBeWrittenToSaysSo() async -> Bool {
-    let blocked = URL.newTemporaryDirectory
-    guard (try? Data().write(to: blocked)) != nil else { return false }
-    do {
-        try await FileBagStore(directory: blocked).setBag(Bag(), for: .guest)
-        return false
-    } catch {
-        return true
-    }
 }

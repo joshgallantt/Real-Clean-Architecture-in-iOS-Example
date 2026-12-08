@@ -21,7 +21,7 @@ final class StubSettingsRepository: SettingsRepository {
         broadcast.values { $0.value(for: key) }
     }
 
-    func save(_ settings: Settings) async throws {
+    func save(_ settings: Settings) throws {
         if whenItCannotKeep { throw CouldNotKeep() }
         saves.append(settings)
         broadcast.send(settings)

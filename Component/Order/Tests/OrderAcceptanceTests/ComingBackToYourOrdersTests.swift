@@ -72,9 +72,4 @@ struct ComingBackToYourOrdersTests {
 
         #expect(returning.orders.count == 1)
     }
-
-    @Test("The user whose orders cannot be written to disk is not left with a write that kept quiet")
-    func aFailedWriteIsReported() async {
-        #expect(await aDiskThatCannotBeWrittenToSaysSo())
-    }
 }

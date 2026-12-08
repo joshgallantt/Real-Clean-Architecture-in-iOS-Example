@@ -20,7 +20,7 @@
       "name": "wishlist/belongs-to-somebody",
       "what": "Keeps each shopper's saved products to themselves",
       "examples": [
-        "The user who signs out while a save is still being written leaves nothing on screen for whoever is next"
+        "The user who signs out leaves nothing of their saved list on screen"
       ],
       "path": [
         "tap Just Looking",
@@ -35,7 +35,7 @@
       "name": "stock-alerts/somebody-has-to-be-told",
       "what": "Keeps each shopper's stock alerts to themselves",
       "examples": [
-        "The user who signs out while an alert is still being written leaves nobody waiting on it"
+        "The user who signs out leaves nobody waiting on anything"
       ],
       "path": [
         "tap Just Looking",
@@ -50,7 +50,7 @@
       "name": "settings/belong-to-whoever-is-signed-in",
       "what": "Keeps each shopper's settings to themselves",
       "examples": [
-        "The user who signs out while a setting is still being written does not hand it to the guest who follows"
+        "The user does not see another user's settings"
       ],
       "path": [
         "tap Just Looking",
@@ -64,5 +64,5 @@
       ]
     }
   ],
-  "unmapped": 322
+  "unmapped": 316
 }

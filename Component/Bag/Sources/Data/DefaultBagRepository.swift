@@ -59,18 +59,18 @@ public final class DefaultBagRepository: BagRepository {
         let log = log
         pendingWrite = Task {
             await previous?.value
-            if await Self.kept(bag, for: session, in: store) { return }
+            if Self.kept(bag, for: session, in: store) { return }
             for wait in retryAfter {
                 try? await clock.sleep(for: wait)
-                if await Self.kept(bag, for: session, in: store) { return }
+                if Self.kept(bag, for: session, in: store) { return }
             }
             log.fault("Bag could not be written to this device after \(retryAfter.count + 1) tries")
         }
     }
 
-    private static func kept(_ bag: Bag, for session: Session, in store: BagStore) async -> Bool {
+    private static func kept(_ bag: Bag, for session: Session, in store: BagStore) -> Bool {
         do {
-            try await store.setBag(bag, for: session)
+            try store.setBag(bag, for: session)
             return true
         } catch {
             return false
