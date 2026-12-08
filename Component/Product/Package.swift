@@ -82,7 +82,7 @@ let package = Package(
         ),
         .testTarget(
             name: "ProductUnitTests",
-            dependencies: ["Product"],
+            dependencies: ["Product", "ProductData", "ProductDI"],
             path: "Tests/ProductUnitTests",
             swiftSettings: [
                 .enableUpcomingFeature("MemberImportVisibility"),

@@ -1,0 +1,22 @@
+{
+  "kind": "pattern",
+  "in": [
+    "Component/**/*.swift",
+    "UI/**/*.swift",
+    "Library/**/*.swift"
+  ],
+  "except": [
+    "**/Tests/**"
+  ],
+  "pattern": "\\bCommandLine\\b|\\bProcessInfo\\b[^;{}]{0,60}?\\.arguments\\b",
+  "message": "`{match}` is a package deciding how the app starts. A launch argument is how a walk replaces something outside the app with a stand-in, and that choice belongs to the app's composition root, with storage and clocks: read it there, once, and pass what it chose in as a parameter. It never sets up what the app itself keeps: a walk does that through the interface.",
+  "bad": [
+    "let fixed = ProcessInfo.processInfo.arguments.contains(\"catalogue=fixed\")",
+    "if CommandLine.arguments.count > 1 { seed() }",
+    "let given = ProcessInfo\n    .processInfo\n    .arguments"
+  ],
+  "good": [
+    "public init(catalogue: any CatalogueRepository) {",
+    "let low = ProcessInfo.processInfo.isLowPowerModeEnabled"
+  ]
+}

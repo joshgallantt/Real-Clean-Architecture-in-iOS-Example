@@ -1,370 +1,93 @@
 {
   "app": "com.example.cleanshop",
-  "arguments": [],
+  "stand_ins": {
+    "catalog=fixed": "The catalog service sells the same thirteen products in three categories every time, one of them sold out and one with a single one left",
+    "catalog=down": "The catalog service cannot be reached",
+    "payment=declines": "The payment service declines every payment",
+    "storage=empty": "The device has nothing saved from an earlier launch: this erases the account, session, bag, wishlist, orders, settings, stock alerts and searches the app saved on this device"
+  },
+  "arguments": [
+    "storage=empty"
+  ],
+  "steps": {
+    "sign up": [
+      "tap Create Account",
+      "tap First name",
+      "type Ada",
+      "tap Email",
+      "type ada@example.com",
+      "tap Password",
+      "type lovelace1815",
+      "enter"
+    ]
+  },
   "features": [
     {
-      "name": "session/staying-signed-in",
-      "what": "Keeps a shopper signed in until their sign-in runs out",
-      "examples": [
-        "The user whose sign-in runs out while the app is open becomes a guest there and then",
-        "The user who has never signed in is a guest",
-        "The user who signed in is still signed in the next time they open the app",
-        "The user away longer than they stay signed in comes back a guest",
-        "The user whose sign-in expired has it forgotten, not left on the device to be tried again",
-        "The user who signs out is a guest at once, and still a guest next launch",
-        "The user who signs in as somebody else replaces who was signed in rather than adding one",
-        "The user is the same user on every device they sign in on"
+      "name": "home/the-feed",
+      "what": "Shows a carousel of products for each category with enough to fill one, and opens a product or a whole category from it",
+      "arguments": [
+        "catalog=fixed"
       ],
-      "path": [
-        "tap Just Looking",
-        "tap Account"
-      ],
-      "proof": [
-        "see You're just looking right now."
-      ]
-    },
-    {
-      "name": "wishlist/belongs-to-somebody",
-      "what": "Keeps each shopper's saved products to themselves",
-      "examples": [
-        "The user who signs out leaves nothing of their saved list on screen",
-        "The user who is a guest is asked to sign in rather than quietly saving nothing",
-        "The user who is a guest cannot unsave either — there is no list of theirs to change",
-        "The user who signs in after being asked can save what they were after",
-        "The user still has their saved products when they come back",
-        "The user does not see another user's saved products"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Wishlist"
-      ],
-      "proof": [
-        "see Keep Your Faves",
-        "see Sign In"
-      ]
-    },
-    {
-      "name": "stock-alerts/somebody-has-to-be-told",
-      "what": "Keeps each shopper's stock alerts to themselves",
-      "examples": [
-        "The user who signs out leaves nobody waiting on anything",
-        "The user who is a guest is asked to sign in rather than quietly promised nothing",
-        "The user who is a guest cannot turn an alert off either, having never set one",
-        "The user who signs in after being asked gets the alert they were after",
-        "The user does not have another user's alerts"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Wishlist"
-      ],
-      "proof": [
-        "see Keep Your Faves",
-        "gone Stock Alerts"
-      ]
-    },
-    {
-      "name": "settings/belong-to-whoever-is-signed-in",
-      "what": "Keeps each shopper's settings to themselves",
-      "examples": [
-        "The user does not see another user's settings",
-        "The user still has their settings when they come back",
-        "The user who signs in and back out again carries no settings between the guest and the account"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Account",
-        "tap account.settings"
-      ],
-      "proof": [
-        "see Push Notifications",
-        "see Show Changes Since You Last Viewed",
-        "gone Show Stock Alerts"
-      ]
-    },
-    {
-      "name": "bag/a-change-is-told-once",
-      "what": "Tells a shopper once what the shop changed in their bag, and keeps the bag as they last saw it",
-      "examples": [
-        "The user who only looks keeps nothing: the bag is still the one they last saw",
-        "The user who looks again before leaving is told the same thing",
-        "The user who leaves keeps the bag as they saw it, so there is nothing to tell them next time",
-        "The user who has seen that something sold out no longer keeps it in the bag, and is not told again",
-        "The user keeps a line cut to what was left at what was left",
-        "The user reads a price that moved twice before they looked as one move from what they knew",
-        "The user reads a price that moved again before they left as still one move from what they knew",
-        "The user has no news of a price that goes up and comes back down before they look",
-        "The user who has seen a move is told the next one from the price they were shown",
-        "The user whose visit never reached the shop keeps the bag exactly as it was",
-        "The user simply has in their bag something that sold out and came back before they looked again",
-        "The user who closed the app before leaving the bag is still told when they open it again",
-        "The user still keeps what they saw after the app is closed and opened"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Bag"
-      ],
-      "proof": [
-        "see Nothing in Here Yet",
-        "see Anything you add shows up here."
-      ]
-    },
-    {
-      "name": "bag/being-told-what-changed",
-      "what": "Tells a shopper what the shop changed about the things in their bag",
-      "examples": [
-        "The user is told nothing by a shop asking the same prices",
-        "The user is told a price went up, and the bag they are shown is worth the new price",
-        "The user is passed on a price that came down, and gets the better one",
-        "The user is told something has sold out, and it is not in the bag they are shown",
-        "The user loses from the bag something the shop no longer answers about, and is told nothing",
-        "The user is told of a sell-out and not of something stopped, because only one can be waited for",
-        "The user is not told what something's price did on the way out",
-        "The user whose look never reached the shop is told nothing about anything",
-        "The user sees something asked about and not described as something the shop stopped selling",
-        "The user whose bag the shop has emptied sees it empty, and is told why",
-        "The user away a long time hears about everything that moved, and nothing that did not",
-        "The user with an empty bag has nothing to be told about"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Bag"
-      ],
-      "proof": [
-        "see Nothing in Here Yet",
-        "see Anything you add shows up here."
-      ]
-    },
-    {
-      "name": "bag/coming-back",
-      "what": "Keeps the bag for the shopper to come back to",
-      "examples": [
-        "The user still has their bag, and it is still worth the same, when they come back",
-        "The user comes back to a bag that totals to exactly what it totalled before",
-        "The user who makes a burst of changes comes back to the bag they actually left",
-        "The user who signs in swaps the guest's bag for their own",
-        "The user who signs out gets their guest bag back, not the one they just had",
-        "The user never finds another user's bag mixed with theirs, because each is filed under who it belongs to",
-        "The user whose bag was left by an older build has it put right on the way in, not trusted as it is",
-        "The user whose bag was left by a build that kept what the shop had changed still opens it, with every line"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Bag"
-      ],
-      "proof": [
-        "see Nothing in Here Yet",
-        "see Anything you add shows up here."
-      ]
-    },
-    {
-      "name": "bag/more-than-the-shop-has",
-      "what": "Holds a line in the bag to what the shop has",
-      "examples": [
-        "The user is told when a line comes down to what the shop can actually supply",
-        "The user who asks for exactly what the shop has is not told of a shortage",
-        "The user is told both when a line is both short and repriced, because they are two facts",
-        "The user who saw the shortage and still wants more is cut again, and told again"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Bag"
-      ],
-      "proof": [
-        "see Nothing in Here Yet",
-        "see Anything you add shows up here."
-      ]
-    },
-    {
-      "name": "bag/using-the-bag",
-      "what": "Puts products in the bag, changes how many, and takes them out",
-      "examples": [
-        "The user chooses two things and their bag is worth what they agreed to pay",
-        "The user sees prices added up exactly, so a total is never a hair off what the lines say",
-        "The user who chooses the same thing twice has one line with two of it",
-        "The user who takes a second one at today's price moves the whole line to today's price",
-        "The user who takes three of one thing has three items, not one",
-        "The user who takes more of something pays proportionally more",
-        "The user who changes how many leaves the price alone",
-        "The user finds the newest thing they chose at the top of the bag",
-        "The user who puts something back leaves the rest of the bag alone",
-        "The user who asks for none of something has put it back",
-        "The user who empties the bag has one worth nothing at all, not zero of something",
-        "The user who changes how many of something they never chose changes nothing",
-        "The user who puts back something that was never in the bag changes nothing"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Bag"
-      ],
-      "proof": [
-        "see Nothing in Here Yet",
-        "see Anything you add shows up here."
-      ]
-    },
-    {
-      "name": "home/how-many-carousels",
-      "what": "Chooses how many carousels the home feed shows, and for which categories",
       "examples": [
         "The user sees a carousel for every category when exactly 5 qualify",
         "The user sees one carousel per category that exists, and nothing more, when fewer than 5 qualify",
         "The user sees only 5 carousels, each a real category, when more than 5 qualify",
         "The user still sees 5 carousels when a category falls short and another remains to try",
-        "The user whose Home has 5 carousels has not made the shop answer for a category Home did not need"
-      ],
-      "path": [
-        "tap Just Looking"
-      ],
-      "proof": [
-        "see Home"
-      ]
-    },
-    {
-      "name": "home/feed-by-category",
-      "what": "Groups the home feed into a carousel for each category",
-      "examples": [
-        "The user sees carousels grouped by category, not one list mixing every category together"
-      ],
-      "path": [
-        "tap Just Looking"
-      ],
-      "proof": [
-        "see Home"
-      ]
-    },
-    {
-      "name": "home/what-counts-as-a-carousel",
-      "what": "Shows a carousel only when there is enough to fill one",
-      "examples": [
+        "The user whose Home has 5 carousels has not made the shop answer for a category Home did not need",
+        "The user sees carousels grouped by category, not one list mixing every category together",
         "The user sees a carousel only for a category with at least 5 products, and never more than 10 in it",
         "The user still sees a product that is merely out of stock, marked as such",
-        "The user who reaches a carousel's cap has not made the shop send a second page of that category"
+        "The user who reaches a carousel's cap has not made the shop send a second page of that category",
+        "The user who taps View All opens that category's results, not another's",
+        "The user is offered a working View All button by every carousel shown",
+        "The user who taps View All does not change what Home itself is showing",
+        "The user who taps a product in a carousel opens its details"
       ],
       "path": [
-        "tap Just Looking"
+        "tap Just Looking",
+        "see Kitchen",
+        "see Garden",
+        "gone Stationery",
+        "tap Terracotta Pot, Plot, US$14.00"
       ],
       "proof": [
-        "see Home"
+        "see A pot for one plant.",
+        "see US$14.00",
+        "see In stock"
       ]
     },
     {
       "name": "home/when-the-shop-cannot-answer",
-      "what": "Shows what it can of the home feed when the shop cannot answer for all of it",
+      "what": "Says the home feed could not be loaded, and offers to try again",
+      "arguments": [
+        "catalog=down"
+      ],
       "examples": [
         "The user is told Home could not be drawn when the shop cannot be reached at all",
         "The user is told Home could not be drawn, not shown an empty one, when every category tried fails to load",
         "The user is told Home could not be drawn when the shop has no categories at all",
         "The user still sees the categories that loaded when one category fails to load",
         "The user is told Home could not be drawn when the only category never clears the floor",
-        "The user is told Home could not be drawn when one category fails and the other falls short of the floor"
-      ],
-      "path": [
-        "tap Just Looking"
-      ],
-      "proof": [
-        "see Home"
-      ]
-    },
-    {
-      "name": "money/paying-for-a-basket",
-      "what": "Works out exactly what a basket costs",
-      "examples": [
-        "The user owes the exact total of everything in their basket",
-        "The user who takes three of the same thing owes three times the price",
-        "The user with an empty basket owes nothing at all",
-        "The user is charged to the nearer penny for a price that falls between pennies",
-        "The user owes the same for two baskets reaching the same amount, however they got there"
+        "The user is told Home could not be drawn when one category fails and the other falls short of the floor",
+        "The user whose Home could not be drawn is told, not shown an empty Home",
+        "The user who tries again re-runs the draw, and is shown what succeeds this time",
+        "The user who sees Home appear again once it has loaded does not cause a fresh draw"
       ],
       "path": [
         "tap Just Looking",
-        "tap Bag"
+        "tap Try Again"
       ],
       "proof": [
-        "see Nothing in Here Yet",
-        "see Anything you add shows up here."
+        "see Nothing to Show",
+        "see Check your signal and give it another go."
       ]
     },
     {
-      "name": "order/buying-something",
-      "what": "Places an order for what the shopper buys",
-      "examples": [
-        "The user buys one thing and is given an order for it",
-        "The user is given an order worth the sum of its lines, however many of each there are",
-        "The user finds what they bought in what they have bought",
-        "The user sees two orders listed newest first, however close together they were placed",
-        "The user who buys the same thing twice has two orders, each its own",
-        "The user has an order that records what was paid, not what the thing costs later",
-        "The user who buys nothing is refused rather than quietly given an empty order"
+      "name": "catalog/shopping-the-catalog",
+      "what": "Shows the catalog by category and by search, opens a product in detail, and leaves out what the shop no longer sells",
+      "arguments": [
+        "catalog=fixed"
       ],
-      "path": [
-        "tap Just Looking",
-        "tap Account",
-        "tap Your Orders"
-      ],
-      "proof": [
-        "see New here? Create Account"
-      ]
-    },
-    {
-      "name": "order/coming-back",
-      "what": "Keeps what a shopper bought for them to come back to",
-      "examples": [
-        "The user still has an order after closing the app and opening it again",
-        "The user comes back to an order worth exactly what it was worth when it was placed",
-        "The user owns the orders they placed, and another user sees none of them",
-        "The user who signs back in gets their own orders back",
-        "The user who has bought nothing has no orders to look at"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Account",
-        "tap Your Orders"
-      ],
-      "proof": [
-        "see New here? Create Account"
-      ]
-    },
-    {
-      "name": "order/when-buying-does-not-work",
-      "what": "Says why an order could not be placed, and places none",
-      "examples": [
-        "The user who is a guest is asked to sign in rather than sold anything",
-        "The user whose payment is declined is left with no order",
-        "The user is told a processor that cannot be reached apart from a decline",
-        "The user who signs in after being turned away can then buy"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Account",
-        "tap Your Orders"
-      ],
-      "proof": [
-        "see New here? Create Account"
-      ]
-    },
-    {
-      "name": "product/filling-in-a-saved-list",
-      "what": "Fills in a list of saved products from the shop, in the order they were saved",
-      "examples": [
-        "The user who saved nothing needs nothing from the shop",
-        "The user gets a saved list back in the order they saved it, not the order the shop answered",
-        "The user who saved something since delisted gets the rest of the list without it",
-        "The user whose saved list is nothing but delisted things gets an empty list, not a broken one",
-        "The user who cannot be told about one saved product is told the list failed, not handed a shorter one",
-        "The user gets a saved list longer than a page back in full",
-        "The user gets a saved list far longer than the shop is asked about at once back whole, and in order"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Search"
-      ],
-      "proof": [
-        "see All Products",
-        "see Beauty"
-      ]
-    },
-    {
-      "name": "product/shopping-the-catalog",
-      "what": "Shows the catalog: categories, products, a product in detail, and a search",
       "examples": [
         "The user opens the app and sees the first page of products",
         "The user who scrolls to the end gets the next page, and nothing already seen",
@@ -379,21 +102,7 @@
         "The user who cannot reach the shop is told, rather than shown an empty catalog",
         "The user who goes offline mid-session sees the failure on their next action, not stale results",
         "The user reads every way the shop can fail to answer the same: it is not available",
-        "The user is told a product the shop no longer lists is gone, which is not the same as unreachable"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Search"
-      ],
-      "proof": [
-        "see All Products",
-        "see Beauty"
-      ]
-    },
-    {
-      "name": "product/what-the-shop-stopped-selling",
-      "what": "Leaves out what the shop no longer sells",
-      "examples": [
+        "The user is told a product the shop no longer lists is gone, which is not the same as unreachable",
         "The user browsing the shelf does not find what the shop has stopped selling",
         "The user opening a category does not find what the shop has stopped selling",
         "The user searching by name for what the shop has stopped selling gets no results",
@@ -403,16 +112,24 @@
       ],
       "path": [
         "tap Just Looking",
-        "tap Search"
+        "tap Search",
+        "tap Kitchen",
+        "see Cast Iron Pan",
+        "gone Enamel Colander",
+        "tap Copper Kettle, Hearth, US$60.00"
       ],
       "proof": [
-        "see All Products",
-        "see Beauty"
+        "see A kettle that whistles.",
+        "see Sold out",
+        "see US$60.00"
       ]
     },
     {
-      "name": "search-history/searching-again",
-      "what": "Keeps recent searches for the shopper to run again",
+      "name": "search/searching-again",
+      "what": "Finds products by name, and keeps recent searches for the shopper to run again",
+      "arguments": [
+        "catalog=fixed"
+      ],
       "examples": [
         "The user who has searched for nothing yet is offered nothing",
         "The user finds their recent searches waiting for them, most recent first",
@@ -422,20 +139,7 @@
         "The user who taps search with nothing typed leaves the recent searches alone",
         "The user keeps only the last ten searches, however many they run",
         "The user who clears their searches has none left, and the next search starts a fresh list",
-        "The user still has their recent searches on their next visit"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Search"
-      ],
-      "proof": [
-        "see All Products"
-      ]
-    },
-    {
-      "name": "search-history/whose-searches-these-are",
-      "what": "Keeps each shopper's searches to themselves",
-      "examples": [
+        "The user still has their recent searches on their next visit",
         "The user who is a guest has their searches remembered, no account needed",
         "The user who signs in sees their own searches, not the ones made before",
         "The user who signs out gets the guest's searches back",
@@ -443,306 +147,44 @@
       ],
       "path": [
         "tap Just Looking",
-        "tap Search"
+        "tap Search",
+        "tap Search products",
+        "type twine",
+        "enter",
+        "see Garden Twine",
+        "back",
+        "tap Search products",
+        "see Recent Searches",
+        "tap twine"
       ],
       "proof": [
-        "see All Products"
+        "see Garden Twine",
+        "see US$6.00"
       ]
     },
     {
-      "name": "session/getting-an-account",
-      "what": "Creates an account and signs the shopper in",
+      "name": "bag/filling-the-bag",
+      "what": "Puts products in the bag, changes how many, and adds up what they cost",
+      "arguments": [
+        "catalog=fixed"
+      ],
       "examples": [
-        "The user signs up and is signed in straight away, without signing in again",
-        "The user who has one name is taken as they are",
-        "The user who leaves the last name blank has none, not an empty one trailing them around",
-        "The user who gives no first name is asked for one",
-        "The user who signs up with something that is not an address is refused, and told which thing is wrong",
-        "The user who signs up with an ordinary address is accepted",
-        "The user who signs up with a password too short to be one is refused",
-        "The user can sign up with a passphrase, because spaces in a password are their business",
-        "The user signing up is told one thing at a time, starting with their name",
-        "The user who signs up with an address that already has an account is told so plainly"
-      ],
-      "path": [
-        "tap Create Account"
-      ],
-      "proof": [
-        "see Join to save your bag and wishlist across devices.",
-        "see Already have an account? Log In"
-      ]
-    },
-    {
-      "name": "session/signing-in",
-      "what": "Signs a shopper in with their email and password",
-      "examples": [
-        "The user signs in with the account they made",
-        "The user who gives the wrong password is not signed in",
-        "The user who gives an address with no account behind it is not signed in",
-        "The user still mid-way through typing is told what is wrong, not refused by the shop",
-        "The user signing in has the address checked before the password, so they fix one thing at a time"
-      ],
-      "path": [
-        "tap Sign In"
-      ],
-      "proof": [
-        "see New here? Create Account"
-      ]
-    },
-    {
-      "name": "settings/a-setting-shows-or-hides-its-section",
-      "what": "Shows or hides a section when its setting is turned on or off",
-      "examples": [
-        "The user is shown a section until they turn it off",
-        "The user who turns one section off is still shown the other",
-        "The user who is a guest, and cannot turn the stock alerts off, is told they are shown",
-        "The user who turned a section off finds it still off when they come back"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Account",
-        "tap account.settings"
-      ],
-      "proof": [
-        "see Bag",
-        "see Show Changes Since You Last Viewed"
-      ]
-    },
-    {
-      "name": "settings/changing-a-setting",
-      "what": "Changes a setting and keeps the change",
-      "examples": [
-        "The user who turns a setting changes only that one setting",
-        "The user who changed a setting finds it changed after leaving and coming back"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Account",
-        "tap account.settings"
-      ],
-      "proof": [
-        "see Settings",
-        "see Push Notifications"
-      ]
-    },
-    {
-      "name": "settings/from-an-older-build",
-      "what": "Reads the settings an older build kept",
-      "examples": [
-        "The user whose settings were kept by an older build keeps the ones this build still has, and the rest are passed over"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Account",
-        "tap account.settings"
-      ],
-      "proof": [
-        "see Settings",
-        "see Push Notifications"
-      ]
-    },
-    {
-      "name": "settings/favorites-setting-belongs-to-somebody",
-      "what": "Asks a guest to sign in before the favorites setting can be changed",
-      "examples": [
-        "The user who is a guest is asked to sign in rather than quietly having a favorites setting ignored",
-        "The user who signs in after being refused can now change the setting they were after",
-        "The user who signs back out is refused the favorites setting again"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Account",
-        "tap account.settings"
-      ],
-      "proof": [
-        "see Settings",
-        "gone Show Stock Alerts"
-      ]
-    },
-    {
-      "name": "settings/what-a-shopper-starts-with",
-      "what": "Gives a new shopper every setting switched on",
-      "examples": [
-        "The user who is a guest starts at the app's defaults — push notifications off, what changed in the bag shown",
-        "The user who has just signed in starts at the same defaults, including favorites",
-        "The user who is a guest is not shown the favorites setting at all"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Account",
-        "tap account.settings"
-      ],
-      "proof": [
-        "see Notifications",
-        "see Bag"
-      ]
-    },
-    {
-      "name": "stock-alerts/asking-for-one",
-      "what": "Sets a stock alert on a product that is sold out, for a shopper who is signed in",
-      "examples": [
-        "The user asks to be told about something, and the bell says they did",
-        "The user who has asked about nothing is waiting on nothing",
-        "The user who asks twice has one alert — nobody wants telling twice",
-        "The user who turns an alert off no longer has it",
-        "The user who turns off an alert they never set changes nothing, and is not given an error",
-        "The user sees the bell on one product ignore what they do with others",
-        "The user still has their alerts when they come back"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Wishlist"
-      ],
-      "proof": [
-        "see Keep Your Faves",
-        "gone Stock Alerts"
-      ]
-    },
-    {
-      "name": "stock-alerts/keeping-one",
-      "what": "Keeps a shopper's stock alerts for them to come back to",
-      "examples": [
-        "The user keeps their alert on something that comes back — it is only shown as back",
-        "The user is waiting again on something that sells out again, without being asked to set the alert twice",
-        "The user who turns the alert off stops being shown it, back or not",
-        "The user sees the bell follow the alert, not the shelf"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Wishlist"
-      ],
-      "proof": [
-        "see Keep Your Faves",
-        "gone Stock Alerts"
-      ]
-    },
-    {
-      "name": "stock-alerts/what-a-shopper-is-shown",
-      "what": "Shows a shopper the products they asked to be told about, and which are back",
-      "examples": [
-        "The user is shown something still sold out, as still sold out",
-        "The user is shown something the shop has again as back, from the very same alerts",
-        "The user is shown every alerted product the shop still sells exactly once",
-        "The user is shown what has come back first, then what is still sold out, each in the shop's order",
-        "The user is not shown an alert for something the shop has stopped selling",
-        "The user with no alerts is shown nothing",
-        "The user whose alerts cannot be looked up in the shop gets that as an answer of its own, not an empty list"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Wishlist"
-      ],
-      "proof": [
-        "see Keep Your Faves",
-        "gone Stock Alerts"
-      ]
-    },
-    {
-      "name": "tracking/asking-first",
-      "what": "Reports nothing about a shopper who has not agreed to be tracked",
-      "examples": [
-        "The user is not reported on until they are asked, and what they did while waiting is reported, in order, if they agree",
-        "The user who says no is never reported on, before or after"
-      ],
-      "path": [
-        "tap Just Looking"
-      ],
-      "proof": [
-        "see Home"
-      ]
-    },
-    {
-      "name": "tracking/watching-a-shopper",
-      "what": "Reports what a shopper sees and taps, in order, with where it was",
-      "examples": [
-        "The user looks at a carousel and the report says which cards they saw, in order",
-        "The user who scrolls away from a card and back to it is reported seeing it both times",
-        "The user who sees a card and then taps it is reported as seeing, then tapping, at the same place"
-      ],
-      "path": [
-        "tap Just Looking"
-      ],
-      "proof": [
-        "see Home"
-      ]
-    },
-    {
-      "name": "wishlist/saving-products",
-      "what": "Saves products for later, and takes them off the list",
-      "examples": [
-        "The user who is signed in saves two things and finds both waiting, most recent first",
-        "The user who taps the heart twice on the same product saves it once",
-        "The user who saves something already saved does not shuffle it back to the top",
-        "The user who unsaves a product takes it out and leaves the rest",
-        "The user who unsaves something that was never saved changes nothing",
-        "The user sees the heart on a product fill and empty as that product is saved and unsaved",
-        "The user sees the heart on a product ignore the rest of the list moving around it"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Wishlist"
-      ],
-      "proof": [
-        "see Keep Your Faves"
-      ]
-    },
-    {
-      "name": "bag/emptying-the-bag",
-      "what": "Empties the bag when the shopper asks",
-      "examples": [
-        "The user empties their whole bag and it is empty, and worth nothing at all",
-        "The user who empties a bag the shop had changed has nothing kept once they have left",
-        "The user who empties a bag that is already empty asks nothing of anybody"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Bag"
-      ],
-      "proof": [
-        "see Nothing in Here Yet",
-        "see Anything you add shows up here."
-      ]
-    },
-    {
-      "name": "bag/going-to-a-product",
-      "what": "Opens a product from its line in the bag",
-      "examples": [
-        "The user who taps a line in the bag opens that product",
-        "The user who taps something that sold out opens it — it is coming back, and the page is where you wait",
-        "The user who taps something repriced opens it, because that is where they go to think again"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Bag"
-      ],
-      "proof": [
-        "see Nothing in Here Yet",
-        "see Anything you add shows up here."
-      ]
-    },
-    {
-      "name": "bag/hiding-what-changed",
-      "what": "Hides the list of what changed in the bag when its setting is off",
-      "examples": [
-        "The user who switched the changes section off sees nothing listed, and lines that are still the truth",
-        "The user who switches the changes section back on sees what changed, without leaving the bag",
-        "The user who switches the changes section off no longer sees a list that was showing",
-        "The user who leaves with the changes section hidden has still seen them",
-        "The user who has another setting off still sees the changes section"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Bag"
-      ],
-      "proof": [
-        "see Nothing in Here Yet",
-        "see Anything you add shows up here."
-      ]
-    },
-    {
-      "name": "bag/looking-in-the-bag",
-      "what": "Shows the bag: its lines, its total, and what the shop changed",
-      "examples": [
+        "The user chooses two things and their bag is worth what they agreed to pay",
+        "The user sees prices added up exactly, so a total is never a hair off what the lines say",
+        "The user who chooses the same thing twice has one line with two of it",
+        "The user who takes a second one at today's price moves the whole line to today's price",
+        "The user who takes three of one thing has three items, not one",
+        "The user who takes more of something pays proportionally more",
+        "The user who changes how many leaves the price alone",
+        "The user finds the newest thing they chose at the top of the bag",
+        "The user who puts something back leaves the rest of the bag alone",
+        "The user who asks for none of something has put it back",
+        "The user who empties the bag has one worth nothing at all, not zero of something",
+        "The user who changes how many of something they never chose changes nothing",
+        "The user who puts back something that was never in the bag changes nothing",
+        "The user taps the bag and it is in their bag, with somewhere to go and see it",
+        "The user sees the count on the button follow what is in the bag",
+        "The user can never put in the bag something the shop cannot supply",
         "The user who opens the bag has the shop asked about everything in it",
         "The user who opens the bag again has the shop asked again — coming back after a while is the whole point",
         "The user who changes how many has the shop asked again",
@@ -771,87 +213,361 @@
         "The user who steps a line changes it as it is drawn, so it is kept at the price shown",
         "The user who asks for more than the shop has finds the line at what is left",
         "The user who swipes away a line that was repriced takes it out of the kept bag",
-        "The user hands the checkout the bag that is on screen: today's price, and nothing sold out"
+        "The user hands the checkout the bag that is on screen: today's price, and nothing sold out",
+        "The user still has their bag, and it is still worth the same, when they come back",
+        "The user comes back to a bag that totals to exactly what it totalled before",
+        "The user who makes a burst of changes comes back to the bag they actually left",
+        "The user who signs in swaps the guest's bag for their own",
+        "The user who signs out gets their guest bag back, not the one they just had",
+        "The user never finds another user's bag mixed with theirs, because each is filed under who it belongs to",
+        "The user whose bag was left by an older build has it put right on the way in, not trusted as it is",
+        "The user whose bag was left by a build that kept what the shop had changed still opens it, with every line",
+        "The user owes the exact total of everything in their basket",
+        "The user who takes three of the same thing owes three times the price",
+        "The user with an empty basket owes nothing at all",
+        "The user is charged to the nearer penny for a price that falls between pennies",
+        "The user owes the same for two baskets reaching the same amount, however they got there"
       ],
       "path": [
         "tap Just Looking",
-        "tap Bag"
+        "tap Stoneware Mug, Hearth, US$12.00",
+        "tap Add to Bag",
+        "tap View",
+        "tap Increment"
+      ],
+      "proof": [
+        "see Stoneware Mug",
+        "see US$12.00 each",
+        "see US$24.00",
+        "see 2 items"
+      ]
+    },
+    {
+      "name": "bag/no-more-than-the-shop-has",
+      "what": "Holds a line in the bag to what the shop has",
+      "arguments": [
+        "catalog=fixed"
+      ],
+      "examples": [
+        "The user is told when a line comes down to what the shop can actually supply",
+        "The user who asks for exactly what the shop has is not told of a shortage",
+        "The user is told both when a line is both short and repriced, because they are two facts",
+        "The user who saw the shortage and still wants more is cut again, and told again"
+      ],
+      "path": [
+        "tap Just Looking",
+        "tap Search",
+        "tap Kitchen",
+        "tap Linen Tea Towel, Hearth, US$9.50",
+        "tap Add to Bag",
+        "tap View",
+        "tap Increment"
+      ],
+      "proof": [
+        "see Linen Tea Towel",
+        "see 1 item",
+        "see Check Out · US$9.50"
+      ]
+    },
+    {
+      "name": "bag/opening-a-product-from-the-bag",
+      "what": "Opens a product from its line in the bag",
+      "arguments": [
+        "catalog=fixed"
+      ],
+      "examples": [
+        "The user who taps a line in the bag opens that product",
+        "The user who taps something that sold out opens it — it is coming back, and the page is where you wait",
+        "The user who taps something repriced opens it, because that is where they go to think again"
+      ],
+      "path": [
+        "tap Just Looking",
+        "tap Stoneware Mug, Hearth, US$12.00",
+        "tap Add to Bag",
+        "tap View",
+        "tap Stoneware Mug"
+      ],
+      "proof": [
+        "see A mug that keeps tea warm.",
+        "see Add Another (1 in Bag)"
+      ]
+    },
+    {
+      "name": "bag/emptying-the-bag",
+      "what": "Empties the bag when the shopper asks, after asking if they are sure",
+      "arguments": [
+        "catalog=fixed"
+      ],
+      "examples": [
+        "The user empties their whole bag and it is empty, and worth nothing at all",
+        "The user who empties a bag the shop had changed has nothing kept once they have left",
+        "The user who empties a bag that is already empty asks nothing of anybody"
+      ],
+      "path": [
+        "tap Just Looking",
+        "tap Stoneware Mug, Hearth, US$12.00",
+        "tap Add to Bag",
+        "tap View",
+        "tap Remove All",
+        "see This clears your whole bag. No undo.",
+        "tap Remove All"
       ],
       "proof": [
         "see Nothing in Here Yet",
-        "see Anything you add shows up here."
+        "gone Stoneware Mug"
       ]
     },
     {
-      "name": "home/loading-and-trouble",
-      "what": "Shows the home screen loading, loaded, or in trouble with a way to try again",
+      "name": "bag/being-told-what-changed",
+      "what": "Tells a shopper once what the shop changed about the things in their bag since they last looked, unless they turned that off",
+      "unseen": "the shop changes its prices and stock between one launch and the next, and a walk starts every launch with nothing saved, so a walk cannot show a bag that outlived a change; its examples hold it",
       "examples": [
-        "The user whose Home could not be drawn is told, not shown an empty Home",
-        "The user who tries again re-runs the draw, and is shown what succeeds this time",
-        "The user who sees Home appear again once it has loaded does not cause a fresh draw"
+        "The user is told nothing by a shop asking the same prices",
+        "The user is told a price went up, and the bag they are shown is worth the new price",
+        "The user is passed on a price that came down, and gets the better one",
+        "The user is told something has sold out, and it is not in the bag they are shown",
+        "The user loses from the bag something the shop no longer answers about, and is told nothing",
+        "The user is told of a sell-out and not of something stopped, because only one can be waited for",
+        "The user is not told what something's price did on the way out",
+        "The user whose look never reached the shop is told nothing about anything",
+        "The user sees something asked about and not described as something the shop stopped selling",
+        "The user whose bag the shop has emptied sees it empty, and is told why",
+        "The user away a long time hears about everything that moved, and nothing that did not",
+        "The user with an empty bag has nothing to be told about",
+        "The user who only looks keeps nothing: the bag is still the one they last saw",
+        "The user who looks again before leaving is told the same thing",
+        "The user who leaves keeps the bag as they saw it, so there is nothing to tell them next time",
+        "The user who has seen that something sold out no longer keeps it in the bag, and is not told again",
+        "The user keeps a line cut to what was left at what was left",
+        "The user reads a price that moved twice before they looked as one move from what they knew",
+        "The user reads a price that moved again before they left as still one move from what they knew",
+        "The user has no news of a price that goes up and comes back down before they look",
+        "The user who has seen a move is told the next one from the price they were shown",
+        "The user whose visit never reached the shop keeps the bag exactly as it was",
+        "The user simply has in their bag something that sold out and came back before they looked again",
+        "The user who closed the app before leaving the bag is still told when they open it again",
+        "The user still keeps what they saw after the app is closed and opened",
+        "The user who switched the changes section off sees nothing listed, and lines that are still the truth",
+        "The user who switches the changes section back on sees what changed, without leaving the bag",
+        "The user who switches the changes section off no longer sees a list that was showing",
+        "The user who leaves with the changes section hidden has still seen them",
+        "The user who has another setting off still sees the changes section"
+      ]
+    },
+    {
+      "name": "account/creating-an-account",
+      "what": "Creates an account and signs the shopper in",
+      "arguments": [
+        "catalog=fixed"
+      ],
+      "examples": [
+        "The user signs up and is signed in straight away, without signing in again",
+        "The user who has one name is taken as they are",
+        "The user who leaves the last name blank has none, not an empty one trailing them around",
+        "The user who gives no first name is asked for one",
+        "The user who signs up with something that is not an address is refused, and told which thing is wrong",
+        "The user who signs up with an ordinary address is accepted",
+        "The user who signs up with a password too short to be one is refused",
+        "The user can sign up with a passphrase, because spaces in a password are their business",
+        "The user signing up is told one thing at a time, starting with their name",
+        "The user who signs up with an address that already has an account is told so plainly"
       ],
       "path": [
-        "tap Just Looking"
+        "do sign up",
+        "tap Account"
       ],
       "proof": [
-        "see Home"
+        "see Ada",
+        "see Log Out",
+        "gone You're just looking right now."
       ]
     },
     {
-      "name": "home/seeing-all-of-a-category",
-      "what": "Opens all of a category from its carousel",
+      "name": "account/signing-in",
+      "what": "Signs a shopper in with their email and password, and keeps them signed in until it runs out or they log out",
+      "arguments": [
+        "catalog=fixed"
+      ],
       "examples": [
-        "The user who taps View All opens that category's results, not another's",
-        "The user is offered a working View All button by every carousel shown",
-        "The user who taps View All does not change what Home itself is showing"
+        "The user signs in with the account they made",
+        "The user who gives the wrong password is not signed in",
+        "The user who gives an address with no account behind it is not signed in",
+        "The user still mid-way through typing is told what is wrong, not refused by the shop",
+        "The user signing in has the address checked before the password, so they fix one thing at a time",
+        "The user whose sign-in runs out while the app is open becomes a guest there and then",
+        "The user who has never signed in is a guest",
+        "The user who signed in is still signed in the next time they open the app",
+        "The user away longer than they stay signed in comes back a guest",
+        "The user whose sign-in expired has it forgotten, not left on the device to be tried again",
+        "The user who signs out is a guest at once, and still a guest next launch",
+        "The user who signs in as somebody else replaces who was signed in rather than adding one",
+        "The user is the same user on every device they sign in on"
       ],
       "path": [
-        "tap Just Looking"
+        "do sign up",
+        "tap Account",
+        "tap Log Out",
+        "see You're just looking right now.",
+        "tap Sign In",
+        "tap Email",
+        "type ada@example.com",
+        "tap Password",
+        "type lovelace1815",
+        "enter"
       ],
       "proof": [
-        "see Home"
+        "see Ada",
+        "see Log Out"
       ]
     },
     {
-      "name": "home/opening-a-product",
-      "what": "Opens a product from a carousel",
+      "name": "wishlist/saving-products",
+      "what": "Saves products for later, shows them filled in from the shop, and takes them off the list",
+      "arguments": [
+        "catalog=fixed"
+      ],
       "examples": [
-        "The user who taps a product in a carousel opens its details"
+        "The user who is signed in saves two things and finds both waiting, most recent first",
+        "The user who taps the heart twice on the same product saves it once",
+        "The user who saves something already saved does not shuffle it back to the top",
+        "The user who unsaves a product takes it out and leaves the rest",
+        "The user who unsaves something that was never saved changes nothing",
+        "The user sees the heart on a product fill and empty as that product is saved and unsaved",
+        "The user sees the heart on a product ignore the rest of the list moving around it",
+        "The user sees what they have kept, filled in from the shop",
+        "The user who keeps nothing sees nothing, and the shop is asked nothing",
+        "The user is not shown a kept thing the shop no longer answers about",
+        "The user whose shop cannot be reached finds their kept list as it was",
+        "The user is told how many they have kept, not how many are on screen",
+        "The user who reaches the end of their kept list gets the next page",
+        "The user who keeps one more thing does not have the shop asked again about the rest",
+        "The user who stops keeping something sees it go, and the shop is not asked again",
+        "The user who saved nothing needs nothing from the shop",
+        "The user gets a saved list back in the order they saved it, not the order the shop answered",
+        "The user who saved something since delisted gets the rest of the list without it",
+        "The user whose saved list is nothing but delisted things gets an empty list, not a broken one",
+        "The user who cannot be told about one saved product is told the list failed, not handed a shorter one",
+        "The user gets a saved list longer than a page back in full",
+        "The user gets a saved list far longer than the shop is asked about at once back whole, and in order"
       ],
       "path": [
-        "tap Just Looking"
+        "do sign up",
+        "tap Stoneware Mug, Hearth, US$12.00",
+        "tap Love",
+        "back",
+        "tap Wishlist"
       ],
       "proof": [
-        "see Home"
+        "see Stoneware Mug",
+        "see US$12.00",
+        "gone Keep Your Faves"
       ]
     },
     {
-      "name": "order/buying-from-a-product-page",
-      "what": "Buys one product straight from its page",
+      "name": "wishlist/belongs-to-somebody",
+      "what": "Keeps each shopper's saved products to themselves, and asks a guest to sign in before saving any",
+      "arguments": [
+        "catalog=fixed"
+      ],
       "examples": [
-        "The user who taps Buy Now buys that one product and sees the confirmation",
-        "The user who taps Buy Now is charged the price on the page, once",
-        "The user who taps Buy Now finds their bag left alone — that is the whole point of it",
-        "The user who taps Buy Now as a guest is asked to sign in, and the order goes through once they have",
-        "The user who backs out of signing in as a guest buys nothing and is not nagged",
-        "The user whose payment is declined is told so and has no order",
-        "The user whose till cannot be reached is offered another try",
-        "The user who tries Buy Now again after the till could not be reached makes the same payment, not a second one",
-        "The user who pays again after a decline makes a new payment",
-        "The user who buys the same thing again after it went through makes a new payment"
+        "The user who signs out leaves nothing of their saved list on screen",
+        "The user who is a guest is asked to sign in rather than quietly saving nothing",
+        "The user who is a guest cannot unsave either — there is no list of theirs to change",
+        "The user who signs in after being asked can save what they were after",
+        "The user still has their saved products when they come back",
+        "The user does not see another user's saved products"
       ],
       "path": [
         "tap Just Looking",
-        "tap Account",
-        "tap Your Orders"
+        "tap Wishlist"
       ],
       "proof": [
-        "see New here? Create Account"
+        "see Keep Your Faves",
+        "see Sign in and everything you save sticks around."
+      ]
+    },
+    {
+      "name": "stock-alerts/asking-to-be-told",
+      "what": "Offers a bell on a sold-out product, and lists what a shopper is waiting for and what is back",
+      "arguments": [
+        "catalog=fixed"
+      ],
+      "examples": [
+        "The user asks to be told about something, and the bell says they did",
+        "The user who has asked about nothing is waiting on nothing",
+        "The user who asks twice has one alert — nobody wants telling twice",
+        "The user who turns an alert off no longer has it",
+        "The user who turns off an alert they never set changes nothing, and is not given an error",
+        "The user sees the bell on one product ignore what they do with others",
+        "The user still has their alerts when they come back",
+        "The user keeps their alert on something that comes back — it is only shown as back",
+        "The user is waiting again on something that sells out again, without being asked to set the alert twice",
+        "The user who turns the alert off stops being shown it, back or not",
+        "The user sees the bell follow the alert, not the shelf",
+        "The user is shown something still sold out, as still sold out",
+        "The user is shown something the shop has again as back, from the very same alerts",
+        "The user is shown every alerted product the shop still sells exactly once",
+        "The user is shown what has come back first, then what is still sold out, each in the shop's order",
+        "The user is not shown an alert for something the shop has stopped selling",
+        "The user with no alerts is shown nothing",
+        "The user whose alerts cannot be looked up in the shop gets that as an answer of its own, not an empty list",
+        "The user taps the bell and the ask is recorded, not just acknowledged",
+        "The user sees on the bell whether they have asked, so they are not left guessing",
+        "The user who taps the bell again is changing their mind, and it stops",
+        "The user who taps the bell a second time before the first is answered has not changed their mind, so they stay on the list",
+        "The user who taps the bell as a guest is asked to sign in, because there is nowhere to tell them otherwise",
+        "The user who dismisses the sign-in sheet as a guest is not left thinking they will be told",
+        "The user sees what is still sold out, as sold out",
+        "The user sees what the shop has again first, ready to buy, from the very same alerts",
+        "The user is not shown an alert for something the shop no longer sells",
+        "The user whose shop cannot be reached finds their alerts as they were, and is told so",
+        "The user who clears the list turns off every alert on it, back or not",
+        "The user who clears an empty list of alerts asks nothing of anybody"
+      ],
+      "path": [
+        "do sign up",
+        "tap Search",
+        "tap Kitchen",
+        "tap Copper Kettle, Hearth, US$60.00",
+        "tap Notify Me",
+        "tap Wishlist"
+      ],
+      "proof": [
+        "see Stock Alerts",
+        "see Copper Kettle"
+      ]
+    },
+    {
+      "name": "stock-alerts/somebody-has-to-be-told",
+      "what": "Keeps each shopper's stock alerts to themselves, and asks a guest to sign in before setting one",
+      "arguments": [
+        "catalog=fixed"
+      ],
+      "examples": [
+        "The user who signs out leaves nobody waiting on anything",
+        "The user who is a guest is asked to sign in rather than quietly promised nothing",
+        "The user who is a guest cannot turn an alert off either, having never set one",
+        "The user who signs in after being asked gets the alert they were after",
+        "The user does not have another user's alerts"
+      ],
+      "path": [
+        "tap Just Looking",
+        "tap Search",
+        "tap Kitchen",
+        "tap Copper Kettle, Hearth, US$60.00",
+        "tap Notify Me"
+      ],
+      "proof": [
+        "see Want to Know When It's Back?",
+        "see Sign in and we'll tell you."
       ]
     },
     {
       "name": "order/checking-out-the-bag",
-      "what": "Checks out everything in the bag",
+      "what": "Checks out everything in the bag, and keeps the order for the shopper to come back to",
+      "arguments": [
+        "catalog=fixed"
+      ],
       "examples": [
         "The user who checks out buys everything in the bag, at the prices the bag was showing",
         "The user who has checked out has an empty bag afterwards",
@@ -867,145 +583,163 @@
         "The user finds what they bought out of the bag afterwards, whatever price it had been kept at",
         "The user reads on the checkout button what it is about to charge",
         "The user with an empty bag has nothing to check out",
-        "The user who checks out as a guest is asked to sign in, and keeps their bag if they back out"
+        "The user who checks out as a guest is asked to sign in, and keeps their bag if they back out",
+        "The user buys one thing and is given an order for it",
+        "The user is given an order worth the sum of its lines, however many of each there are",
+        "The user finds what they bought in what they have bought",
+        "The user sees two orders listed newest first, however close together they were placed",
+        "The user who buys the same thing twice has two orders, each its own",
+        "The user has an order that records what was paid, not what the thing costs later",
+        "The user who buys nothing is refused rather than quietly given an empty order",
+        "The user still has an order after closing the app and opening it again",
+        "The user comes back to an order worth exactly what it was worth when it was placed",
+        "The user owns the orders they placed, and another user sees none of them",
+        "The user who signs back in gets their own orders back",
+        "The user who has bought nothing has no orders to look at"
       ],
       "path": [
-        "tap Just Looking",
+        "do sign up",
+        "tap Stoneware Mug, Hearth, US$12.00",
+        "tap Add to Bag",
+        "tap View",
+        "tap Check Out · US$12.00",
+        "see Nice One",
+        "tap Done",
         "tap Account",
         "tap Your Orders"
       ],
       "proof": [
-        "see New here? Create Account"
+        "see Stoneware Mug",
+        "see US$12.00"
       ]
     },
     {
-      "name": "stock-alerts/the-bell",
-      "what": "Offers a bell on a sold-out product to be told when it is back",
+      "name": "order/buying-from-a-product-page",
+      "what": "Buys one product straight from its page",
+      "arguments": [
+        "catalog=fixed"
+      ],
       "examples": [
-        "The user taps the bell and the ask is recorded, not just acknowledged",
-        "The user sees on the bell whether they have asked, so they are not left guessing",
-        "The user who taps the bell again is changing their mind, and it stops",
-        "The user who taps the bell a second time before the first is answered has not changed their mind, so they stay on the list",
-        "The user who taps the bell as a guest is asked to sign in, because there is nowhere to tell them otherwise",
-        "The user who dismisses the sign-in sheet as a guest is not left thinking they will be told"
+        "The user who taps Buy Now buys that one product and sees the confirmation",
+        "The user who taps Buy Now is charged the price on the page, once",
+        "The user who taps Buy Now finds their bag left alone — that is the whole point of it",
+        "The user who taps Buy Now as a guest is asked to sign in, and the order goes through once they have",
+        "The user who backs out of signing in as a guest buys nothing and is not nagged",
+        "The user whose payment is declined is told so and has no order",
+        "The user whose till cannot be reached is offered another try",
+        "The user who tries Buy Now again after the till could not be reached makes the same payment, not a second one",
+        "The user who pays again after a decline makes a new payment",
+        "The user who buys the same thing again after it went through makes a new payment"
       ],
       "path": [
-        "tap Just Looking",
-        "tap Wishlist"
+        "do sign up",
+        "tap Stoneware Mug, Hearth, US$12.00",
+        "tap Buy Now · US$12.00"
       ],
       "proof": [
-        "see Keep Your Faves",
-        "gone Stock Alerts"
+        "see Nice One",
+        "see That's yours. We're getting it ready."
       ]
     },
     {
-      "name": "bag/adding-from-a-product",
-      "what": "Puts a product in the bag from wherever it is shown",
+      "name": "order/when-buying-does-not-work",
+      "what": "Says why an order could not be placed, and places none",
+      "arguments": [
+        "catalog=fixed",
+        "payment=declines"
+      ],
       "examples": [
-        "The user taps the bag and it is in their bag, with somewhere to go and see it",
-        "The user sees the count on the button follow what is in the bag",
-        "The user can never put in the bag something the shop cannot supply"
+        "The user who is a guest is asked to sign in rather than sold anything",
+        "The user whose payment is declined is left with no order",
+        "The user is told a processor that cannot be reached apart from a decline",
+        "The user who signs in after being turned away can then buy"
       ],
       "path": [
-        "tap Just Looking",
-        "tap Bag"
+        "do sign up",
+        "tap Stoneware Mug, Hearth, US$12.00",
+        "tap Buy Now · US$12.00"
       ],
       "proof": [
-        "see Nothing in Here Yet",
-        "see Anything you add shows up here."
+        "gone Nice One"
       ]
     },
     {
-      "name": "settings/opening-settings",
-      "what": "Shows the settings a shopper can change",
+      "name": "settings/changing-a-setting",
+      "what": "Shows the settings a shopper can change, each with its value, and changes one the moment its toggle is turned",
+      "arguments": [
+        "catalog=fixed"
+      ],
       "examples": [
         "The user who opens Settings as a guest sees Notifications and Bag, in that order, and never sees Favorites",
         "The user who opens Settings signed in sees Notifications, Bag and Favorites, in that order",
-        "The user sees every Settings row worded for them, and showing its current value"
+        "The user sees every Settings row worded for them, and showing its current value",
+        "The user who turns a setting changes only that one setting",
+        "The user who changed a setting finds it changed after leaving and coming back",
+        "The user who turns a toggle has it written through immediately — no separate save step",
+        "The user who turns one toggle leaves every other row exactly as it was",
+        "The user who is a guest starts at the app's defaults — push notifications off, what changed in the bag shown",
+        "The user who has just signed in starts at the same defaults, including favorites",
+        "The user who is a guest is not shown the favorites setting at all",
+        "The user is shown a section until they turn it off",
+        "The user who turns one section off is still shown the other",
+        "The user who is a guest, and cannot turn the stock alerts off, is told they are shown",
+        "The user who turned a section off finds it still off when they come back"
       ],
       "path": [
         "tap Just Looking",
         "tap Account",
-        "tap account.settings"
+        "tap account.settings",
+        "tap Show Changes Since You Last Viewed"
       ],
       "proof": [
-        "see Settings",
-        "see Push Notifications"
+        "see Notifications",
+        "see Bag"
       ]
     },
     {
-      "name": "settings/reacting-to-sign-in",
-      "what": "Changes the settings shown the moment a shopper signs in or out",
+      "name": "settings/belong-to-whoever-is-signed-in",
+      "what": "Keeps each shopper's settings to themselves, and shows the favorites setting only to a shopper who is signed in",
+      "arguments": [
+        "catalog=fixed"
+      ],
       "examples": [
+        "The user does not see another user's settings",
+        "The user still has their settings when they come back",
+        "The user who signs in and back out again carries no settings between the guest and the account",
+        "The user who is a guest is asked to sign in rather than quietly having a favorites setting ignored",
+        "The user who signs in after being refused can now change the setting they were after",
+        "The user who signs back out is refused the favorites setting again",
         "The user who signs in while the Settings screen is open sees Favorites appear immediately, already filled in",
         "The user who signs out while the Settings screen is open sees Favorites disappear immediately, and the rest switch to the guest's own settings"
       ],
       "path": [
-        "tap Just Looking",
+        "do sign up",
         "tap Account",
         "tap account.settings"
       ],
       "proof": [
-        "see Settings",
-        "gone Favorites"
+        "see Favorites",
+        "see Show Stock Alerts"
       ]
     },
     {
-      "name": "settings/turning-a-toggle",
-      "what": "Turns a setting on or off from its toggle",
+      "name": "settings/from-an-older-build",
+      "what": "Reads the settings an older build kept",
+      "unseen": "a walk starts with nothing saved, so there are no settings from an older build to read; its example holds it",
       "examples": [
-        "The user who turns a toggle has it written through immediately — no separate save step",
-        "The user who turns one toggle leaves every other row exactly as it was"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Account",
-        "tap account.settings"
-      ],
-      "proof": [
-        "see Settings",
-        "see Push Notifications"
+        "The user whose settings were kept by an older build keeps the ones this build still has, and the rest are passed over"
       ]
     },
     {
-      "name": "stock-alerts/seeing-what-is-back",
-      "what": "Lists the products a shopper is waiting for, and marks the ones that are back",
+      "name": "tracking/reporting-what-a-shopper-does",
+      "what": "Reports what a shopper sees and taps, in order, and nothing about a shopper who has not agreed",
+      "unseen": "what is reported goes to the analytics services and never to the screen; its examples hold it",
       "examples": [
-        "The user sees what is still sold out, as sold out",
-        "The user sees what the shop has again first, ready to buy, from the very same alerts",
-        "The user is not shown an alert for something the shop no longer sells",
-        "The user whose shop cannot be reached finds their alerts as they were, and is told so",
-        "The user who clears the list turns off every alert on it, back or not",
-        "The user who clears an empty list of alerts asks nothing of anybody"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Wishlist"
-      ],
-      "proof": [
-        "see Keep Your Faves",
-        "gone Stock Alerts"
-      ]
-    },
-    {
-      "name": "wishlist/keeping-an-eye-on-things",
-      "what": "Shows the saved list, filled in from the shop",
-      "examples": [
-        "The user sees what they have kept, filled in from the shop",
-        "The user who keeps nothing sees nothing, and the shop is asked nothing",
-        "The user is not shown a kept thing the shop no longer answers about",
-        "The user whose shop cannot be reached finds their kept list as it was",
-        "The user is told how many they have kept, not how many are on screen",
-        "The user who reaches the end of their kept list gets the next page",
-        "The user who keeps one more thing does not have the shop asked again about the rest",
-        "The user who stops keeping something sees it go, and the shop is not asked again"
-      ],
-      "path": [
-        "tap Just Looking",
-        "tap Wishlist"
-      ],
-      "proof": [
-        "see Keep Your Faves"
+        "The user is not reported on until they are asked, and what they did while waiting is reported, in order, if they agree",
+        "The user who says no is never reported on, before or after",
+        "The user looks at a carousel and the report says which cards they saw, in order",
+        "The user who scrolls away from a card and back to it is reported seeing it both times",
+        "The user who sees a card and then taps it is reported as seeing, then tapping, at the same place"
       ]
     }
   ],

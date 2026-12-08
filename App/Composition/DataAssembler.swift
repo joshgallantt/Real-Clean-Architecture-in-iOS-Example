@@ -33,10 +33,10 @@ struct DataAssembler {
 
     static let signInLasts: TimeInterval = 60 * 60 * 24 * 7
 
-    init() {
+    init(vault: SessionVault, payment: PaymentService) {
         let clock = ContinuousClock()
         self.clock = clock
-        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "com.example.cleanshop"), clock: clock)
+        sessionStore = DefaultSessionStore(vault: vault, clock: clock)
         authClient = FakeAuthClient(userStore: UserDefaultsUserStore(), tokenLifetime: Self.signInLasts)
         searchHistoryStore = UserDefaultsSearchHistoryStore()
         wishlistStore = UserDefaultsWishlistStore()
@@ -44,7 +44,7 @@ struct DataAssembler {
         settingsStore = UserDefaultsSettingsStore()
         stockAlertStore = UserDefaultsStockAlertStore()
         orderStore = UserDefaultsOrderStore()
-        paymentClient = FakePaymentService(.succeeds)
+        paymentClient = payment
         firebaseClient = NoOpFirebaseClient()
         mParticleClient = NoOpMParticleClient()
         trackingLogger = OSLogLoggerClient(subsystem: Self.trackingSubsystem, category: "Tracking")

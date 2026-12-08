@@ -744,11 +744,8 @@ enum Demo {
     static let isOn = false     // ← the whole switch
 }
 
-// CompositionRoot.swift
-static let shared = CompositionRoot(
-    catalog: Demo.isOn ? Demo.shopThatChangesItsMind() : .live(),
-    data: DataAssembler()
-)
+// StandIns.swift
+return Demo.isOn ? Demo.shopThatChangesItsMind() : .live()
 ```
 
 Nothing below the application layer knows that a demo is possible. `Component/Bag` receives usual catalog answers and reacts as it reacts in production. This is the value of the Liskov substitution principle, and it is the reason that the demo is a reliable demonstration.
@@ -761,14 +758,16 @@ The application builds the composition root in three phases. The phases have the
 ```swift
 @MainActor
 final class CompositionRoot {
-    static let shared = CompositionRoot(
-        catalog: Demo.isOn ? Demo.shopThatChangesItsMind() : .live(),
-        data: DataAssembler()
-    )
+    static let shared = CompositionRoot(standIns: StandIns())
 
     let data: DataAssembler
     let domain: DomainAssembler
     let presentation: PresentationAssembler
+
+    convenience init(standIns: StandIns) {
+        let data = standIns.data()
+        self.init(catalog: standIns.catalog(), data: data)
+    }
 
     init(catalog: Catalog, data: DataAssembler) {
         let domain = DomainAssembler(data: data, catalog: catalog)
@@ -798,10 +797,10 @@ struct DataAssembler {
 
     static let signInLasts: TimeInterval = 60 * 60 * 24 * 7
 
-    init() {
+    init(vault: SessionVault, payment: PaymentService) {
         let clock = ContinuousClock()
         self.clock = clock
-        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "com.example.cleanshop"), clock: clock)
+        sessionStore = DefaultSessionStore(vault: vault, clock: clock)
         authClient = FakeAuthClient(userStore: UserDefaultsUserStore(), tokenLifetime: Self.signInLasts)
         searchHistoryStore = UserDefaultsSearchHistoryStore()
         // ...one line for each remaining store and client
@@ -810,6 +809,35 @@ struct DataAssembler {
 ```
 
 How long a sign-in stays valid, the selection of `UserDefaults` for each store, the clock that each delay waits on — the application decides all of these *here*, and you can read them as one list. Martin states this directly in Chapter 30: the database is a detail. A separate phase for the details is what makes them a list that you can read, in the place of some lines in a longer initialiser.
+
+**[`App/Composition/StandIns.swift`](../App/Composition/StandIns.swift)** — what is outside the application, replaced for a walk of the running application:
+
+```swift
+@MainActor
+struct StandIns {
+    private let asked: [String]
+
+    init() {
+        #if DEBUG
+        asked = ProcessInfo.processInfo.arguments
+        #else
+        asked = []
+        #endif
+    }
+
+    func catalog() -> Catalog {
+        if asked.contains("catalog=fixed") {
+            return Catalog(ProductDI(client: FixedProductClient()))
+        }
+        if asked.contains("catalog=down") {
+            return Catalog(ProductDI(client: UnreachableProductClient()))
+        }
+        return Demo.isOn ? Demo.shopThatChangesItsMind() : .live()
+    }
+}
+```
+
+`dune app` starts the application, taps through each feature in `dune/features.json` and looks at the result. A walk can do everything that a shopper can do, but it cannot make the catalog service give the same answer each time, and it cannot empty a device. Thus the feature map declares four launch arguments, and this file is the only code that reads them: `catalog=fixed` (thirteen products that do not change), `catalog=down` (a service that does not answer), `payment=declines` and `storage=empty` (the Keychain entry and each key in the defaults are removed before the stores are built). Each stand-in replaces something *outside* the application. None of them puts an account, a bag or a setting in the application: a walk does that through the screens, the same as a shopper. The arguments are read only in a debug build, thus a release build cannot start with a payment service that declines. `FixedProductClient` and `UnreachableProductClient` are usual `ProductClient` types in `ProductData`, and a rule in `dune/rules/` refuses a launch argument that is read in a package.
 
 **[`App/Composition/DomainAssembler.swift`](../App/Composition/DomainAssembler.swift)** — the component containers, built over those stores:
 

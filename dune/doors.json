@@ -43,5 +43,12 @@
     }
   ],
   "wide": [],
-  "unjudged": []
+  "unjudged": [
+    {
+      "paths": [
+        "App/Composition/StandIns.swift"
+      ],
+      "why": "this reads the launch arguments and chooses what stands in for the catalog service, the payment service and what the device kept; no check can tell a stand-in for something outside the app from a back door that sets up what the app itself keeps"
+    }
+  ]
 }
