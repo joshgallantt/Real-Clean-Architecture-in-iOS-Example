@@ -35,16 +35,16 @@ struct DataAssembler {
 
     static let signInLasts: TimeInterval = 60 * 60 * 24 * 7
 
-    init(defaults: UserDefaults = .standard) {
+    init() {
         let clock = ContinuousClock()
         self.clock = clock
         sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "io.flixly.iPhone"), clock: clock)
-        authClient = FakeAuthClient(
-            userStore: UserDefaultsUserStore(defaults: defaults),
-            tokenLifetime: Self.signInLasts
+        authClient = FakeAuthClient(userStore: UserDefaultsUserStore(), tokenLifetime: Self.signInLasts)
+        searchHistoryStore = UserDefaultsSearchHistoryStore()
+        wishlistStore = FileWishlistStore(
+            directory: FileWishlistStore.defaultDirectory,
+            legacy: UserDefaultsLegacyWishlistStore()
         )
-        searchHistoryStore = UserDefaultsSearchHistoryStore(defaults: defaults)
-        wishlistStore = FileWishlistStore()
         bagStore = FileBagStore()
         settingsStore = FileSettingsStore()
         stockAlertStore = FileStockAlertStore()

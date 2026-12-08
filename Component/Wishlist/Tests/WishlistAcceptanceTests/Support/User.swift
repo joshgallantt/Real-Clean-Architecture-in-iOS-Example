@@ -23,10 +23,7 @@ final class User {
         self.directory = directory
         self.sessions = MainBroadcast(Self.session(forUserId: userId))
         let store = FakeHeldWishlistStore(
-            over: FileWishlistStore(
-                directory: directory,
-                legacyDefaults: UserDefaults(suiteName: UUID().uuidString)!
-            )
+            over: FileWishlistStore(directory: directory, legacy: DummyLegacyWishlistStore())
         )
         self.store = store
         self.di = WishlistDI(

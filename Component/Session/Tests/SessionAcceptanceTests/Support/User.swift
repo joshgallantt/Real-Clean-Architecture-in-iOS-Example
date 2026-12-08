@@ -6,22 +6,25 @@ import TestClock
 
 @MainActor
 final class User {
-    private let defaults: UserDefaults
+    private let vault: InMemorySessionVault
+    private let accounts: InMemoryUserStore
     private let tokenLifetime: TimeInterval
     private let di: SessionDI
     private let clock = TestClock()
 
     private(set) var session: Session
 
-    init(sharing defaults: UserDefaults = .newSuite, staysSignedInFor tokenLifetime: TimeInterval = .aWeek) {
-        self.defaults = defaults
+    convenience init(staysSignedInFor tokenLifetime: TimeInterval = .aWeek) {
+        self.init(keeping: InMemorySessionVault(), accounts: InMemoryUserStore(), staysSignedInFor: tokenLifetime)
+    }
+
+    private init(keeping vault: InMemorySessionVault, accounts: InMemoryUserStore, staysSignedInFor tokenLifetime: TimeInterval) {
+        self.vault = vault
+        self.accounts = accounts
         self.tokenLifetime = tokenLifetime
         self.di = SessionDI(
-            sessionStore: DefaultSessionStore(vault: UserDefaultsSessionVault(defaults: defaults), clock: clock),
-            authClient: FakeAuthClient(
-                userStore: UserDefaultsUserStore(defaults: defaults),
-                tokenLifetime: tokenLifetime
-            )
+            sessionStore: DefaultSessionStore(vault: vault, clock: clock),
+            authClient: FakeAuthClient(userStore: accounts, tokenLifetime: tokenLifetime)
         )
         self.session = di.getSessionUseCase()
     }
@@ -59,7 +62,7 @@ final class User {
     }
 
     func leaveAndComeBack(staysSignedInFor tokenLifetime: TimeInterval? = nil) -> User {
-        User(sharing: defaults, staysSignedInFor: tokenLifetime ?? self.tokenLifetime)
+        User(keeping: vault, accounts: accounts, staysSignedInFor: tokenLifetime ?? self.tokenLifetime)
     }
 
     func staysUntilTheSignInRunsOut() async {
@@ -77,10 +80,6 @@ final class User {
             return
         }
     }
-}
-
-extension UserDefaults {
-    static var newSuite: UserDefaults { UserDefaults(suiteName: UUID().uuidString)! }
 }
 
 extension TimeInterval {

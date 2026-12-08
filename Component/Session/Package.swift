@@ -79,7 +79,7 @@ let package = Package(
         ),
         .testTarget(
             name: "SessionUnitTests",
-            dependencies: ["Session"],
+            dependencies: ["Session", "SessionData"],
             path: "Tests/SessionUnitTests",
             swiftSettings: [
                 .enableUpcomingFeature("MemberImportVisibility"),

@@ -1,31 +1,31 @@
-public import Foundation
+import Foundation
+import OSLog
 
-public struct UserDefaultsUserStore: UserStore, @unchecked Sendable {
-    private let defaults: UserDefaults
+public struct UserDefaultsUserStore: UserStore {
     private let key = "users.database"
+    private let log = Logger(subsystem: "Session", category: "Users")
 
-    public init(defaults: UserDefaults) {
-        self.defaults = defaults
+    public init() {}
+
+    public func find(email: String) async -> StoredUser? {
+        all().find(email: email)
     }
 
-    public func find(email: String) -> StoredUser? {
-        all()[email.lowercased()]
-    }
-
-    public func save(_ user: StoredUser) {
-        var users = all()
-        users[user.email.lowercased()] = user
-        guard let data = try? JSONEncoder().encode(users) else { return }
-        defaults.set(data, forKey: key)
-    }
-
-    private func all() -> [String: StoredUser] {
-        guard
-            let data = defaults.data(forKey: key),
-            let users = try? JSONDecoder().decode([String: StoredUser].self, from: data)
-        else {
-            return [:]
+    public func save(_ user: StoredUser) async {
+        do {
+            UserDefaults.standard.set(try all().saving(user).data(), forKey: key)
+        } catch {
+            log.fault("The account could not be kept on this device: \(String(describing: error), privacy: .public)")
         }
-        return users
+    }
+
+    private func all() -> StoredUsers {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return StoredUsers() }
+        do {
+            return try StoredUsers(data: data)
+        } catch {
+            log.fault("The accounts on this device could not be read: \(String(describing: error), privacy: .public)")
+            return StoredUsers()
+        }
     }
 }

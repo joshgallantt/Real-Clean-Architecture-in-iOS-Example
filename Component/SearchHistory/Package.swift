@@ -87,6 +87,8 @@ let package = Package(
             name: "SearchHistoryUnitTests",
             dependencies: [
                 "SearchHistory",
+                "SearchHistoryData",
+                .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product")
             ],
             path: "Tests/SearchHistoryUnitTests",

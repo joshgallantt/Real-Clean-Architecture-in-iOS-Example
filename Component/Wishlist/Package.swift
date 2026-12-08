@@ -93,6 +93,8 @@ let package = Package(
             name: "WishlistUnitTests",
             dependencies: [
                 "Wishlist",
+                "WishlistData",
+                .product(name: "Session", package: "Session"),
                 .product(name: "Product", package: "Product")
             ],
             path: "Tests/WishlistUnitTests",

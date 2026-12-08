@@ -15,7 +15,7 @@ public struct FakeAuthClient: AuthClient {
         guard email.isValid, password.isValid else {
             return .failure(.invalidCredentials)
         }
-        guard let record = userStore.find(email: email.value) else {
+        guard let record = await userStore.find(email: email.value) else {
             return .failure(.invalidCredentials)
         }
         guard record.passwordHash == hash(password.value) else {
@@ -32,7 +32,7 @@ public struct FakeAuthClient: AuthClient {
         guard name.isValid, email.isValid, password.isValid else {
             return .failure(.unknown)
         }
-        guard userStore.find(email: email.value) == nil else {
+        guard await userStore.find(email: email.value) == nil else {
             return .failure(.emailAlreadyInUse)
         }
         let record = StoredUser(
@@ -42,7 +42,7 @@ public struct FakeAuthClient: AuthClient {
             lastName: name.last ?? "",
             passwordHash: hash(password.value)
         )
-        userStore.save(record)
+        await userStore.save(record)
         return .success(makeSession(from: record))
     }
 

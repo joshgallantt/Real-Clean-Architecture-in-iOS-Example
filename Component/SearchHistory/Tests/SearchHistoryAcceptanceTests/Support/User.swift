@@ -9,15 +9,19 @@ import SessionTestSupport
 
 @MainActor
 final class User {
-    private let defaults: UserDefaults
+    private let store: InMemorySearchHistoryStore
     private let sessions: MainBroadcast<Session>
     private let di: SearchHistoryDI
 
-    init(sharing defaults: UserDefaults = .newSuite, signedInAs userId: Int? = nil) {
-        self.defaults = defaults
+    convenience init(signedInAs userId: Int? = nil) {
+        self.init(keeping: InMemorySearchHistoryStore(), signedInAs: userId)
+    }
+
+    private init(keeping store: InMemorySearchHistoryStore, signedInAs userId: Int?) {
+        self.store = store
         self.sessions = MainBroadcast(Self.session(forUserId: userId))
         self.di = SearchHistoryDI(
-            store: UserDefaultsSearchHistoryStore(defaults: defaults),
+            store: store,
             getSession: StubGetSessionUseCase(sessions: sessions)
         )
     }
@@ -44,7 +48,7 @@ final class User {
     }
 
     func leaveAndComeBack() -> User {
-        User(sharing: defaults, signedInAs: signedInUserId)
+        User(keeping: store, signedInAs: signedInUserId)
     }
 
     private var signedInUserId: Int? {
@@ -62,8 +66,4 @@ final class User {
             )
         )
     }
-}
-
-extension UserDefaults {
-    static var newSuite: UserDefaults { UserDefaults(suiteName: UUID().uuidString)! }
 }

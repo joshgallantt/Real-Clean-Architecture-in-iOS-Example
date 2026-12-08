@@ -2,16 +2,13 @@ public import Foundation
 public import Session
 public import Wishlist
 
-public struct FileWishlistStore: WishlistStore, @unchecked Sendable {
+public struct FileWishlistStore: WishlistStore {
     private let directory: URL
-    private let legacyDefaults: UserDefaults
+    private let legacy: any LegacyWishlistStore
 
-    public init(
-        directory: URL = FileWishlistStore.defaultDirectory,
-        legacyDefaults: UserDefaults = .standard
-    ) {
+    public init(directory: URL, legacy: any LegacyWishlistStore) {
         self.directory = directory
-        self.legacyDefaults = legacyDefaults
+        self.legacy = legacy
     }
 
     public static var defaultDirectory: URL {
@@ -52,10 +49,10 @@ public struct FileWishlistStore: WishlistStore, @unchecked Sendable {
 
     private func migrateLegacyItems(forUserKey userKey: String) -> [WishlistItem] {
         let legacyKey = "wishlist.\(userKey)"
-        defer { legacyDefaults.removeObject(forKey: legacyKey) }
+        defer { legacy.removeData(forKey: legacyKey) }
 
         guard
-            let data = legacyDefaults.data(forKey: legacyKey),
+            let data = legacy.data(forKey: legacyKey),
             let dtos = try? JSONDecoder().decode([WishlistItemDTO].self, from: data)
         else {
             return []
