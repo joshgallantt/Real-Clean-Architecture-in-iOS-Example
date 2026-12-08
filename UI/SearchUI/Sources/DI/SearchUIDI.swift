@@ -8,13 +8,6 @@ public import ProductActionsUIDI
 public import Tracking
 import TrackingUI
 
-/// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view
-/// hierarchy and holds its collaborators.
-///
-/// Martin, Ch. 10 — Interface Segregation Principle: handed individual use cases, never a whole
-/// component container. Injecting the container would be a Service Locator (Fowler, *Inversion of
-/// Control Containers and the Dependency Injection Pattern* (2004)) and would blur the boundary the
-/// layering exists to enforce.
 public struct SearchUIDI {
     private let navigation: SearchNavigation
     private let browseCatalog: BrowseCatalogUseCase
@@ -29,6 +22,7 @@ public struct SearchUIDI {
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
+    private let clock: any Clock<Duration>
 
     public init(
         navigation: SearchNavigation,
@@ -43,7 +37,8 @@ public struct SearchUIDI {
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
-        trackEvent: TrackEventUseCase
+        trackEvent: TrackEventUseCase,
+        clock: any Clock<Duration>
     ) {
         self.navigation = navigation
         self.browseCatalog = browseCatalog
@@ -58,6 +53,7 @@ public struct SearchUIDI {
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
+        self.clock = clock
     }
 
     @MainActor
@@ -77,12 +73,11 @@ public struct SearchUIDI {
                 clearSearchHistory: clearSearchHistory,
                 browseCatalog: browseCatalog,
                 trackElementView: trackElementView,
-                trackElementInteraction: trackElementInteraction
+                trackElementInteraction: trackElementInteraction,
+                clock: clock
             ),
             navigation: navigation
         )
-        /// Declared here, above the screen, so the screen's own body — and every row drawn inside
-        /// it — reads it.
         .trackingScreen(SearchTrackingPlan.screen)
     }
 

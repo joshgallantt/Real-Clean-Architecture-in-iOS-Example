@@ -4,9 +4,6 @@ import Session
 
 @MainActor
 @Suite("Staying signed in")
-/// Evans, *Domain-Driven Design* (2003) — Ubiquitous Language: how long a shopper stays signed in
-/// is something they experience between one launch and the next, so it is asserted between one
-/// launch and the next rather than by reading a token.
 struct StayingSignedInTests {
     @Test("A shopper who has never signed in is a guest")
     func neverSignedIn() {
@@ -32,6 +29,16 @@ struct StayingSignedInTests {
         let returning = shopper.leaveAndComeBack()
 
         #expect(!returning.isSignedIn)
+    }
+
+    @Test("The user whose sign-in runs out while the app is open becomes a guest there and then")
+    func signInRunsOutWhileOpen() async {
+        let shopper = Account()
+        await shopper.createAccount()
+
+        await shopper.staysUntilTheSignInRunsOut()
+
+        #expect(!shopper.isSignedIn)
     }
 
     @Test("An expired sign-in is forgotten, not left on the device to be tried again")

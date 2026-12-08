@@ -9,10 +9,12 @@ public final class DefaultSessionStore: SessionStore {
     private var expiryTask: Task<Void, Never>?
     private let sessions: MainBroadcast<Session>
     private let vault: SessionVault
+    private let clock: any Clock<Duration>
     private let log = Logger(subsystem: "Session", category: "Store")
 
-    public init(vault: SessionVault) {
+    public init(vault: SessionVault, clock: any Clock<Duration>) {
         self.vault = vault
+        self.clock = clock
 
         if let restored = Self.loadSnapshot(from: vault), !restored.token.isExpired {
             self.authToken = restored.token
@@ -91,8 +93,8 @@ public final class DefaultSessionStore: SessionStore {
             clear()
             return
         }
-        expiryTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(interval))
+        expiryTask = Task { [weak self, clock] in
+            try? await clock.sleep(for: .seconds(interval))
             guard !Task.isCancelled else { return }
             self?.clear()
         }

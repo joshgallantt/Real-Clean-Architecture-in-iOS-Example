@@ -17,13 +17,15 @@ public struct BagDI {
         observeSession: ObserveSessionUseCase,
         lookUpProducts: LookUpProductsUseCase,
         store: BagStore,
-        retryWritesAfter: [Duration]
+        retryWritesAfter: [Duration],
+        clock: any Clock<Duration>
     ) {
         let repository = DefaultBagRepository(
             store: store,
             session: { getSession() },
             sessionValues: observeSession(),
-            retryAfter: retryWritesAfter
+            retryAfter: retryWritesAfter,
+            clock: clock
         )
         self.repository = repository
 

@@ -12,17 +12,20 @@ public final class DefaultBagRepository: BagRepository {
     private var session: Session
     private var pendingWrite: Task<Void, Never>?
     private let retryAfter: [Duration]
+    private let clock: any Clock<Duration>
     private let log = Logger(subsystem: "Bag", category: "Store")
 
     public init(
         store: BagStore,
         session: @escaping @MainActor () -> Session,
         sessionValues: AsyncStream<Session>,
-        retryAfter: [Duration]
+        retryAfter: [Duration],
+        clock: any Clock<Duration>
     ) {
         let present = session()
         self.store = store
         self.retryAfter = retryAfter
+        self.clock = clock
         self.currentSession = session
         self.session = present
         self.bags = MainBroadcast(store.getBag(for: present))
@@ -51,20 +54,26 @@ public final class DefaultBagRepository: BagRepository {
         let store = store
         let session = session
         let previous = pendingWrite
-        let waits = [.zero] + retryAfter
+        let retryAfter = retryAfter
+        let clock = clock
         let log = log
         pendingWrite = Task {
             await previous?.value
-            for wait in waits {
-                try? await Task.sleep(for: wait)
-                do {
-                    try await store.setBag(bag, for: session)
-                    return
-                } catch {
-                    continue
-                }
+            if await Self.kept(bag, for: session, in: store) { return }
+            for wait in retryAfter {
+                try? await clock.sleep(for: wait)
+                if await Self.kept(bag, for: session, in: store) { return }
             }
-            log.fault("Bag could not be written to this device after \(waits.count) tries")
+            log.fault("Bag could not be written to this device after \(retryAfter.count + 1) tries")
+        }
+    }
+
+    private static func kept(_ bag: Bag, for session: Session, in store: BagStore) async -> Bool {
+        do {
+            try await store.setBag(bag, for: session)
+            return true
+        } catch {
+            return false
         }
     }
 

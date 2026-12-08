@@ -2,6 +2,7 @@ import Foundation
 import ProductTestSupport
 import SearchHistoryTestSupport
 import SnackbarUITestSupport
+import TestClock
 import Testing
 import Product
 import SearchHistory
@@ -12,8 +13,6 @@ import TrackingUI
 
 @MainActor
 @Suite("What Search tells the shop")
-/// Where each event happened arrives as the context the view read — the screen, or a row's position
-/// in one of the lists on it — so these say what Search reports, given where.
 struct TrackingSearchTests {
     private let search = "search"
     private let results = "search_results"
@@ -44,7 +43,8 @@ struct TrackingSearchTests {
             clearSearchHistory: SpyClearSearchHistoryUseCase(),
             browseCatalog: SpyBrowseCatalogUseCase(),
             trackElementView: views,
-            trackElementInteraction: taps
+            trackElementInteraction: taps,
+            clock: TestClock()
         )
     }
 
@@ -58,8 +58,6 @@ struct TrackingSearchTests {
             trackElementInteraction: taps
         )
     }
-
-    // MARK: - The tab
 
     @Test("The tab coming into view is a view of Search, every time")
     func tabView() {
@@ -110,8 +108,6 @@ struct TrackingSearchTests {
         #expect(views.events == [TrackingEvent(name: .elementViewed, context: .screen(search), items: [], properties: ["element": "nothing_s_loading"])])
     }
 
-    // MARK: - Recent searches and suggestions
-
     @Test("A recent search seen and tapped is a row of the history list, where it sits")
     func recentSearch() {
         let viewModel = searching()
@@ -140,8 +136,6 @@ struct TrackingSearchTests {
 
         #expect(taps.events == [TrackingEvent(name: .elementSelected, context: .screen(search), items: [], properties: ["element": "clear_history"])])
     }
-
-    // MARK: - Results
 
     @Test("The results coming into view are a view of the results screen")
     func resultsView() {

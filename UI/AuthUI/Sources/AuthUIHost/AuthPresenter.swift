@@ -19,6 +19,7 @@ public final class AuthPresenter: AuthPresenting {
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
+    private let clock: any Clock<Duration>
     private var waiting: [CheckedContinuation<Bool, Never>] = []
     private var didAuthenticate = false
     private var confirmationTask: Task<Void, Never>?
@@ -30,8 +31,10 @@ public final class AuthPresenter: AuthPresenting {
         getSession: GetSessionUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
-        trackEvent: TrackEventUseCase
+        trackEvent: TrackEventUseCase,
+        clock: any Clock<Duration>
     ) {
+        self.clock = clock
         self.sheetPresenting = sheetPresenting
         self.loginUseCase = loginUseCase
         self.createAccountUseCase = createAccountUseCase
@@ -98,13 +101,13 @@ public final class AuthPresenter: AuthPresenting {
 
     private func authenticationSucceeded() {
         didAuthenticate = true
-        confirmationTask = Task { [weak self] in
-            try? await Task.sleep(for: Timing.confirmation)
+        confirmationTask = Task { [weak self, clock] in
+            try? await clock.sleep(for: Timing.confirmation)
             guard let self, !Task.isCancelled else { return }
 
             self.sheetPresenting.dismiss()
 
-            try? await Task.sleep(for: Timing.dismissal)
+            try? await clock.sleep(for: Timing.dismissal)
             guard !Task.isCancelled else { return }
             self.finish()
         }

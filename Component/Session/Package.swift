@@ -26,7 +26,8 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../Library/Broadcast")
+        .package(path: "../../Library/Broadcast"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
@@ -83,7 +84,7 @@ let package = Package(
         ),
         .testTarget(
             name: "SessionAcceptanceTests",
-            dependencies: ["Session", "SessionDI", "SessionData"],
+            dependencies: ["Session", "SessionDI", "SessionData", .product(name: "TestClock", package: "TestClock")],
             path: "Tests/SessionAcceptanceTests",
             swiftSettings: [
                 .enableUpcomingFeature("MemberImportVisibility"),

@@ -9,6 +9,7 @@ import Product
 import ProductTestSupport
 import Session
 import SessionTestSupport
+import TestClock
 
 @MainActor
 final class Shopper {
@@ -16,6 +17,9 @@ final class Shopper {
     private let sessions: MainBroadcast<Session>
     private let di: BagDI
     private let store: FakeReluctantBagStore
+    private let clock = TestClock()
+    private let retryWait: Duration
+    private var retriesToWaitFor: Int
 
     let shop = FakeLookUpProductsUseCase()
 
@@ -29,6 +33,9 @@ final class Shopper {
         theDiskRefusesTheFirst refusals: Int = 0
     ) {
         self.directory = directory
+        let retryWait: Duration = .seconds(1)
+        self.retryWait = retryWait
+        self.retriesToWaitFor = refusals
         self.sessions = MainBroadcast(Self.session(forUserId: userId))
         let store = FakeReluctantBagStore(refusing: refusals, over: FileBagStore(directory: directory))
         self.store = store
@@ -37,7 +44,8 @@ final class Shopper {
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             lookUpProducts: shop,
             store: store,
-            retryWritesAfter: [.milliseconds(20), .milliseconds(20)]
+            retryWritesAfter: [retryWait, retryWait],
+            clock: clock
         )
     }
 
@@ -112,6 +120,11 @@ final class Shopper {
     }
 
     func writesToSettle() async {
+        while retriesToWaitFor > 0 {
+            await clock.sleepBegins()
+            await clock.advance(by: retryWait)
+            retriesToWaitFor -= 1
+        }
         await store.untilKept(bag, for: sessions.value)
     }
 

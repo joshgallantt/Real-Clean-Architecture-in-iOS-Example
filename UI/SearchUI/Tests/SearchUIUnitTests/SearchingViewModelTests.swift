@@ -1,6 +1,7 @@
 import Foundation
 import ProductTestSupport
 import SearchHistoryTestSupport
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -11,6 +12,9 @@ import SearchHistory
 @MainActor
 @Suite("Searching")
 struct SearchingViewModelTests {
+    private let clock = TestClock()
+    private let pause: Duration = .milliseconds(300)
+
     private func makeViewModel(
         getSearchHistory: StubGetSearchHistoryUseCase = StubGetSearchHistoryUseCase(),
         clearSearchHistory: SpyClearSearchHistoryUseCase = SpyClearSearchHistoryUseCase(),
@@ -21,7 +25,8 @@ struct SearchingViewModelTests {
             clearSearchHistory: clearSearchHistory,
             browseCatalog: browseCatalog,
             trackElementView: SpyTrackElementViewUseCase(),
-            trackElementInteraction: SpyTrackElementInteractionUseCase()
+            trackElementInteraction: SpyTrackElementInteractionUseCase(),
+            clock: clock
         )
     }
 
@@ -54,7 +59,10 @@ struct SearchingViewModelTests {
         let viewModel = makeViewModel(browseCatalog: browseCatalog)
 
         viewModel.queryChanged("lipstick")
-        await waitUntil { !viewModel.suggestions.isEmpty }
+        await clock.sleepBegins()
+        #expect(browseCatalog.queries.isEmpty)
+        await clock.advance(by: pause)
+        await viewModel.inFlight?.value
 
         #expect(browseCatalog.queries.map(\.filter) == [.search(SearchTerm("lipstick")!)])
         #expect(viewModel.suggestions.map(\.id) == [pid(1)])
@@ -68,7 +76,9 @@ struct SearchingViewModelTests {
 
         viewModel.queryChanged("lip")
         viewModel.queryChanged("lipstick")
-        await waitUntil { !browseCatalog.queries.isEmpty }
+        await clock.sleepBegins()
+        await clock.sleepBegins()
+        await clock.advance(by: pause)
         await viewModel.inFlight?.value
 
         #expect(browseCatalog.queries.map(\.filter) == [.search(SearchTerm("lipstick")!)])

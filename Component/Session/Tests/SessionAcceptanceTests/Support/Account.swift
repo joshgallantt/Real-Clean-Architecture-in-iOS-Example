@@ -2,12 +2,14 @@ import Foundation
 import Session
 import SessionData
 import SessionDI
+import TestClock
 
 @MainActor
 final class Account {
     private let defaults: UserDefaults
     private let tokenLifetime: TimeInterval
     private let di: SessionDI
+    private let clock = TestClock()
 
     private(set) var session: Session
 
@@ -15,7 +17,7 @@ final class Account {
         self.defaults = defaults
         self.tokenLifetime = tokenLifetime
         self.di = SessionDI(
-            sessionStore: DefaultSessionStore(vault: UserDefaultsSessionVault(defaults: defaults)),
+            sessionStore: DefaultSessionStore(vault: UserDefaultsSessionVault(defaults: defaults), clock: clock),
             authClient: FakeAuthClient(
                 userStore: UserDefaultsUserStore(defaults: defaults),
                 tokenLifetime: tokenLifetime
@@ -58,6 +60,15 @@ final class Account {
 
     func leaveAndComeBack(staysSignedInFor tokenLifetime: TimeInterval? = nil) -> Account {
         Account(sharing: defaults, staysSignedInFor: tokenLifetime ?? self.tokenLifetime)
+    }
+
+    func staysUntilTheSignInRunsOut() async {
+        await clock.sleepBegins()
+        await clock.advance(by: .seconds(tokenLifetime))
+        for await session in di.observeSessionUseCase() where !session.isLoggedIn {
+            self.session = session
+            return
+        }
     }
 
     private func looksAtWhoIsSignedIn() async {

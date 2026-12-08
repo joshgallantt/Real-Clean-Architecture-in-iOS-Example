@@ -8,9 +8,12 @@ public final class SnackbarPresenter: SnackbarPresenting {
 
     public private(set) var current: Snackbar?
 
+    private let clock: any Clock<Duration>
     private var hideTask: Task<Void, Never>?
 
-    public init() {}
+    public init(clock: any Clock<Duration>) {
+        self.clock = clock
+    }
 
     public func show(_ snackbar: Snackbar) {
         hideTask?.cancel()
@@ -19,8 +22,8 @@ public final class SnackbarPresenter: SnackbarPresenting {
             current = snackbar
         }
 
-        hideTask = Task { [weak self] in
-            try? await Task.sleep(for: snackbar.displayDuration)
+        hideTask = Task { [weak self, clock] in
+            try? await clock.sleep(for: snackbar.displayDuration)
             guard !Task.isCancelled else { return }
             self?.dismiss()
         }

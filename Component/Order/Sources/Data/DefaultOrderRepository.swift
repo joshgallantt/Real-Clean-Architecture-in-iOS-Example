@@ -12,17 +12,20 @@ public final class DefaultOrderRepository: OrderRepository {
     private var owner: UserID?
     private var pendingWrite: Task<Void, Never>?
     private let retryAfter: [Duration]
+    private let clock: any Clock<Duration>
     private let log = Logger(subsystem: "Orders", category: "Store")
 
     public init(
         store: OrderStore,
         owner: @escaping @MainActor () -> UserID?,
         ownerValues: AsyncStream<UserID?>,
-        retryAfter: [Duration]
+        retryAfter: [Duration],
+        clock: any Clock<Duration>
     ) {
         let present = owner()
         self.store = store
         self.retryAfter = retryAfter
+        self.clock = clock
         self.currentOwner = owner
         self.owner = present
         self.orders = MainBroadcast(store.getOrders(for: present))
@@ -47,20 +50,26 @@ public final class DefaultOrderRepository: OrderRepository {
         let store = store
         let owner = owner
         let previous = pendingWrite
-        let waits = [.zero] + retryAfter
+        let retryAfter = retryAfter
+        let clock = clock
         let log = log
         pendingWrite = Task {
             await previous?.value
-            for wait in waits {
-                try? await Task.sleep(for: wait)
-                do {
-                    try await store.setOrders(orders, for: owner)
-                    return
-                } catch {
-                    continue
-                }
+            if await Self.kept(orders, for: owner, in: store) { return }
+            for wait in retryAfter {
+                try? await clock.sleep(for: wait)
+                if await Self.kept(orders, for: owner, in: store) { return }
             }
-            log.fault("Orders could not be written to this device after \(waits.count) tries")
+            log.fault("Orders could not be written to this device after \(retryAfter.count + 1) tries")
+        }
+    }
+
+    private static func kept(_ orders: Orders, for owner: UserID?, in store: OrderStore) async -> Bool {
+        do {
+            try await store.setOrders(orders, for: owner)
+            return true
+        } catch {
+            return false
         }
     }
 

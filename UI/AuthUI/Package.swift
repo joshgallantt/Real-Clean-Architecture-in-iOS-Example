@@ -26,7 +26,8 @@ let package = Package(
         .package(path: "../../Component/Product"),
         .package(path: "../../Library/SnapshotTestSupport"),
         .package(path: "../../Component/Session"),
-        .package(path: "../SheetUI")
+        .package(path: "../SheetUI"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
@@ -70,6 +71,7 @@ let package = Package(
         .testTarget(
             name: "AuthUIUnitTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 .product(name: "SheetUITestSupport", package: "SheetUI"),
@@ -88,6 +90,7 @@ let package = Package(
         .testTarget(
             name: "AuthUISnapshotTests",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Tracking", package: "Tracking"),
                 .product(name: "TrackingTestSupport", package: "Tracking"),
                 .product(name: "SheetUITestSupport", package: "SheetUI"),

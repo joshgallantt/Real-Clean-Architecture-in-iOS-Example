@@ -6,21 +6,7 @@ import TrackingUI
 
 @MainActor
 @Observable
-/// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: state and behaviour
-/// live here so the view has nothing in it worth testing. It depends on use case protocols alone —
-/// never a repository, a store or a data source.
-///
-/// Martin, Ch. 10 — Interface Segregation Principle: it is injected the capabilities it calls, not
-/// a container that could resolve anything.
 public final class SearchingViewModel {
-    /// The work the last interaction started.
-    ///
-    /// SwiftUI calls a button's action synchronously, so anything that has to be
-    /// awaited starts a `Task` and returns. Keeping the handle is what lets a
-    /// test wait for that work rather than guess at how long it takes.
-    ///
-    /// `@ObservationIgnored` because no view body reads it: it exists for the
-    /// caller that started the work, not for anything drawn from it.
     @ObservationIgnored public private(set) var inFlight: Task<Void, Never>?
     private(set) var history = SearchHistory()
     private(set) var suggestions: [Product] = []
@@ -31,19 +17,23 @@ public final class SearchingViewModel {
     private let browseCatalog: BrowseCatalogUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
+    private let clock: any Clock<Duration>
+    private let pauseBeforeSuggesting: Duration = .milliseconds(300)
 
     public init(
         getSearchHistory: GetSearchHistoryUseCase,
         clearSearchHistory: ClearSearchHistoryUseCase,
         browseCatalog: BrowseCatalogUseCase,
         trackElementView: TrackElementViewUseCase,
-        trackElementInteraction: TrackElementInteractionUseCase
+        trackElementInteraction: TrackElementInteractionUseCase,
+        clock: any Clock<Duration>
     ) {
         self.getSearchHistory = getSearchHistory
         self.clearSearchHistory = clearSearchHistory
         self.browseCatalog = browseCatalog
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
+        self.clock = clock
     }
 
     func onAppear() async {
@@ -59,7 +49,7 @@ public final class SearchingViewModel {
         }
 
         inFlight = Task {
-            try? await Task.sleep(nanoseconds: 300_000_000)
+            try? await clock.sleep(for: pauseBeforeSuggesting)
             guard !Task.isCancelled else { return }
 
             isSuggesting = true
@@ -78,10 +68,6 @@ public final class SearchingViewModel {
         history = getSearchHistory()
     }
 
-    // MARK: - What the shopper saw and picked
-
-    /// Where a row sits — which list, which position — arrives with it, set by the list that drew
-    /// it, so a view model never has to count.
     func didSee(_ term: SearchTerm, in context: TrackingContext) {
         trackElementView(SearchTrackingPlan.recentSearchRow, about: SearchTrackingPlan.item(term), in: context)
     }

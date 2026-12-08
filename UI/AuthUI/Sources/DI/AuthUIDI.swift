@@ -4,13 +4,6 @@ public import SheetUI
 public import Tracking
 import TrackingUI
 
-/// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view
-/// hierarchy and holds its collaborators.
-///
-/// Martin, Ch. 10 — Interface Segregation Principle: handed individual use cases, never a whole
-/// component container. Injecting the container would be a Service Locator (Fowler, *Inversion of
-/// Control Containers and the Dependency Injection Pattern* (2004)) and would blur the boundary the
-/// layering exists to enforce.
 public struct AuthUIDI {
     public let presenter: AuthPresenter
     private let trackScreenView: TrackScreenViewUseCase
@@ -25,7 +18,8 @@ public struct AuthUIDI {
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
-        trackEvent: TrackEventUseCase
+        trackEvent: TrackEventUseCase,
+        clock: any Clock<Duration>
     ) {
         self.presenter = AuthPresenter(
             sheetPresenting: sheetPresenting,
@@ -34,14 +28,13 @@ public struct AuthUIDI {
             getSession: getSessionUseCase,
             trackElementView: trackElementView,
             trackElementInteraction: trackElementInteraction,
-            trackEvent: trackEvent
+            trackEvent: trackEvent,
+            clock: clock
         )
         self.trackScreenView = trackScreenView
         self.trackElementInteraction = trackElementInteraction
     }
 
-    /// Drawn on another feature's screen, which the environment says — not this container, and not
-    /// the caller.
     @MainActor
     public func loginButtonView(title: String, onAuthenticated: @escaping () -> Void) -> some View {
         AuthEntryButton(
@@ -55,7 +48,6 @@ public struct AuthUIDI {
         )
     }
 
-    /// The first screen of all, so it declares its own name — nothing above it is a screen.
     @MainActor
     public func welcomeView(
         onContinueAsGuest: @escaping () -> Void,

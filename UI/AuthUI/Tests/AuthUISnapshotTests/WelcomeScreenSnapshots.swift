@@ -3,6 +3,7 @@ import SessionTestSupport
 import SheetUITestSupport
 import SnapshotTestSupport
 import SwiftUI
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -21,7 +22,8 @@ func theWelcomeScreenOffersBothWaysIn() {
                 getSession: StubGetSessionUseCase(.guest),
                 trackElementView: SpyTrackElementViewUseCase(),
                 trackElementInteraction: SpyTrackElementInteractionUseCase(),
-                trackEvent: SpyTrackEventUseCase()
+                trackEvent: SpyTrackEventUseCase(),
+                clock: TestClock()
             ),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),

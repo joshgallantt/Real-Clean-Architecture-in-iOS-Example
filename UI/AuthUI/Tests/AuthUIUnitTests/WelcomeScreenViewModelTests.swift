@@ -2,6 +2,7 @@ import SheetUITestSupport
 @testable import AuthUITestSupport
 import Foundation
 import SessionTestSupport
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -23,7 +24,8 @@ struct WelcomeScreenViewModelTests {
             getSession: getSession,
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
-            trackEvent: SpyTrackEventUseCase()
+            trackEvent: SpyTrackEventUseCase(),
+            clock: TestClock()
         )
     }
 

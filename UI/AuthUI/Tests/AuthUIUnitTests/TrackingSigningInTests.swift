@@ -2,6 +2,7 @@
 import Foundation
 import SessionTestSupport
 import SheetUITestSupport
+import TestClock
 import Testing
 import Tracking
 import TrackingTestSupport
@@ -116,7 +117,8 @@ struct TrackingTheWelcomeScreenTests {
                 getSession: StubGetSessionUseCase(.authenticated(.fixture())),
                 trackElementView: SpyTrackElementViewUseCase(),
                 trackElementInteraction: SpyTrackElementInteractionUseCase(),
-                trackEvent: SpyTrackEventUseCase()
+                trackEvent: SpyTrackEventUseCase(),
+                clock: TestClock()
             ),
             trackScreenView: screens,
             trackElementInteraction: taps,

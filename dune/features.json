@@ -1,6 +1,14 @@
 {
   "app": "io.flixly.iPhone",
   "arguments": [],
-  "features": [],
+  "features": [
+    {
+      "name": "session/staying-signed-in",
+      "what": "Keeps a shopper signed in until their sign-in runs out",
+      "examples": [
+        "The user whose sign-in runs out while the app is open becomes a guest there and then"
+      ]
+    }
+  ],
   "unmapped": 319
 }

@@ -16,13 +16,15 @@ public struct OrderDI {
         observeSession: ObserveSessionUseCase,
         store: OrderStore,
         payment: PaymentService,
-        retryWritesAfter: [Duration]
+        retryWritesAfter: [Duration],
+        clock: any Clock<Duration>
     ) {
         let repository = DefaultOrderRepository(
             store: store,
             owner: { Self.owner(for: getSession()) },
             ownerValues: observeSession().distinct(Self.owner(for:)),
-            retryAfter: retryWritesAfter
+            retryAfter: retryWritesAfter,
+            clock: clock
         )
         self.repository = repository
 

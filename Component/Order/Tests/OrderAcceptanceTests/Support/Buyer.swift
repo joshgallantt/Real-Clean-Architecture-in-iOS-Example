@@ -9,6 +9,7 @@ import Product
 import ProductTestSupport
 import Session
 import SessionTestSupport
+import TestClock
 
 @MainActor
 final class Buyer {
@@ -16,6 +17,9 @@ final class Buyer {
     private let sessions: MainBroadcast<Session>
     private let di: OrderDI
     private let store: FakeReluctantOrderStore
+    private let clock = TestClock()
+    private let retryWait: Duration
+    private var retriesToWaitFor: Int
 
     private(set) var orders = Orders()
 
@@ -26,6 +30,9 @@ final class Buyer {
         theDiskRefusesTheFirst refusals: Int = 0
     ) {
         self.directory = directory
+        let retryWait: Duration = .seconds(1)
+        self.retryWait = retryWait
+        self.retriesToWaitFor = refusals
         self.sessions = MainBroadcast(Self.session(forUserId: userId))
         let store = FakeReluctantOrderStore(refusing: refusals, over: FileOrderStore(directory: directory))
         self.store = store
@@ -34,7 +41,8 @@ final class Buyer {
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             store: store,
             payment: FakePaymentService(outcome),
-            retryWritesAfter: [.milliseconds(20), .milliseconds(20)]
+            retryWritesAfter: [retryWait, retryWait],
+            clock: clock
         )
     }
 
@@ -66,6 +74,11 @@ final class Buyer {
     }
 
     func writesToSettle() async {
+        while retriesToWaitFor > 0 {
+            await clock.sleepBegins()
+            await clock.advance(by: retryWait)
+            retriesToWaitFor -= 1
+        }
         await store.untilKept(orders, for: signedInUserId.map(UserID.init(rawValue:)))
     }
 

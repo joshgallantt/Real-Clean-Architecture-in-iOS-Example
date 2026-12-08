@@ -23,17 +23,6 @@ import StockAlertUIDI
 import TrackingDI
 import WishlistUIDI
 
-/// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: the third phase. Feature
-/// containers are built here and the tab views with them, from use cases alone.
-///
-/// Martin, Ch. 10 — Interface Segregation Principle: what each feature container receives is the
-/// individual use cases it calls. `DomainAssembler` is read here and handed on nowhere, so no
-/// feature can reach a capability it did not ask for.
-///
-/// The order below is the graph's, not a preference: the sheet host exists before the auth flow
-/// that presents on it, the auth flow before the navigator that gates on it, the shared
-/// wishlist button before the two features that render one, and the stock alerts before the
-/// wishlist tab that shows them.
 @MainActor
 struct PresentationAssembler {
     let navigator: Navigator
@@ -53,21 +42,18 @@ struct PresentationAssembler {
     let settings: SettingsUIDI
     let account: AccountUIDI
 
-    /// Built once at startup. If `TabScreen` called `mainView()` on each render, SwiftUI would
-    /// create a new view identity on every tab switch, destroying all `@State`, scroll positions
-    /// and in-flight async tasks.
     let homeView: AnyView
     let searchView: AnyView
     let wishlistView: AnyView
     let bagView: AnyView
     let accountView: AnyView
 
-    init(domain: DomainAssembler) {
+    init(domain: DomainAssembler, clock: any Clock<Duration>) {
         let session = domain.session
         let catalog = domain.catalog
         let tracking = domain.tracking
 
-        let snackbar = SnackbarUIDI()
+        let snackbar = SnackbarUIDI(clock: clock)
         let sheet = SheetUIDI()
         self.snackbar = snackbar
         self.sheet = sheet
@@ -82,7 +68,8 @@ struct PresentationAssembler {
             trackScreenView: tracking.trackScreenViewUseCase,
             trackElementView: tracking.trackElementViewUseCase,
             trackElementInteraction: tracking.trackElementInteractionUseCase,
-            trackEvent: tracking.trackEventUseCase
+            trackEvent: tracking.trackEventUseCase,
+            clock: clock
         )
         self.auth = auth
 
@@ -105,7 +92,6 @@ struct PresentationAssembler {
         )
         self.productActions = productActions
 
-        /// Before the bag and the product screen, because both are handed a button it builds.
         let order = OrderUIDI(
             placeOrder: domain.orders.placeOrderUseCase,
             observeOrders: domain.orders.observeOrdersUseCase,
@@ -193,7 +179,8 @@ struct PresentationAssembler {
             trackScreenView: tracking.trackScreenViewUseCase,
             trackElementView: tracking.trackElementViewUseCase,
             trackElementInteraction: tracking.trackElementInteractionUseCase,
-            trackEvent: tracking.trackEventUseCase
+            trackEvent: tracking.trackEventUseCase,
+            clock: clock
         )
         self.search = search
 

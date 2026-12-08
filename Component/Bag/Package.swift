@@ -28,7 +28,8 @@ let package = Package(
         .package(path: "../Product"),
         .package(path: "../Session"),
         .package(path: "../Money"),
-        .package(path: "../../Library/Broadcast")
+        .package(path: "../../Library/Broadcast"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
@@ -108,6 +109,7 @@ let package = Package(
             name: "BagAcceptanceTests",
             dependencies: [
                 .product(name: "Broadcast", package: "Broadcast"),
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "MoneyTestSupport", package: "Money"),
                 .product(name: "ProductTestSupport", package: "Product"),
                 .product(name: "SessionTestSupport", package: "Session"),
