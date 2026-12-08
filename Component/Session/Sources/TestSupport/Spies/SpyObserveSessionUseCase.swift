@@ -6,7 +6,7 @@ public final class SpyObserveSessionUseCase: ObserveSessionUseCase {
     public let sessions: MainBroadcast<Session>
     public private(set) var callCount = 0
 
-    public init(_ session: Session = .guest) {
+    public init(_ session: Session) {
         self.sessions = MainBroadcast(session)
     }
 

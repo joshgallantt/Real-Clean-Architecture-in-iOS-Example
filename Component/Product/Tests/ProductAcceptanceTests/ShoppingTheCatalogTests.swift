@@ -113,7 +113,7 @@ struct ShoppingTheCatalogTests {
             CatalogItem(id: 2, title: "Back Soon", category: "beauty", stock: 0)
         ])
 
-        let products = try #require(await user.browse().success)
+        let products = try #require(await user.browse(page: 0, pageSize: 30).success)
 
         #expect(products.map(\.availability) == [.inStock(remaining: 4), .outOfStock])
     }
@@ -123,7 +123,7 @@ struct ShoppingTheCatalogTests {
         let user = User()
         await user.losesSignal()
 
-        #expect(await user.browse() == .failure(.unavailable))
+        #expect(await user.browse(page: 0, pageSize: 30) == .failure(.unavailable))
     }
 
     @Test("The user who goes offline mid-session sees the failure on their next action, not stale results")
@@ -146,7 +146,7 @@ struct ShoppingTheCatalogTests {
         let user = User()
         await user.runsInto(trouble)
 
-        #expect(await user.browse() == .failure(.unavailable))
+        #expect(await user.browse(page: 0, pageSize: 30) == .failure(.unavailable))
         #expect(await user.categories() == .failure(.unavailable))
     }
 

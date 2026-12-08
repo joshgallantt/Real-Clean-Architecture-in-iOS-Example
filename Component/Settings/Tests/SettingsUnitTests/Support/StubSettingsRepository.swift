@@ -8,7 +8,7 @@ final class StubSettingsRepository: SettingsRepository {
 
     private(set) var saves: [Settings] = []
 
-    init(_ settings: Settings = Settings()) {
+    init(_ settings: Settings) {
         broadcast = MainBroadcast(settings)
     }
 

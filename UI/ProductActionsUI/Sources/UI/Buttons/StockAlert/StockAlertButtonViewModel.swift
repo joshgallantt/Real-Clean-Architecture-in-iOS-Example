@@ -102,12 +102,14 @@ public final class StockAlertButtonViewModel {
             ? Snackbar(
                 title: "You're on the List",
                 message: "We'll tell you the second it's back.",
-                icon: "bell.fill"
+                icon: "bell.fill",
+                action: nil
             )
             : Snackbar(
                 title: "Off the List",
                 message: "We'll keep quiet about this one.",
-                icon: "bell.slash"
+                icon: "bell.slash",
+                action: nil
             )
     }
 

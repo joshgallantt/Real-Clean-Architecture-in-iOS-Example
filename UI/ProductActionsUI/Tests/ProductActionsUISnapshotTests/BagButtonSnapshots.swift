@@ -30,7 +30,7 @@ func theBagButtonInvitesAFirstTap() {
         )
     )
 
-    assertSnapshots(of: button.frame(width: 200), layout: .sizeThatFits)
+    assertSnapshots(of: button.frame(width: 200), layout: .sizeThatFits, fileID: #fileID, file: #filePath, testName: #function, line: #line, column: #column)
 }
 
 @MainActor
@@ -50,7 +50,7 @@ func theBagButtonShowsTheCount() async {
     await until { viewModel.quantity == 3 }
     let button = BagButtonView(viewModel: viewModel)
 
-    assertSnapshots(of: button.frame(width: 200), layout: .sizeThatFits)
+    assertSnapshots(of: button.frame(width: 200), layout: .sizeThatFits, fileID: #fileID, file: #filePath, testName: #function, line: #line, column: #column)
 }
 
 private func aProduct() -> Product {

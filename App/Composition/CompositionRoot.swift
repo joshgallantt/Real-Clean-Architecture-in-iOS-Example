@@ -6,14 +6,15 @@ import TrackingDI
 @MainActor
 final class CompositionRoot {
     static let shared = CompositionRoot(
-        catalog: Demo.isOn ? Demo.shopThatChangesItsMind() : .live()
+        catalog: Demo.isOn ? Demo.shopThatChangesItsMind() : .live(),
+        data: DataAssembler()
     )
 
     let data: DataAssembler
     let domain: DomainAssembler
     let presentation: PresentationAssembler
 
-    init(catalog: Catalog, data: DataAssembler = DataAssembler()) {
+    init(catalog: Catalog, data: DataAssembler) {
         let domain = DomainAssembler(data: data, catalog: catalog)
 
         self.data = data

@@ -12,30 +12,28 @@ import Session
 @Suite("Account screen")
 struct AccountScreenViewModelTests {
     private func makeViewModel(
-        checkSession: StubCheckSessionUseCase = StubCheckSessionUseCase(),
-        observeSession: SpyObserveSessionUseCase = SpyObserveSessionUseCase(),
-        logoutUseCase: SpyLogoutUseCase = SpyLogoutUseCase(),
-        navigation: SpyAccountNavigation = SpyAccountNavigation(),
-        trackScreenView: SpyTrackScreenViewUseCase = SpyTrackScreenViewUseCase(),
-        trackElementInteraction: SpyTrackElementInteractionUseCase = SpyTrackElementInteractionUseCase()
+        checkSession: StubCheckSessionUseCase,
+        observeSession: SpyObserveSessionUseCase,
+        logoutUseCase: SpyLogoutUseCase
     ) -> AccountScreenViewModel {
         AccountScreenViewModel(
             checkSession: checkSession,
             observeSession: observeSession,
             logoutUseCase: logoutUseCase,
-            navigation: navigation,
-            trackScreenView: trackScreenView,
-            trackElementInteraction: trackElementInteraction
+            navigation: SpyAccountNavigation(),
+            trackScreenView: SpyTrackScreenViewUseCase(),
+            trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
     }
 
     @Test("Appearing reads who is currently signed in")
     func loadsTheCurrentSession() {
-        let checkSession = StubCheckSessionUseCase()
+        let checkSession = StubCheckSessionUseCase(.guest)
         checkSession.session = .authenticated(.fixture())
         let viewModel = makeViewModel(
             checkSession: checkSession,
-            observeSession: SpyObserveSessionUseCase(initial: .authenticated(.fixture()))
+            observeSession: SpyObserveSessionUseCase(initial: .authenticated(.fixture())),
+            logoutUseCase: SpyLogoutUseCase()
         )
 
         viewModel.onAppear()
@@ -45,7 +43,11 @@ struct AccountScreenViewModelTests {
 
     @Test("A guest has nobody to show")
     func guestHasNoCurrentUser() {
-        let viewModel = makeViewModel()
+        let viewModel = makeViewModel(
+            checkSession: StubCheckSessionUseCase(.guest),
+            observeSession: SpyObserveSessionUseCase(.guest),
+            logoutUseCase: SpyLogoutUseCase()
+        )
 
         viewModel.onAppear()
 
@@ -54,8 +56,12 @@ struct AccountScreenViewModelTests {
 
     @Test("Appearing subscribes to session changes only once, however often it happens")
     func subscribesOnce() {
-        let observeSession = SpyObserveSessionUseCase()
-        let viewModel = makeViewModel(observeSession: observeSession)
+        let observeSession = SpyObserveSessionUseCase(.guest)
+        let viewModel = makeViewModel(
+            checkSession: StubCheckSessionUseCase(.guest),
+            observeSession: observeSession,
+            logoutUseCase: SpyLogoutUseCase()
+        )
 
         viewModel.onAppear()
         viewModel.onAppear()
@@ -66,8 +72,12 @@ struct AccountScreenViewModelTests {
 
     @Test("Signing in after arriving updates who is shown")
     func followsSessionChanges() async {
-        let observeSession = SpyObserveSessionUseCase()
-        let viewModel = makeViewModel(observeSession: observeSession)
+        let observeSession = SpyObserveSessionUseCase(.guest)
+        let viewModel = makeViewModel(
+            checkSession: StubCheckSessionUseCase(.guest),
+            observeSession: observeSession,
+            logoutUseCase: SpyLogoutUseCase()
+        )
         viewModel.onAppear()
 
         observeSession.send(.authenticated(.fixture()))
@@ -79,7 +89,11 @@ struct AccountScreenViewModelTests {
     @Test("Logging out calls the use case")
     func logsOut() async {
         let logoutUseCase = SpyLogoutUseCase()
-        let viewModel = makeViewModel(logoutUseCase: logoutUseCase)
+        let viewModel = makeViewModel(
+            checkSession: StubCheckSessionUseCase(.guest),
+            observeSession: SpyObserveSessionUseCase(.guest),
+            logoutUseCase: logoutUseCase
+        )
 
         await viewModel.didTapLogOut(in: .screen("account"))
 
@@ -90,8 +104,8 @@ struct AccountScreenViewModelTests {
     func ignoresASecondLogOutTap() async {
         let logoutUseCase = SpyLogoutUseCaseThatWaits()
         let viewModel = AccountScreenViewModel(
-            checkSession: StubCheckSessionUseCase(),
-            observeSession: SpyObserveSessionUseCase(),
+            checkSession: StubCheckSessionUseCase(.guest),
+            observeSession: SpyObserveSessionUseCase(.guest),
             logoutUseCase: logoutUseCase,
             navigation: SpyAccountNavigation(),
             trackScreenView: SpyTrackScreenViewUseCase(),
@@ -111,8 +125,8 @@ struct AccountScreenViewModelTests {
     func logsOutAgainOnceAnswered() async {
         let logoutUseCase = SpyLogoutUseCaseThatWaits()
         let viewModel = AccountScreenViewModel(
-            checkSession: StubCheckSessionUseCase(),
-            observeSession: SpyObserveSessionUseCase(),
+            checkSession: StubCheckSessionUseCase(.guest),
+            observeSession: SpyObserveSessionUseCase(.guest),
             logoutUseCase: logoutUseCase,
             navigation: SpyAccountNavigation(),
             trackScreenView: SpyTrackScreenViewUseCase(),

@@ -23,12 +23,12 @@ final class Navigator {
         self.authPresenter = authPresenter
     }
 
-    func open(_ destination: Destination, tab: Tabs? = nil) {
+    func open(_ destination: Destination) {
         guard !destination.requiresAuthentication else {
             assertionFailure("A destination that needs an account is opened from a screen, so the sign-in sheet has one to open over")
             return
         }
-        push(destination, tab: tab)
+        push(destination, tab: nil)
     }
 
     func open(_ destination: Destination, from screen: String) {

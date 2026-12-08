@@ -10,17 +10,15 @@ import Session
 @Suite("Whether the form can be submitted")
 struct CanSubmitTests {
     private func makeViewModel(
-        mode: AuthMode = .logIn,
-        loginUseCase: SpyLoginUseCase = SpyLoginUseCase(),
-        createAccountUseCase: SpyCreateAccountUseCase = SpyCreateAccountUseCase(),
-        checkSession: StubCheckSessionUseCase = StubCheckSessionUseCase(),
+        mode: AuthMode,
+        loginUseCase: SpyLoginUseCase
     ) -> AuthViewModel {
         AuthViewModel(
             mode: mode,
             prompt: nil,
             loginUseCase: loginUseCase,
-            createAccountUseCase: createAccountUseCase,
-            checkSession: checkSession,
+            createAccountUseCase: SpyCreateAccountUseCase(),
+            checkSession: StubCheckSessionUseCase(.guest),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),
@@ -30,7 +28,7 @@ struct CanSubmitTests {
 
     @Test("Logging in needs an email and a password, nothing more")
     func logInNeedsAnEmailAndAPassword() {
-        let viewModel = makeViewModel(mode: .logIn)
+        let viewModel = makeViewModel(mode: .logIn, loginUseCase: SpyLoginUseCase())
         #expect(viewModel.canSubmit == false)
 
         viewModel.email = "ada@example.com"
@@ -42,7 +40,7 @@ struct CanSubmitTests {
 
     @Test("Creating an account also needs a first name")
     func creatingAnAccountAlsoNeedsAFirstName() {
-        let viewModel = makeViewModel(mode: .createAccount)
+        let viewModel = makeViewModel(mode: .createAccount, loginUseCase: SpyLoginUseCase())
         viewModel.email = "ada@example.com"
         viewModel.password = "hunter2"
         #expect(viewModel.canSubmit == false)

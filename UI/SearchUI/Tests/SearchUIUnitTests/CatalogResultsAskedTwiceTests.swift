@@ -34,7 +34,7 @@ struct CatalogResultsAskedTwiceTests {
         await browseCatalog.asked(1)
 
         await viewModel.onAppear(in: context)
-        browseCatalog.answer(.success([.fixture(id: 1)]), toAsk: 1)
+        browseCatalog.answer(.success([.ordinary(id: 1)]), toAsk: 1)
         await appearing.value
 
         #expect(browseCatalog.queries.map(\.page) == [0])
@@ -47,7 +47,7 @@ struct CatalogResultsAskedTwiceTests {
         let context = context
         let appearing = Task { await viewModel.onAppear(in: context) }
         await browseCatalog.asked(1)
-        browseCatalog.answer(.success((1...30).map { Product.fixture(id: $0) }), toAsk: 1)
+        browseCatalog.answer(.success((1...30).map { Product.ordinary(id: $0) }), toAsk: 1)
         await appearing.value
         let more = Task { await viewModel.loadMore(in: context) }
         await browseCatalog.asked(2)
@@ -57,7 +57,7 @@ struct CatalogResultsAskedTwiceTests {
         snackbar.shown.last?.action?.handler()
         await browseCatalog.asked(3)
         await viewModel.loadMore(in: context)
-        browseCatalog.answer(.success((31...60).map { Product.fixture(id: $0) }), toAsk: 3)
+        browseCatalog.answer(.success((31...60).map { Product.ordinary(id: $0) }), toAsk: 3)
         await viewModel.inFlight?.value
 
         #expect(browseCatalog.queries.map(\.page) == [0, 1, 1])

@@ -5,11 +5,11 @@ public import SwiftUI
 public func assertSnapshots<Content: View>(
     of view: Content,
     layout: SwiftUISnapshotLayout,
-    fileID: StaticString = #fileID,
-    file filePath: StaticString = #filePath,
-    testName: String = #function,
-    line: UInt = #line,
-    column: UInt = #column
+    fileID: StaticString,
+    file filePath: StaticString,
+    testName: String,
+    line: UInt,
+    column: UInt
 ) {
     assertSnapshot(
         of: view,

@@ -18,11 +18,11 @@ import SnackbarUI
 @Suite("Buy Now")
 struct BuyNowButtonViewModelTests {
     private func makeViewModel(
-        product: Product = .fixture(id: 1, price: 9.99),
-        placeOrder: SpyPlaceOrderUseCase = SpyPlaceOrderUseCase(),
-        authPresenter: SpyAuthPresenting = SpyAuthPresenting(),
-        snackbarPresenter: SpySnackbarPresenting = SpySnackbarPresenting(),
-        confirm: @escaping (Order) -> Void = { _ in }
+        product: Product,
+        placeOrder: SpyPlaceOrderUseCase,
+        authPresenter: SpyAuthPresenting,
+        snackbarPresenter: SpySnackbarPresenting,
+        confirm: @escaping (Order) -> Void
     ) -> BuyNowButtonViewModel {
         BuyNowButtonViewModel(
             product: product,
@@ -39,7 +39,13 @@ struct BuyNowButtonViewModelTests {
     @Test("Buying orders exactly one of the product on the page, at the price shown")
     func ordersOneOfWhatIsShown() async {
         let placeOrder = SpyPlaceOrderUseCase()
-        let viewModel = makeViewModel(product: .fixture(id: 1, price: 24.50), placeOrder: placeOrder)
+        let viewModel = makeViewModel(
+            product: .stocked(id: 1, price: 24.50),
+            placeOrder: placeOrder,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting(),
+            confirm: { _ in }
+        )
 
         await viewModel.tapAndSettle()
 
@@ -52,7 +58,13 @@ struct BuyNowButtonViewModelTests {
         let order = Order.fixture()
         placeOrder.result = .success(order)
         var confirmed: [Order] = []
-        let viewModel = makeViewModel(placeOrder: placeOrder, confirm: { confirmed.append($0) })
+        let viewModel = makeViewModel(
+            product: .stocked(id: 1, price: 9.99),
+            placeOrder: placeOrder,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting(),
+            confirm: { confirmed.append($0) }
+        )
 
         await viewModel.tapAndSettle()
 
@@ -63,7 +75,13 @@ struct BuyNowButtonViewModelTests {
     func ignoresASecondTapWhilePlacing() async {
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.holdTheNextOrderOpen()
-        let viewModel = makeViewModel(placeOrder: placeOrder)
+        let viewModel = makeViewModel(
+            product: .stocked(id: 1, price: 9.99),
+            placeOrder: placeOrder,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting(),
+            confirm: { _ in }
+        )
 
         viewModel.didTap(in: BuyNowButtonViewModel.whereItSits)
         await placeOrder.untilHolding()
@@ -79,7 +97,13 @@ struct BuyNowButtonViewModelTests {
     @Test("Two taps before the first has started placing its order place one")
     func twoTapsAtOncePlaceOneOrder() async {
         let placeOrder = SpyPlaceOrderUseCase()
-        let viewModel = makeViewModel(placeOrder: placeOrder)
+        let viewModel = makeViewModel(
+            product: .stocked(id: 1, price: 9.99),
+            placeOrder: placeOrder,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting(),
+            confirm: { _ in }
+        )
 
         viewModel.didTap(in: BuyNowButtonViewModel.whereItSits)
         viewModel.didTap(in: BuyNowButtonViewModel.whereItSits)
@@ -96,7 +120,13 @@ struct BuyNowButtonViewModelTests {
         let authPresenter = SpyAuthPresenting(onSignIn: { placeOrder.result = .success(.fixture()) })
         authPresenter.signsIn = true
         var confirmed: [Order] = []
-        let viewModel = makeViewModel(placeOrder: placeOrder, authPresenter: authPresenter, confirm: { confirmed.append($0) })
+        let viewModel = makeViewModel(
+            product: .stocked(id: 1, price: 9.99),
+            placeOrder: placeOrder,
+            authPresenter: authPresenter,
+            snackbarPresenter: SpySnackbarPresenting(),
+            confirm: { confirmed.append($0) }
+        )
 
         await viewModel.tapAndSettle()
 
@@ -106,13 +136,14 @@ struct BuyNowButtonViewModelTests {
 
     @Test("A guest who backs out of signing in buys nothing, and is not nagged with a snackbar")
     func guestWhoBacksOutBuysNothing() async {
-        let authPresenter = SpyAuthPresenting()
+        let authPresenter = SpyAuthPresenting(onSignIn: {})
         authPresenter.signsIn = false
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .failure(.unauthenticated)
         var confirmed: [Order] = []
         let snackbarPresenter = SpySnackbarPresenting()
         let viewModel = makeViewModel(
+            product: .stocked(id: 1, price: 9.99),
             placeOrder: placeOrder,
             authPresenter: authPresenter,
             snackbarPresenter: snackbarPresenter,
@@ -131,7 +162,13 @@ struct BuyNowButtonViewModelTests {
         placeOrder.result = .failure(.paymentDeclined)
         let snackbarPresenter = SpySnackbarPresenting()
         var confirmed: [Order] = []
-        let viewModel = makeViewModel(placeOrder: placeOrder, snackbarPresenter: snackbarPresenter, confirm: { confirmed.append($0) })
+        let viewModel = makeViewModel(
+            product: .stocked(id: 1, price: 9.99),
+            placeOrder: placeOrder,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: snackbarPresenter,
+            confirm: { confirmed.append($0) }
+        )
 
         await viewModel.tapAndSettle()
 
@@ -141,7 +178,13 @@ struct BuyNowButtonViewModelTests {
 
     @Test("The price shown is the price on the product, formatted")
     func priceLabelMatchesTheProduct() {
-        let viewModel = makeViewModel(product: .fixture(id: 1, price: 24.50))
+        let viewModel = makeViewModel(
+            product: .stocked(id: 1, price: 24.50),
+            placeOrder: SpyPlaceOrderUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting(),
+            confirm: { _ in }
+        )
 
         #expect(viewModel.priceLabel == usd(24.50).formatted())
     }

@@ -6,7 +6,7 @@ public import StockAlert
 public final class FakeStockAlertRepository: StockAlertRepository {
     private let broadcast: MainBroadcast<StockAlerts>
 
-    public init(stockAlerts: StockAlerts = StockAlerts()) {
+    public init(stockAlerts: StockAlerts) {
         broadcast = MainBroadcast(stockAlerts)
     }
 

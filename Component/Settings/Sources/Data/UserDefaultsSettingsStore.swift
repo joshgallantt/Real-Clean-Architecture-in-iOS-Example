@@ -9,12 +9,12 @@ public struct UserDefaultsSettingsStore: SettingsStore {
     public init() {}
 
     public func getSettings(for session: Session) -> Settings {
-        guard let data = UserDefaults.standard.data(forKey: SettingsKey(for: session).name) else { return Settings() }
+        guard let data = UserDefaults.standard.data(forKey: SettingsKey(for: session).name) else { return Settings([:]) }
         do {
             return try StoredSettings(data: data).settings
         } catch {
             log.fault("The settings on this device could not be read: \(String(describing: error), privacy: .public)")
-            return Settings()
+            return Settings([:])
         }
     }
 

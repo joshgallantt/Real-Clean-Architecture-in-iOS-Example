@@ -54,7 +54,7 @@ struct SavedProductsViewModelTests {
     @Test("What a shopper is holding is filled in from the catalog")
     func showsWhatIsHeldFilledIn() async {
         observeWishlist.send(.holding([pid(1), pid(2)]))
-        lookUpProducts.result = .success([.fixture(id: 1), .fixture(id: 2)])
+        lookUpProducts.result = .success([.ordinary(id: 1), .ordinary(id: 2)])
         let viewModel = makeViewModel(pageSize: 30)
 
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
@@ -71,7 +71,7 @@ struct SavedProductsViewModelTests {
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
         #expect(viewModel.isEmpty)
 
-        lookUpProducts.result = .success([.fixture(id: 1)])
+        lookUpProducts.result = .success([.ordinary(id: 1)])
         observeWishlist.send(.holding([pid(1)]))
         await settled(viewModel)
 
@@ -81,7 +81,7 @@ struct SavedProductsViewModelTests {
     @Test("Something the shop no longer answers about is not shown")
     func discontinuedIsNotShown() async {
         observeWishlist.send(.holding([pid(1), pid(2)]))
-        lookUpProducts.result = .success([.fixture(id: 1)])
+        lookUpProducts.result = .success([.ordinary(id: 1)])
         let viewModel = makeViewModel(pageSize: 30)
 
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
@@ -93,7 +93,7 @@ struct SavedProductsViewModelTests {
     @Test("The count is what the shopper holds, not what fits on screen")
     func countIsOfEverythingHeldNotJustShown() async {
         observeWishlist.send(.holding((1...5).map(pid)))
-        lookUpProducts.result = .success((1...2).map { .fixture(id: $0) })
+        lookUpProducts.result = .success((1...2).map { .ordinary(id: $0) })
         let viewModel = makeViewModel(pageSize: 2)
 
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
@@ -106,7 +106,7 @@ struct SavedProductsViewModelTests {
     @Test("Reaching the end of the list asks for the next page")
     func reachingTheEndAsksForTheNextPage() async {
         observeWishlist.send(.holding((1...5).map(pid)))
-        lookUpProducts.result = .success((1...5).map { .fixture(id: $0) })
+        lookUpProducts.result = .success((1...5).map { .ordinary(id: $0) })
         let viewModel = makeViewModel(pageSize: 2)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
         await settled(viewModel)
@@ -120,7 +120,7 @@ struct SavedProductsViewModelTests {
     @Test("A dropped connection leaves the list exactly as it was")
     func aDroppedConnectionLeavesTheListAsItWas() async {
         observeWishlist.send(.holding([pid(1)]))
-        lookUpProducts.result = .success([.fixture(id: 1)])
+        lookUpProducts.result = .success([.ordinary(id: 1)])
         let viewModel = makeViewModel(pageSize: 30)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
         await settled(viewModel)
@@ -148,7 +148,7 @@ struct SavedProductsViewModelTests {
     @Test("Clearing takes away everything currently on the list")
     func clearingTakesEverythingOnTheList() async {
         observeWishlist.send(.holding([pid(1), pid(2)]))
-        lookUpProducts.result = .success([.fixture(id: 1), .fixture(id: 2)])
+        lookUpProducts.result = .success([.ordinary(id: 1), .ordinary(id: 2)])
         let viewModel = makeViewModel(pageSize: 30)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
         await settled(viewModel)
@@ -164,7 +164,7 @@ struct SavedProductsViewModelTests {
     func clearingTwiceClearsOnce() async {
         let screen = TrackingContext.screen(WishlistTrackingPlan.screen)
         observeWishlist.send(.holding([pid(1)]))
-        lookUpProducts.result = .success([.fixture(id: 1)])
+        lookUpProducts.result = .success([.ordinary(id: 1)])
         let clearing = SpySetProductIsWishlistedUseCaseThatWaits()
         let viewModel = makeViewModel(pageSize: 30, clearingWith: clearing)
         viewModel.onAppear(in: screen)
@@ -183,7 +183,7 @@ struct SavedProductsViewModelTests {
     func clearingAgainAfterTheAnswer() async {
         let screen = TrackingContext.screen(WishlistTrackingPlan.screen)
         observeWishlist.send(.holding([pid(1)]))
-        lookUpProducts.result = .success([.fixture(id: 1)])
+        lookUpProducts.result = .success([.ordinary(id: 1)])
         let clearing = SpySetProductIsWishlistedUseCaseThatWaits()
         let viewModel = makeViewModel(pageSize: 30, clearingWith: clearing)
         viewModel.onAppear(in: screen)
@@ -216,13 +216,13 @@ struct SavedProductsViewModelTests {
     @Test("Something already filled in is not asked about again")
     func doesNotReaskForWhatItHas() async {
         observeWishlist.send(.holding([pid(1)]))
-        lookUpProducts.result = .success([.fixture(id: 1)])
+        lookUpProducts.result = .success([.ordinary(id: 1)])
         let viewModel = makeViewModel(pageSize: 30)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
         await settled(viewModel)
 
         observeWishlist.send(.holding([pid(1), pid(2)]))
-        lookUpProducts.result = .success([.fixture(id: 2)])
+        lookUpProducts.result = .success([.ordinary(id: 2)])
         await settled(viewModel)
 
         #expect(lookUpProducts.asked == [[pid(1)], [pid(2)]])
@@ -231,13 +231,13 @@ struct SavedProductsViewModelTests {
     @Test("Appearing again does not subscribe a second time")
     func appearingAgainDoesNotResubscribe() async {
         observeWishlist.send(.holding([pid(1)]))
-        lookUpProducts.result = .success([.fixture(id: 1)])
+        lookUpProducts.result = .success([.ordinary(id: 1)])
         let viewModel = makeViewModel(pageSize: 30)
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
         await settled(viewModel)
 
         viewModel.onAppear(in: TrackingContext.screen(WishlistTrackingPlan.screen))
-        lookUpProducts.result = .success([.fixture(id: 2)])
+        lookUpProducts.result = .success([.ordinary(id: 2)])
         observeWishlist.send(.holding([pid(1), pid(2)]))
         await settled(viewModel)
 

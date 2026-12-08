@@ -14,7 +14,7 @@ public final class BagScreenViewModel {
 
     private(set) var changes: [BagChangeRow] = []
 
-    public private(set) var bag = Bag()
+    public private(set) var bag = Bag(items: [])
 
     private let navigation: BagNavigation
     private let observeBag: ObserveBagUseCase
@@ -36,11 +36,11 @@ public final class BagScreenViewModel {
     @ObservationIgnored private let firstValue: AsyncStream<Void>.Continuation
     @ObservationIgnored private var arriving: [Task<Void, Never>] = []
 
-    private var kept = Bag()
+    private var kept = Bag(items: [])
     @ObservationIgnored private var echoes: [Bag] = []
     @ObservationIgnored private var asks = 0
 
-    private var shopSaid = Bag().checked(against: [], asked: [])
+    private var shopSaid = Bag(items: []).checked(against: [], asked: [])
 
     private var changesOnArrival: [BagChange] = []
     private var showsChanges = true

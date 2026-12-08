@@ -7,7 +7,7 @@ import Settings
 struct TheScreenReactsToSessionChangesTests {
     @Test("The user who signs in while the Settings screen is open sees Favorites appear immediately, already filled in")
     func signingInShowsFavoritesImmediately() async {
-        let user = User()
+        let user = User(signedIn: false, settings: Settings([:]))
         await user.opensScreen()
         #expect(user.sectionsShown == ["Notifications", "Bag"])
         #expect(user.isOn(.favoritesStockAlertsSection) == nil)

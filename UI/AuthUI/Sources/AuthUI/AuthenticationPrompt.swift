@@ -4,14 +4,18 @@ public struct AuthenticationPrompt: Equatable, Sendable {
     public let icon: String
 
     public init(
-        title: String = "Account Required",
+        title: String,
         message: String,
-        icon: String = "lock.shield.fill"
+        icon: String
     ) {
         self.title = title
         self.message = message
         self.icon = icon
     }
 
-    public static let `default` = AuthenticationPrompt(message: "Sign in to carry on")
+    public static let `default` = AuthenticationPrompt(
+        title: "Account Required",
+        message: "Sign in to carry on",
+        icon: "lock.shield.fill"
+    )
 }

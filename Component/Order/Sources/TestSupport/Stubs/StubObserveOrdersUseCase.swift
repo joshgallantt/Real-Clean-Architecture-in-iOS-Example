@@ -5,7 +5,7 @@ public import Order
 public final class StubObserveOrdersUseCase: ObserveOrdersUseCase {
     private let broadcast: MainBroadcast<Orders>
 
-    public init(_ orders: Orders = Orders()) {
+    public init(_ orders: Orders) {
         broadcast = MainBroadcast(orders)
     }
 

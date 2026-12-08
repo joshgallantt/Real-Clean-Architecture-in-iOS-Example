@@ -13,7 +13,7 @@ struct BuyingSomethingTests {
     func buyOneThing() async {
         let user = User()
 
-        let result = await user.buy(item(1, at: 9.99))
+        let result = await user.buy(item(1, quantity: 1, at: 9.99))
 
         let order = try? result.get()
         #expect(order?.lines.map(\.productId) == [pid(1)])
@@ -24,7 +24,7 @@ struct BuyingSomethingTests {
     func totalsAcrossLines() async {
         let user = User()
 
-        let result = await user.buy(item(1, quantity: 3, at: 10), item(2, at: 5.50))
+        let result = await user.buy(item(1, quantity: 3, at: 10), item(2, quantity: 1, at: 5.50))
 
         #expect((try? result.get())?.total == usd(35.50))
     }
@@ -33,29 +33,29 @@ struct BuyingSomethingTests {
     func buyingAddsToHistory() async {
         let user = User()
 
-        await user.buy(item(1, at: 9.99))
+        await user.buy(item(1, quantity: 1, at: 9.99))
 
         #expect(user.orders.count == 1)
-        #expect(user.orders.mostRecent?.total == usd(9.99))
+        #expect(user.orders.all.first?.total == usd(9.99))
     }
 
     @Test("The user sees two orders listed newest first, however close together they were placed")
     func newestFirst() async {
         let user = User()
 
-        await user.buy(item(1, at: 9.99))
-        await user.buy(item(2, at: 20))
+        await user.buy(item(1, quantity: 1, at: 9.99))
+        await user.buy(item(2, quantity: 1, at: 20))
 
         #expect(user.orders.count == 2)
-        #expect(user.orders.mostRecent?.total == usd(20))
+        #expect(user.orders.all.first?.total == usd(20))
     }
 
     @Test("The user who buys the same thing twice has two orders, each its own")
     func sameThingTwiceIsTwoOrders() async {
         let user = User()
 
-        await user.buy(item(1, at: 9.99))
-        await user.buy(item(1, at: 9.99))
+        await user.buy(item(1, quantity: 1, at: 9.99))
+        await user.buy(item(1, quantity: 1, at: 9.99))
 
         #expect(user.orders.count == 2)
         #expect(Set(user.orders.all.map(\.id)).count == 2)
@@ -65,9 +65,9 @@ struct BuyingSomethingTests {
     func priceIsFrozen() async {
         let user = User()
 
-        await user.buy(item(1, at: 9.99))
+        await user.buy(item(1, quantity: 1, at: 9.99))
 
-        #expect(user.orders.mostRecent?.lines.first?.pricePaid == usd(9.99))
+        #expect(user.orders.all.first?.lines.first?.pricePaid == usd(9.99))
     }
 
     @Test("The user who buys nothing is refused rather than quietly given an empty order")

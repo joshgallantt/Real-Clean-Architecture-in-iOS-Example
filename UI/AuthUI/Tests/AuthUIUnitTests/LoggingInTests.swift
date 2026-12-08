@@ -12,8 +12,8 @@ import Session
 struct LoggingInTests {
     private func makeViewModel(
         loginUseCase: SpyLoginUseCase,
-        checkSession: StubCheckSessionUseCase = StubCheckSessionUseCase(),
-        onAuthenticated: @escaping () -> Void = {}
+        checkSession: StubCheckSessionUseCase,
+        onAuthenticated: @escaping () -> Void
     ) -> AuthViewModel {
         let viewModel = AuthViewModel(
             mode: .logIn,
@@ -34,7 +34,7 @@ struct LoggingInTests {
     @Test("A correct email and password are handed straight to the use case")
     func passesEmailAndPassword() async {
         let loginUseCase = SpyLoginUseCase()
-        let viewModel = makeViewModel(loginUseCase: loginUseCase)
+        let viewModel = makeViewModel(loginUseCase: loginUseCase, checkSession: StubCheckSessionUseCase(.guest), onAuthenticated: {})
 
         await viewModel.submit(in: .screen("home"))
 
@@ -45,7 +45,7 @@ struct LoggingInTests {
     @Test("Success shows a welcome and tells the app someone is signed in")
     func successGreetsAndSignsIn() async {
         var authenticated = false
-        let viewModel = makeViewModel(loginUseCase: SpyLoginUseCase(), onAuthenticated: { authenticated = true })
+        let viewModel = makeViewModel(loginUseCase: SpyLoginUseCase(), checkSession: StubCheckSessionUseCase(.guest), onAuthenticated: { authenticated = true })
 
         await viewModel.submit(in: .screen("home"))
 
@@ -56,9 +56,9 @@ struct LoggingInTests {
 
     @Test("The welcome uses the name that came back on the session")
     func successGreetsByName() async {
-        let checkSession = StubCheckSessionUseCase()
-        checkSession.session = .authenticated(.fixture(first: "Ada"))
-        let viewModel = makeViewModel(loginUseCase: SpyLoginUseCase(), checkSession: checkSession)
+        let checkSession = StubCheckSessionUseCase(.guest)
+        checkSession.session = .authenticated(.fixture())
+        let viewModel = makeViewModel(loginUseCase: SpyLoginUseCase(), checkSession: checkSession, onAuthenticated: {})
 
         await viewModel.submit(in: .screen("home"))
 
@@ -70,7 +70,7 @@ struct LoggingInTests {
         let loginUseCase = SpyLoginUseCase()
         loginUseCase.result = .failure(.invalidCredentials)
         var authenticated = false
-        let viewModel = makeViewModel(loginUseCase: loginUseCase, onAuthenticated: { authenticated = true })
+        let viewModel = makeViewModel(loginUseCase: loginUseCase, checkSession: StubCheckSessionUseCase(.guest), onAuthenticated: { authenticated = true })
 
         await viewModel.submit(in: .screen("home"))
 

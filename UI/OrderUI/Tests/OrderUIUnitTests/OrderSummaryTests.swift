@@ -11,7 +11,9 @@ struct OrderSummaryTests {
     @Test("One item reads as singular")
     func oneItem() {
         let order = Order(
+            id: OrderID(),
             lines: [OrderLine(productId: pid(1), quantity: 1, pricePaid: usd(9.99))],
+            placedAt: Date(),
             paymentReference: PaymentReference(rawValue: "ref")
         )
 
@@ -21,7 +23,9 @@ struct OrderSummaryTests {
     @Test("More than one item is plural")
     func manyItems() {
         let order = Order(
+            id: OrderID(),
             lines: [OrderLine(productId: pid(1), quantity: 2, pricePaid: usd(9.99))],
+            placedAt: Date(),
             paymentReference: PaymentReference(rawValue: "ref")
         )
 
@@ -32,7 +36,8 @@ struct OrderSummaryTests {
     func reference() {
         let order = Order(
             id: OrderID(rawValue: "abc123def456"),
-            lines: [OrderLine(productId: pid(1), pricePaid: usd(9.99))],
+            lines: [OrderLine(productId: pid(1), quantity: 1, pricePaid: usd(9.99))],
+            placedAt: Date(),
             paymentReference: PaymentReference(rawValue: "ref")
         )
 
@@ -41,7 +46,7 @@ struct OrderSummaryTests {
 
     @Test("An order with no total renders as empty, not nil or a crash")
     func noTotal() {
-        let order = Order(lines: [], paymentReference: PaymentReference(rawValue: "ref"))
+        let order = Order(id: OrderID(), lines: [], placedAt: Date(), paymentReference: PaymentReference(rawValue: "ref"))
 
         #expect(OrderSummary(order).total == "")
     }

@@ -7,7 +7,7 @@ final class InMemoryOrderStore: OrderStore {
     private var kept: [UserID: Orders] = [:]
 
     func getOrders(for owner: UserID?) -> Orders {
-        guard let owner, let orders = kept[owner] else { return Orders() }
+        guard let owner, let orders = kept[owner] else { return Orders([]) }
         return orders
     }
 

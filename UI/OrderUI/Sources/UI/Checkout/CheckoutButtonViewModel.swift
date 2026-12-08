@@ -108,7 +108,8 @@ public final class CheckoutButtonViewModel {
             show(Snackbar(
                 title: "Payment Declined",
                 message: "That card didn't go through. Your bag's still here.",
-                icon: "creditcard.trianglebadge.exclamationmark"
+                icon: "creditcard.trianglebadge.exclamationmark",
+                action: nil
             ), in: context)
 
         case .failure(.unavailable):
@@ -123,7 +124,8 @@ public final class CheckoutButtonViewModel {
             show(Snackbar(
                 title: "Nothing in Your Bag",
                 message: "Add something first.",
-                icon: "bag"
+                icon: "bag",
+                action: nil
             ), in: context)
         }
     }

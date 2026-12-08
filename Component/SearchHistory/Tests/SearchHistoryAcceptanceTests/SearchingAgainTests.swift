@@ -6,12 +6,12 @@ import Testing
 struct SearchingAgainTests {
     @Test("The user who has searched for nothing yet is offered nothing")
     func nothingSearchedYet() {
-        #expect(User().recentSearches.isEmpty)
+        #expect(User.guest().recentSearches.isEmpty)
     }
 
     @Test("The user finds their recent searches waiting for them, most recent first")
     func recentSearchesAreRemembered() {
-        let user = User()
+        let user = User.guest()
 
         user.search(for: "mascara")
         user.search(for: "red dress")
@@ -21,7 +21,7 @@ struct SearchingAgainTests {
 
     @Test("The user who runs the same search again moves it back to the top rather than repeating it")
     func repeatedSearch() {
-        let user = User()
+        let user = User.guest()
 
         user.search(for: "mascara")
         user.search(for: "sofa")
@@ -32,7 +32,7 @@ struct SearchingAgainTests {
 
     @Test("The user who types spaces either side of a search has not made a different search")
     func surroundingSpaceIsNotASearch() {
-        let user = User()
+        let user = User.guest()
 
         user.search(for: "sofa")
         user.search(for: "  sofa  ")
@@ -42,7 +42,7 @@ struct SearchingAgainTests {
 
     @Test("The user who searches for words that only differ inside has made different searches")
     func differentWordsAreDifferentSearches() {
-        let user = User()
+        let user = User.guest()
 
         user.search(for: "sofa")
         user.search(for: "sofas")
@@ -52,7 +52,7 @@ struct SearchingAgainTests {
 
     @Test("The user who taps search with nothing typed leaves the recent searches alone")
     func blankSearch() {
-        let user = User()
+        let user = User.guest()
         user.search(for: "mascara")
 
         user.search(for: "  ")
@@ -63,7 +63,7 @@ struct SearchingAgainTests {
 
     @Test("The user keeps only the last ten searches, however many they run")
     func onlyTheLastTen() {
-        let user = User()
+        let user = User.guest()
 
         for i in 1...15 {
             user.search(for: "search \(i)")
@@ -76,7 +76,7 @@ struct SearchingAgainTests {
 
     @Test("The user who clears their searches has none left, and the next search starts a fresh list")
     func clearing() {
-        let user = User()
+        let user = User.guest()
         user.search(for: "mascara")
 
         user.clearHistory()
@@ -89,7 +89,7 @@ struct SearchingAgainTests {
 
     @Test("The user still has their recent searches on their next visit")
     func survivesLeaving() {
-        let user = User()
+        let user = User.guest()
         user.search(for: "mascara")
         user.search(for: "sofa")
 

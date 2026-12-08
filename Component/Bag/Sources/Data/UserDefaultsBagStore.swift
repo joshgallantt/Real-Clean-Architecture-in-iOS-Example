@@ -9,12 +9,12 @@ public struct UserDefaultsBagStore: BagStore {
     public init() {}
 
     public func getBag(for session: Session) -> Bag {
-        guard let data = UserDefaults.standard.data(forKey: BagKey(for: session).name) else { return Bag() }
+        guard let data = UserDefaults.standard.data(forKey: BagKey(for: session).name) else { return Bag(items: []) }
         do {
             return try StoredBag(data: data).bag
         } catch {
             log.fault("The bag on this device could not be read: \(String(describing: error), privacy: .public)")
-            return Bag()
+            return Bag(items: [])
         }
     }
 

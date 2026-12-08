@@ -20,7 +20,7 @@ struct BuyingFromAProductPageTests {
     @Test("The user who taps Buy Now buys that one product and sees the confirmation")
     func buyNow() async {
         let user = User()
-        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let button = user.buyNowButton(for: .stocked(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
@@ -32,7 +32,7 @@ struct BuyingFromAProductPageTests {
     @Test("The user who taps Buy Now is charged the price on the page, once")
     func chargesThePriceShown() async {
         let user = User()
-        let button = user.buyNowButton(for: .fixture(id: 1, price: 24.50))
+        let button = user.buyNowButton(for: .stocked(id: 1, price: 24.50))
 
         await button.tapAndSettle()
 
@@ -42,8 +42,8 @@ struct BuyingFromAProductPageTests {
     @Test("The user who taps Buy Now finds their bag left alone — that is the whole point of it")
     func doesNotTouchTheBag() async {
         let user = User()
-        user.putInBag(2, at: 5)
-        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        user.putInBag(2, quantity: 1, at: 5)
+        let button = user.buyNowButton(for: .stocked(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
@@ -55,7 +55,7 @@ struct BuyingFromAProductPageTests {
         let user = User()
         user.isSignedIn = false
         user.signIn.signsIn = true
-        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let button = user.buyNowButton(for: .stocked(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
@@ -68,7 +68,7 @@ struct BuyingFromAProductPageTests {
         let user = User()
         user.isSignedIn = false
         user.signIn.signsIn = false
-        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let button = user.buyNowButton(for: .stocked(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
@@ -81,7 +81,7 @@ struct BuyingFromAProductPageTests {
     func declined() async {
         let user = User()
         user.till.outcome = .failure(.declined)
-        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let button = user.buyNowButton(for: .stocked(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
@@ -94,7 +94,7 @@ struct BuyingFromAProductPageTests {
     func unavailableOffersRetry() async {
         let user = User()
         user.till.outcome = .failure(.unavailable)
-        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let button = user.buyNowButton(for: .stocked(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
@@ -106,7 +106,7 @@ struct BuyingFromAProductPageTests {
     func retryingIsOnePayment() async {
         let user = User()
         user.till.outcome = .failure(.unavailable)
-        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let button = user.buyNowButton(for: .stocked(id: 1, price: 9.99))
 
         await button.tapAndSettle()
         user.till.outcome = .success(PaymentReference(rawValue: "ref"))
@@ -121,7 +121,7 @@ struct BuyingFromAProductPageTests {
     func afterADeclineIsANewPayment() async {
         let user = User()
         user.till.outcome = .failure(.declined)
-        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let button = user.buyNowButton(for: .stocked(id: 1, price: 9.99))
 
         await button.tapAndSettle()
         await button.tapAndSettle()
@@ -132,7 +132,7 @@ struct BuyingFromAProductPageTests {
     @Test("The user who buys the same thing again after it went through makes a new payment")
     func buyingAgainIsANewPayment() async {
         let user = User()
-        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let button = user.buyNowButton(for: .stocked(id: 1, price: 9.99))
 
         await button.tapAndSettle()
         await button.tapAndSettle()

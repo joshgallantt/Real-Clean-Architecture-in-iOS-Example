@@ -97,7 +97,8 @@ public final class BuyNowButtonViewModel {
             show(Snackbar(
                 title: "Payment Declined",
                 message: "That card didn't go through. Try another one.",
-                icon: "creditcard.trianglebadge.exclamationmark"
+                icon: "creditcard.trianglebadge.exclamationmark",
+                action: nil
             ), in: context)
 
         case .failure(.unavailable):
@@ -112,7 +113,8 @@ public final class BuyNowButtonViewModel {
             show(Snackbar(
                 title: "Nothing to Buy",
                 message: "There was nothing in this order.",
-                icon: "exclamationmark.triangle"
+                icon: "exclamationmark.triangle",
+                action: nil
             ), in: context)
         }
     }

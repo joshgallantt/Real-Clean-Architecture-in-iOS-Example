@@ -10,7 +10,7 @@ struct SettingsBelongToWhoeverIsSignedInTests {
         arguments: SettingKey.allCases
     )
     func settingsSurviveLeaving(_ key: SettingKey) async {
-        let defaults = Settings()
+        let defaults = Settings([:])
         let user = User(signedInAs: 42)
         await user.turn(key, !defaults.value(for: key))
 

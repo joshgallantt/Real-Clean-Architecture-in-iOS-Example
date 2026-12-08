@@ -45,7 +45,7 @@ struct TrackingStockAlertsTests {
 
     @Test("A card seen in the list is an impression in that list, at its position")
     func cardSeen() {
-        let product = Product.fixture(id: 2)
+        let product = Product.ordinary(id: 2)
         let where_ = TrackingContext.list("wishlist", stockAlerts, index: 1)
 
         makeViewModel().didSee(product, in: where_)
@@ -55,7 +55,7 @@ struct TrackingStockAlertsTests {
 
     @Test("A card tapped in the list is a tap in that list, and then opens the product")
     func cardTapped() {
-        let product = Product.fixture(id: 9, availability: .outOfStock)
+        let product = Product.soldOut(id: 9)
         let where_ = TrackingContext.list("wishlist", stockAlerts, index: 0)
 
         makeViewModel().didSelect(product, in: where_)
@@ -76,7 +76,7 @@ struct TrackingStockAlertsTests {
 
     @Test("Confirming Clear is a tap about the list being emptied")
     func clearConfirmed() async {
-        viewStockAlertProducts.result = .success([.fixture(id: 1, availability: .outOfStock)])
+        viewStockAlertProducts.result = .success([.soldOut(id: 1)])
         let viewModel = makeViewModel()
         await viewModel.onAppear(in: tab)
 

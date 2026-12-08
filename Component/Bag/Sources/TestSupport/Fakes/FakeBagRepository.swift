@@ -5,7 +5,7 @@ import Broadcast
 public final class FakeBagRepository: BagRepository {
     private let bags: MainBroadcast<Bag>
 
-    public init(bag: Bag = Bag()) {
+    public init(bag: Bag) {
         bags = MainBroadcast(bag)
     }
 

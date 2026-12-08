@@ -11,7 +11,7 @@ final class InMemoryBagStore: BagStore {
     }
 
     func getBag(for session: Session) -> Bag {
-        guard let bag = kept[BagKey(for: session).name] else { return Bag() }
+        guard let bag = kept[BagKey(for: session).name] else { return Bag(items: []) }
         return bag
     }
 

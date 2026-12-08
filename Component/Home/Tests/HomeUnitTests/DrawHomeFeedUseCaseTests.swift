@@ -5,18 +5,13 @@ import Product
 @testable import Home
 
 @Suite("Drawing Home's feed")
-/// Martin, *The Clean Coder* (2011), Ch. 8 — Unit Tests: the acceptance suite says a shopper's
-/// Home is broken; these say which rule did.
 @MainActor
 struct DrawHomeFeedUseCaseTests {
     private func makeUseCase(
-        browseCatalog: SpyBrowseCatalogUseCaseByCategory? = nil,
-        browseCategories: SpyBrowseCategoriesUseCase? = nil
+        browseCatalog: SpyBrowseCatalogUseCaseByCategory,
+        browseCategories: SpyBrowseCategoriesUseCase
     ) -> DrawHomeFeedUseCase {
-        DefaultDrawHomeFeedUseCase(
-            browseCatalog: browseCatalog ?? SpyBrowseCatalogUseCaseByCategory(),
-            browseCategories: browseCategories ?? SpyBrowseCategoriesUseCase()
-        )
+        DefaultDrawHomeFeedUseCase(browseCatalog: browseCatalog, browseCategories: browseCategories)
     }
 
     @Test("Draws a carousel for each category that qualifies")
@@ -147,7 +142,10 @@ struct DrawHomeFeedUseCaseTests {
     func cannotReachCategoriesLeavesNothingToDraw() async {
         let browseCategories = SpyBrowseCategoriesUseCase()
         browseCategories.result = .failure(.unavailable)
-        let useCase = makeUseCase(browseCategories: browseCategories)
+        let useCase = makeUseCase(
+            browseCatalog: SpyBrowseCatalogUseCaseByCategory(),
+            browseCategories: browseCategories
+        )
 
         let result = await useCase()
 
@@ -158,7 +156,10 @@ struct DrawHomeFeedUseCaseTests {
     func noCategoriesLeavesNothingToDraw() async {
         let browseCategories = SpyBrowseCategoriesUseCase()
         browseCategories.result = .success([])
-        let useCase = makeUseCase(browseCategories: browseCategories)
+        let useCase = makeUseCase(
+            browseCatalog: SpyBrowseCatalogUseCaseByCategory(),
+            browseCategories: browseCategories
+        )
 
         let result = await useCase()
 

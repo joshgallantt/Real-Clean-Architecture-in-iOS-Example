@@ -24,5 +24,5 @@ func aSignedOutShopperIsOfferedAWayIn() {
         loginButton: AnyView(Button("Sign In") {})
     )
 
-    assertSnapshots(of: screen, layout: .device(config: .iPhone13))
+    assertSnapshots(of: screen, layout: .device(config: .iPhone13), fileID: #fileID, file: #filePath, testName: #function, line: #line, column: #column)
 }

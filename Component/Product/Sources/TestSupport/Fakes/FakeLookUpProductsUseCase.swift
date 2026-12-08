@@ -12,7 +12,7 @@ public final class FakeLookUpProductsUseCase: LookUpProductsUseCase {
 
     public var stillSells: Set<ProductID> {
         get { Set(stock.map(\.id)) }
-        set { stock = newValue.sorted { $0.rawValue < $1.rawValue }.map { OnTheShelf(product: .fixture(id: $0.rawValue)) } }
+        set { stock = newValue.sorted { $0.rawValue < $1.rawValue }.map { OnTheShelf(product: .ordinary(id: $0.rawValue)) } }
     }
 
     public func sells(_ ids: Int...) {

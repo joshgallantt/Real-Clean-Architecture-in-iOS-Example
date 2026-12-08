@@ -11,8 +11,8 @@ import TrackingTestSupport
 @Suite("Settings screen")
 struct SettingsScreenViewModelTests {
     private func makeViewModel(
-        observeOfferedSettings: SpyObserveOfferedSettingsUseCase = SpyObserveOfferedSettingsUseCase(),
-        setSetting: SpySetSettingUseCase = SpySetSettingUseCase()
+        observeOfferedSettings: SpyObserveOfferedSettingsUseCase,
+        setSetting: SpySetSettingUseCase
     ) -> SettingsScreenViewModel {
         SettingsScreenViewModel(
             observeOfferedSettings: observeOfferedSettings,
@@ -23,7 +23,10 @@ struct SettingsScreenViewModelTests {
     }
 
     private func makeViewModel(showing settings: [Setting]) async -> SettingsScreenViewModel {
-        let viewModel = makeViewModel(observeOfferedSettings: SpyObserveOfferedSettingsUseCase(settings))
+        let viewModel = makeViewModel(
+            observeOfferedSettings: SpyObserveOfferedSettingsUseCase(settings),
+            setSetting: SpySetSettingUseCase()
+        )
         viewModel.onAppear()
         await until { viewModel.sections.flatMap(\.rows).count == settings.count }
         return viewModel
@@ -31,7 +34,7 @@ struct SettingsScreenViewModelTests {
 
     @Test("Settings a guest has become Notifications and Bag, and no Favorites section")
     func guestSectionsExcludeFavorites() async {
-        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings(), signedIn: false))
+        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings([:]), signedIn: false))
 
         viewModel.onAppear()
 
@@ -40,7 +43,7 @@ struct SettingsScreenViewModelTests {
 
     @Test("Settings a signed-in shopper has become all three sections, Favorites last")
     func signedInSectionsIncludeFavorites() async {
-        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings(), signedIn: true))
+        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings([:]), signedIn: true))
 
         viewModel.onAppear()
 
@@ -66,7 +69,7 @@ struct SettingsScreenViewModelTests {
         ] as [(SettingKey, String)]
     )
     func rowWording(_ example: (SettingKey, String)) async {
-        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings(), signedIn: true))
+        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings([:]), signedIn: true))
 
         viewModel.onAppear()
 
@@ -76,7 +79,7 @@ struct SettingsScreenViewModelTests {
 
     @Test("Every row sits in its own key's section", arguments: SettingKey.allCases)
     func rowsSitInTheirOwnSection(_ key: SettingKey) async {
-        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings(), signedIn: true))
+        let viewModel = await makeViewModel(showing: Setting.offered(from: Settings([:]), signedIn: true))
 
         viewModel.onAppear()
 
@@ -103,12 +106,12 @@ struct SettingsScreenViewModelTests {
     @Test("It redraws from whatever the shop publishes next")
     func redrawsOnEveryPublish() async {
         let observeOfferedSettings = SpyObserveOfferedSettingsUseCase(
-            Setting.offered(from: Settings(), signedIn: false)
+            Setting.offered(from: Settings([:]), signedIn: false)
         )
-        let viewModel = makeViewModel(observeOfferedSettings: observeOfferedSettings)
+        let viewModel = makeViewModel(observeOfferedSettings: observeOfferedSettings, setSetting: SpySetSettingUseCase())
         viewModel.onAppear()
 
-        observeOfferedSettings.send(Setting.offered(from: Settings(), signedIn: true))
+        observeOfferedSettings.send(Setting.offered(from: Settings([:]), signedIn: true))
         await until { viewModel.sections.count == 3 }
 
         #expect(viewModel.sections.map(\.id) == [.notifications, .bag, .favorites])
@@ -116,8 +119,8 @@ struct SettingsScreenViewModelTests {
 
     @Test("Appearing subscribes only once, however often it happens")
     func subscribesOnce() {
-        let observeOfferedSettings = SpyObserveOfferedSettingsUseCase()
-        let viewModel = makeViewModel(observeOfferedSettings: observeOfferedSettings)
+        let observeOfferedSettings = SpyObserveOfferedSettingsUseCase([])
+        let viewModel = makeViewModel(observeOfferedSettings: observeOfferedSettings, setSetting: SpySetSettingUseCase())
 
         viewModel.onAppear()
         viewModel.onAppear()
@@ -129,7 +132,7 @@ struct SettingsScreenViewModelTests {
     @Test("Toggling delegates to the use case with that key and the value it was asked for")
     func togglingDelegates() async {
         let setSetting = SpySetSettingUseCase()
-        let viewModel = makeViewModel(setSetting: setSetting)
+        let viewModel = makeViewModel(observeOfferedSettings: SpyObserveOfferedSettingsUseCase([]), setSetting: setSetting)
 
         viewModel.didToggle(.bagChangesSection, to: false, in: .screen("settings"))
         await viewModel.inFlight?.value
@@ -142,7 +145,7 @@ struct SettingsScreenViewModelTests {
     func ignoresASecondFlipWhileTheFirstIsWritten() async {
         let setSetting = SpySetSettingUseCaseThatWaits()
         let viewModel = SettingsScreenViewModel(
-            observeOfferedSettings: SpyObserveOfferedSettingsUseCase(),
+            observeOfferedSettings: SpyObserveOfferedSettingsUseCase([]),
             setSetting: setSetting,
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
@@ -161,7 +164,7 @@ struct SettingsScreenViewModelTests {
     func flipsAgainOnceWritten() async {
         let setSetting = SpySetSettingUseCaseThatWaits()
         let viewModel = SettingsScreenViewModel(
-            observeOfferedSettings: SpyObserveOfferedSettingsUseCase(),
+            observeOfferedSettings: SpyObserveOfferedSettingsUseCase([]),
             setSetting: setSetting,
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()

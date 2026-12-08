@@ -21,14 +21,14 @@ import TestClock
 final class User {
     let product: Product
 
-    private let bagRepository = FakeBagRepository()
-    private let stockAlertRepository = FakeStockAlertRepository()
+    private let bagRepository = FakeBagRepository(bag: Bag(items: []))
+    private let stockAlertRepository = FakeStockAlertRepository(stockAlerts: StockAlerts(items: []))
     private let session: StubCheckSessionUseCase
-    private let auth = SpyAuthPresenting()
+    private let auth = SpyAuthPresenting(onSignIn: {})
     private let snackbars = SpySnackbarPresenting()
     private let navigation = SpyProductActionsNavigation()
 
-    init(_ product: Product = .fixture(id: 1), signedIn: Bool = true) {
+    init(_ product: Product, signedIn: Bool) {
         self.product = product
         self.session = StubCheckSessionUseCase(signedIn ? Self.shopper : .guest)
     }

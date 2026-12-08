@@ -7,7 +7,7 @@ struct OrdersTests {
     private func placed(_ id: String, at when: Date) -> Order {
         Order(
             id: OrderID(rawValue: id),
-            lines: [line(1, at: 1)],
+            lines: [line(1, quantity: 1, at: 1)],
             placedAt: when,
             paymentReference: PaymentReference(rawValue: "r")
         )
@@ -15,19 +15,19 @@ struct OrdersTests {
 
     @Test("A shopper who has bought nothing has nothing")
     func empty() {
-        #expect(Orders().isEmpty)
-        #expect(Orders().count == 0)
-        #expect(Orders().mostRecent == nil)
+        #expect(Orders([]).isEmpty)
+        #expect(Orders([]).count == 0)
+        #expect(Orders([]).all.first == nil)
     }
 
     @Test("An order placed is an order kept")
     func adding() {
-        #expect(Orders().adding(placed("a", at: Date())).count == 1)
+        #expect(Orders([]).adding(placed("a", at: Date())).count == 1)
     }
 
     @Test("The newest order comes first")
     func newestFirst() {
-        let orders = Orders()
+        let orders = Orders([])
             .adding(placed("old", at: .distantPast))
             .adding(placed("new", at: .now))
 
@@ -36,18 +36,18 @@ struct OrdersTests {
 
     @Test("The most recent is the newest of them")
     func mostRecent() {
-        let orders = Orders()
+        let orders = Orders([])
             .adding(placed("old", at: .distantPast))
             .adding(placed("new", at: .now))
 
-        #expect(orders.mostRecent?.id.rawValue == "new")
+        #expect(orders.all.first?.id.rawValue == "new")
     }
 
     @Test("The same order twice is one order — a slow connection is not two purchases")
     func deduplicates() {
         let same = placed("a", at: Date())
 
-        #expect(Orders().adding(same).adding(same).count == 1)
+        #expect(Orders([]).adding(same).adding(same).count == 1)
     }
 
     @Test("Building from duplicates keeps one of each")
@@ -59,7 +59,7 @@ struct OrdersTests {
 
     @Test("Two different orders are both kept")
     func keepsDistinctOrders() {
-        let orders = Orders()
+        let orders = Orders([])
             .adding(placed("a", at: .distantPast))
             .adding(placed("b", at: .now))
 
@@ -68,7 +68,7 @@ struct OrdersTests {
 
     @Test("Adding never changes the list it was asked of")
     func sideEffectFree() {
-        let before = Orders().adding(placed("a", at: Date()))
+        let before = Orders([]).adding(placed("a", at: Date()))
         _ = before.adding(placed("b", at: Date()))
 
         #expect(before.count == 1)

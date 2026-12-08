@@ -6,7 +6,7 @@ public import Wishlist
 public final class StubObserveProductIsWishlistedUseCase: ObserveProductIsWishlistedUseCase {
     private let broadcast: MainBroadcast<Bool>
 
-    public init(_ isWishlisted: Bool = false) {
+    public init(_ isWishlisted: Bool) {
         broadcast = MainBroadcast(isWishlisted)
     }
 

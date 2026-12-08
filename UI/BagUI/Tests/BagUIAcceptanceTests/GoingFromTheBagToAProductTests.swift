@@ -15,7 +15,7 @@ struct GoingFromTheBagToAProductTests {
 
     @Test("The user who taps a line in the bag opens that product")
     func tappingABagLine() async {
-        let shop = FakeShop(bag: Bag(items: [bagItem(1, price: 9.99)]), catalog: [.fixture(id: 1)])
+        let shop = FakeShop(bag: Bag(items: [oneJustAdded(1, price: 9.99)]), catalog: [.ordinary(id: 1)])
         let user = User(shop: shop, navigation: navigation)
         let viewModel = user.bagScreen
         await viewModel.onAppear()
@@ -28,8 +28,8 @@ struct GoingFromTheBagToAProductTests {
     @Test("The user who taps something that sold out opens it — it is coming back, and the page is where you wait")
     func tappingSomethingSoldOut() async {
         let shop = FakeShop(
-            bag: Bag(items: [bagItem(1, price: 9.99)]),
-            catalog: [.fixture(id: 1, availability: .outOfStock)]
+            bag: Bag(items: [oneJustAdded(1, price: 9.99)]),
+            catalog: [.soldOut(id: 1)]
         )
         let user = User(shop: shop, navigation: navigation)
         let viewModel = user.bagScreen
@@ -43,8 +43,8 @@ struct GoingFromTheBagToAProductTests {
     @Test("The user who taps something repriced opens it, because that is where they go to think again")
     func tappingSomethingRepriced() async {
         let shop = FakeShop(
-            bag: Bag(items: [bagItem(1, price: 9.99)]),
-            catalog: [.fixture(id: 1, price: 12.99)]
+            bag: Bag(items: [oneJustAdded(1, price: 9.99)]),
+            catalog: [.stocked(id: 1, price: 12.99)]
         )
         let user = User(shop: shop, navigation: navigation)
         let viewModel = user.bagScreen

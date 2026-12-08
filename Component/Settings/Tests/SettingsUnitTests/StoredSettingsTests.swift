@@ -8,7 +8,7 @@ import SettingsData
 struct StoredSettingsTests {
     @Test("What is written is every setting by name, under values")
     func writesTheShape() throws {
-        let written = try StoredSettings(settings: Settings().setting(.pushNotifications, to: true)).data()
+        let written = try StoredSettings(settings: Settings([:]).setting(.pushNotifications, to: true)).data()
 
         let object = try #require(try JSONSerialization.jsonObject(with: written) as? [String: [String: Bool]])
         let values = try #require(object["values"])
@@ -18,7 +18,7 @@ struct StoredSettingsTests {
 
     @Test("What is read back is what was written")
     func readsBackWhatItWrote() throws {
-        let settings = Settings().setting(.pushNotifications, to: true)
+        let settings = Settings([:]).setting(.pushNotifications, to: true)
 
         #expect(try StoredSettings(data: StoredSettings(settings: settings).data()).settings == settings)
     }

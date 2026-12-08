@@ -14,7 +14,7 @@ struct BeingToldWhatChangedTests {
         let user = User()
         await user.choose(productId: 1, atPrice: 9.99)
 
-        user.theShopNowSells(shopSells(1, at: 9.99))
+        user.theShopNowSells(shopSells(1, at: 9.99, remaining: 10))
         await user.looks()
 
         #expect(user.shown.changes.isEmpty)
@@ -26,7 +26,7 @@ struct BeingToldWhatChangedTests {
         let user = User()
         await user.choose(productId: 1, atPrice: 9.99)
 
-        user.theShopNowSells(shopSells(1, at: 12.99))
+        user.theShopNowSells(shopSells(1, at: 12.99, remaining: 10))
         await user.looks()
 
         #expect(user.shown.changes == [.priceWentUp(productId: pid(1), from: usd(9.99), to: usd(12.99))])
@@ -38,7 +38,7 @@ struct BeingToldWhatChangedTests {
         let user = User()
         await user.choose(productId: 1, atPrice: 9.99)
 
-        user.theShopNowSells(shopSells(1, at: 4.99))
+        user.theShopNowSells(shopSells(1, at: 4.99, remaining: 10))
         await user.looks()
 
         #expect(user.shown.changes == [.priceWentDown(productId: pid(1), from: usd(9.99), to: usd(4.99))])
@@ -50,7 +50,7 @@ struct BeingToldWhatChangedTests {
         let user = User()
         await user.choose(productId: 1, atPrice: 9.99)
 
-        user.theShopNowSells(shopHasSoldOutOf(1))
+        user.theShopNowSells(shopHasSoldOutOf(1, at: 1))
         await user.looks()
 
         #expect(user.shown.changes == [.soldOut(productId: pid(1))])
@@ -75,7 +75,7 @@ struct BeingToldWhatChangedTests {
         await user.choose(productId: 1, atPrice: 9.99)
         await user.choose(productId: 2, atPrice: 5)
 
-        user.theShopNowSells(shopHasSoldOutOf(1))
+        user.theShopNowSells(shopHasSoldOutOf(1, at: 1))
         await user.looks()
 
         #expect(user.shown.changes == [.soldOut(productId: pid(1))])
@@ -111,7 +111,7 @@ struct BeingToldWhatChangedTests {
         await user.choose(productId: 1, atPrice: 9.99)
         await user.choose(productId: 2, atPrice: 49.99)
 
-        user.theShopNowSells(shopSells(2, at: 49.99))
+        user.theShopNowSells(shopSells(2, at: 49.99, remaining: 10))
         await user.looks()
 
         #expect(user.shown.bag.items.map(\.id) == [pid(2)])
@@ -125,7 +125,7 @@ struct BeingToldWhatChangedTests {
         await user.choose(productId: 1, atPrice: 9.99)
         await user.choose(productId: 2, atPrice: 49.99)
 
-        user.theShopNowSells(shopHasSoldOutOf(1), shopHasSoldOutOf(2))
+        user.theShopNowSells(shopHasSoldOutOf(1, at: 1), shopHasSoldOutOf(2, at: 1))
         await user.looks()
 
         #expect(user.shown.bag.isEmpty)
@@ -141,10 +141,10 @@ struct BeingToldWhatChangedTests {
         }
 
         user.theShopNowSells(
-            shopSells(1, at: 12.99),
-            shopHasSoldOutOf(2),
-            shopSells(3, at: 19.99),
-            shopHasSoldOutOf(4)
+            shopSells(1, at: 12.99, remaining: 10),
+            shopHasSoldOutOf(2, at: 1),
+            shopSells(3, at: 19.99, remaining: 10),
+            shopHasSoldOutOf(4, at: 1)
         )
         await user.looks()
 
@@ -160,7 +160,7 @@ struct BeingToldWhatChangedTests {
     func emptyBag() async {
         let user = User()
 
-        user.theShopNowSells(shopHasSoldOutOf(1))
+        user.theShopNowSells(shopHasSoldOutOf(1, at: 1))
         await user.looks()
 
         #expect(user.shown.bag.isEmpty)

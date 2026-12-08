@@ -20,7 +20,15 @@ func theCategoriesListOffersEveryCategory() {
         onSee: { _, _ in }
     )
 
-    assertSnapshots(of: categories, layout: .device(config: .iPhone13))
+    assertSnapshots(
+        of: categories,
+        layout: .device(config: .iPhone13),
+        fileID: #fileID,
+        file: #filePath,
+        testName: #function,
+        line: #line,
+        column: #column
+    )
 }
 
 @MainActor
@@ -28,5 +36,13 @@ func theCategoriesListOffersEveryCategory() {
 func anEmptyCategoriesListStillRenders() {
     let categories = CategoriesView(categories: [], onSelectAll: { _ in }, onSelect: { _, _ in }, onSeeAll: { _ in }, onSee: { _, _ in })
 
-    assertSnapshots(of: categories, layout: .device(config: .iPhone13))
+    assertSnapshots(
+        of: categories,
+        layout: .device(config: .iPhone13),
+        fileID: #fileID,
+        file: #filePath,
+        testName: #function,
+        line: #line,
+        column: #column
+    )
 }

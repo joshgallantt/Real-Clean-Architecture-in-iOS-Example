@@ -12,7 +12,7 @@ struct WhenBuyingDoesNotWorkTests {
     func guestsCannotBuy() async {
         let user = User(signedInAs: nil)
 
-        let result = await user.buy(item(1, at: 9.99))
+        let result = await user.buy(item(1, quantity: 1, at: 9.99))
 
         #expect(result == .failure(.unauthenticated))
         #expect(user.orders.isEmpty)
@@ -22,7 +22,7 @@ struct WhenBuyingDoesNotWorkTests {
     func declinedLeavesNoOrder() async {
         let user = User(theShopTakesPayment: .declines)
 
-        let result = await user.buy(item(1, at: 9.99))
+        let result = await user.buy(item(1, quantity: 1, at: 9.99))
 
         #expect(result == .failure(.paymentDeclined))
         #expect(user.orders.isEmpty)
@@ -32,7 +32,7 @@ struct WhenBuyingDoesNotWorkTests {
     func unavailableIsNotADecline() async {
         let user = User(theShopTakesPayment: .unavailable)
 
-        let result = await user.buy(item(1, at: 9.99))
+        let result = await user.buy(item(1, quantity: 1, at: 9.99))
 
         #expect(result == .failure(.unavailable))
         #expect(user.orders.isEmpty)
@@ -41,10 +41,10 @@ struct WhenBuyingDoesNotWorkTests {
     @Test("The user who signs in after being turned away can then buy")
     func signingInThenBuying() async {
         let user = User(signedInAs: nil)
-        #expect(await user.buy(item(1, at: 9.99)) == .failure(.unauthenticated))
+        #expect(await user.buy(item(1, quantity: 1, at: 9.99)) == .failure(.unauthenticated))
 
         await user.signIn(asUserId: 7)
 
-        #expect((try? await user.buy(item(1, at: 9.99)).get())?.total == usd(9.99))
+        #expect((try? await user.buy(item(1, quantity: 1, at: 9.99)).get())?.total == usd(9.99))
     }
 }

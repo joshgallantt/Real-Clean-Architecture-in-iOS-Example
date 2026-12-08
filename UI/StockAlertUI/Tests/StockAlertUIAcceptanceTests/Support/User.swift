@@ -11,7 +11,7 @@ import StockAlertTestSupport
 
 @MainActor
 final class User {
-    private let repository = FakeStockAlertRepository()
+    private let repository = FakeStockAlertRepository(stockAlerts: StockAlerts(items: []))
     private let clearing = SpySetProductStockAlertUseCase()
     let shop = FakeLookUpProductsUseCase()
     let snackbars = SpySnackbarPresenting()
@@ -35,7 +35,7 @@ final class User {
 
     func asksAbout(_ ids: Int...) async throws {
         let askedSoFar = lookups.timesAsked
-        repository.save(StockAlerts(items: ids.map { StockAlert(productId: pid($0)) }))
+        repository.save(StockAlerts(items: ids.map { StockAlert(productId: pid($0), dateAdded: Date()) }))
         await lookups.asked(times: askedSoFar + 1)
     }
 

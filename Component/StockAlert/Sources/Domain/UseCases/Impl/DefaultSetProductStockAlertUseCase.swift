@@ -1,3 +1,4 @@
+import Foundation
 public import Product
 public import Session
 
@@ -22,7 +23,7 @@ public struct DefaultSetProductStockAlertUseCase: SetProductStockAlertUseCase {
 
         let stockAlerts = repository.stockAlerts
         let updated = isOn
-            ? stockAlerts.adding(StockAlert(productId: productId))
+            ? stockAlerts.adding(StockAlert(productId: productId, dateAdded: Date()))
             : stockAlerts.removing(productId: productId)
 
         guard updated != stockAlerts else { return .success(()) }

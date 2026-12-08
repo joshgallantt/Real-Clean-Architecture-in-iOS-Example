@@ -16,9 +16,9 @@ struct SearchingViewModelTests {
     private let pause: Duration = .milliseconds(300)
 
     private func makeViewModel(
-        viewSearchHistory: StubViewSearchHistoryUseCase = StubViewSearchHistoryUseCase(),
-        clearSearchHistory: SpyClearSearchHistoryUseCase = SpyClearSearchHistoryUseCase(),
-        browseCatalog: SpyBrowseCatalogUseCase = SpyBrowseCatalogUseCase()
+        viewSearchHistory: StubViewSearchHistoryUseCase,
+        clearSearchHistory: SpyClearSearchHistoryUseCase,
+        browseCatalog: SpyBrowseCatalogUseCase
     ) -> SearchingViewModel {
         SearchingViewModel(
             viewSearchHistory: viewSearchHistory,
@@ -34,7 +34,11 @@ struct SearchingViewModelTests {
     func appearingShowsHistory() async {
         let viewSearchHistory = StubViewSearchHistoryUseCase()
         viewSearchHistory.history = SearchHistory(terms: [SearchTerm("lipstick")!])
-        let viewModel = makeViewModel(viewSearchHistory: viewSearchHistory)
+        let viewModel = makeViewModel(
+            viewSearchHistory: viewSearchHistory,
+            clearSearchHistory: SpyClearSearchHistoryUseCase(),
+            browseCatalog: SpyBrowseCatalogUseCase()
+        )
 
         await viewModel.onAppear()
 
@@ -44,7 +48,11 @@ struct SearchingViewModelTests {
     @Test("A blank query has no suggestions and asks the shop nothing")
     func blankQueryHasNoSuggestions() {
         let browseCatalog = SpyBrowseCatalogUseCase()
-        let viewModel = makeViewModel(browseCatalog: browseCatalog)
+        let viewModel = makeViewModel(
+            viewSearchHistory: StubViewSearchHistoryUseCase(),
+            clearSearchHistory: SpyClearSearchHistoryUseCase(),
+            browseCatalog: browseCatalog
+        )
 
         viewModel.queryChanged("   ")
 
@@ -55,8 +63,12 @@ struct SearchingViewModelTests {
     @Test("Typing something searches the catalog for it, after a short pause")
     func typingSearchesAfterAPause() async {
         let browseCatalog = SpyBrowseCatalogUseCase()
-        browseCatalog.result = .success([.fixture(id: 1)])
-        let viewModel = makeViewModel(browseCatalog: browseCatalog)
+        browseCatalog.result = .success([.ordinary(id: 1)])
+        let viewModel = makeViewModel(
+            viewSearchHistory: StubViewSearchHistoryUseCase(),
+            clearSearchHistory: SpyClearSearchHistoryUseCase(),
+            browseCatalog: browseCatalog
+        )
 
         viewModel.queryChanged("lipstick")
         await clock.sleepBegins()
@@ -71,8 +83,12 @@ struct SearchingViewModelTests {
     @Test("Typing again before the pause is up cancels the search that was waiting")
     func retypingCancelsThePendingSearch() async {
         let browseCatalog = SpyBrowseCatalogUseCase()
-        browseCatalog.result = .success([.fixture(id: 1)])
-        let viewModel = makeViewModel(browseCatalog: browseCatalog)
+        browseCatalog.result = .success([.ordinary(id: 1)])
+        let viewModel = makeViewModel(
+            viewSearchHistory: StubViewSearchHistoryUseCase(),
+            clearSearchHistory: SpyClearSearchHistoryUseCase(),
+            browseCatalog: browseCatalog
+        )
 
         viewModel.queryChanged("lip")
         viewModel.queryChanged("lipstick")
@@ -89,9 +105,13 @@ struct SearchingViewModelTests {
         let viewSearchHistory = StubViewSearchHistoryUseCase()
         viewSearchHistory.history = SearchHistory(terms: [SearchTerm("lipstick")!])
         let clearSearchHistory = SpyClearSearchHistoryUseCase()
-        let viewModel = makeViewModel(viewSearchHistory: viewSearchHistory, clearSearchHistory: clearSearchHistory)
+        let viewModel = makeViewModel(
+            viewSearchHistory: viewSearchHistory,
+            clearSearchHistory: clearSearchHistory,
+            browseCatalog: SpyBrowseCatalogUseCase()
+        )
 
-        viewSearchHistory.history = SearchHistory()
+        viewSearchHistory.history = SearchHistory(terms: [])
         viewModel.clearHistory(in: TrackingContext.screen(SearchTrackingPlan.screen))
 
         #expect(clearSearchHistory.callCount == 1)

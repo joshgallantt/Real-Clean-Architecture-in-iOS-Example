@@ -35,5 +35,13 @@ func anEmptyWishlistExplainsItself() {
         leadingAccessory: { _ in AnyView(EmptyView()) }
     )
 
-    assertSnapshots(of: list, layout: .device(config: .iPhone13))
+    assertSnapshots(
+        of: list,
+        layout: .device(config: .iPhone13),
+        fileID: #fileID,
+        file: #filePath,
+        testName: #function,
+        line: #line,
+        column: #column
+    )
 }

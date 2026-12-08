@@ -104,12 +104,14 @@ public final class WishlistButtonViewModel {
             ? Snackbar(
                 title: "Saved",
                 message: "It's in your faves.",
-                icon: "heart.fill"
+                icon: "heart.fill",
+                action: nil
             )
             : Snackbar(
                 title: "Unsaved",
                 message: "Gone from your faves.",
-                icon: "heart.slash"
+                icon: "heart.slash",
+                action: nil
             )
     }
 

@@ -13,9 +13,9 @@ import SnackbarUI
 @Suite("The search tab")
 struct SearchTabScreenViewModelTests {
     private func makeViewModel(
-        browseCategories: SpyBrowseCategoriesUseCase = SpyBrowseCategoriesUseCase(),
-        recordSearch: SpyRecordSearchUseCase = SpyRecordSearchUseCase(),
-        snackbar: SpySnackbarPresenting = SpySnackbarPresenting()
+        browseCategories: SpyBrowseCategoriesUseCase,
+        recordSearch: SpyRecordSearchUseCase,
+        snackbar: SpySnackbarPresenting
     ) -> SearchTabScreenViewModel {
         SearchTabScreenViewModel(
             browseCategories: browseCategories,
@@ -33,7 +33,11 @@ struct SearchTabScreenViewModelTests {
         let category = ProductCategory(id: CategoryID(rawValue: "beauty"), name: "Beauty")
         let browseCategories = SpyBrowseCategoriesUseCase()
         browseCategories.result = .success([category])
-        let viewModel = makeViewModel(browseCategories: browseCategories)
+        let viewModel = makeViewModel(
+            browseCategories: browseCategories,
+            recordSearch: SpyRecordSearchUseCase(),
+            snackbar: SpySnackbarPresenting()
+        )
 
         await viewModel.onAppear(in: TrackingContext.screen(SearchTrackingPlan.screen))
 
@@ -44,7 +48,11 @@ struct SearchTabScreenViewModelTests {
     func appearingAgainLoadsNothingMore() async {
         let browseCategories = SpyBrowseCategoriesUseCase()
         browseCategories.result = .success([ProductCategory(id: CategoryID(rawValue: "beauty"), name: "Beauty")])
-        let viewModel = makeViewModel(browseCategories: browseCategories)
+        let viewModel = makeViewModel(
+            browseCategories: browseCategories,
+            recordSearch: SpyRecordSearchUseCase(),
+            snackbar: SpySnackbarPresenting()
+        )
         await viewModel.onAppear(in: TrackingContext.screen(SearchTrackingPlan.screen))
 
         await viewModel.onAppear(in: TrackingContext.screen(SearchTrackingPlan.screen))
@@ -57,7 +65,11 @@ struct SearchTabScreenViewModelTests {
         let browseCategories = SpyBrowseCategoriesUseCase()
         browseCategories.result = .failure(.unavailable)
         let snackbar = SpySnackbarPresenting()
-        let viewModel = makeViewModel(browseCategories: browseCategories, snackbar: snackbar)
+        let viewModel = makeViewModel(
+            browseCategories: browseCategories,
+            recordSearch: SpyRecordSearchUseCase(),
+            snackbar: snackbar
+        )
 
         await viewModel.onAppear(in: TrackingContext.screen(SearchTrackingPlan.screen))
 
@@ -68,7 +80,11 @@ struct SearchTabScreenViewModelTests {
     @Test("Submitting a search records it, exactly as it was typed")
     func submittingRecordsTheSearch() {
         let recordSearch = SpyRecordSearchUseCase()
-        let viewModel = makeViewModel(recordSearch: recordSearch)
+        let viewModel = makeViewModel(
+            browseCategories: SpyBrowseCategoriesUseCase(),
+            recordSearch: recordSearch,
+            snackbar: SpySnackbarPresenting()
+        )
 
         viewModel.didSubmitSearch(SearchTerm("lipstick")!, in: TrackingContext.screen(SearchTrackingPlan.screen))
 

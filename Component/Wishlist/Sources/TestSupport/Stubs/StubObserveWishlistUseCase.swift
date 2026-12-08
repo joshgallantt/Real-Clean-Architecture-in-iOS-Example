@@ -3,7 +3,7 @@ public import Wishlist
 
 @MainActor
 public final class StubObserveWishlistUseCase: ObserveWishlistUseCase {
-    private let wishlists = MainBroadcast(Wishlist())
+    private let wishlists = MainBroadcast(Wishlist(items: []))
 
     public init() {}
 

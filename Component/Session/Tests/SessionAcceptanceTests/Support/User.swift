@@ -14,7 +14,7 @@ final class User {
 
     private(set) var session: Session
 
-    convenience init(staysSignedInFor tokenLifetime: TimeInterval = .aWeek) {
+    convenience init(staysSignedInFor tokenLifetime: TimeInterval) {
         self.init(keeping: InMemorySessionVault(), accounts: InMemoryUserStore(), staysSignedInFor: tokenLifetime)
     }
 
@@ -34,11 +34,16 @@ final class User {
     var nameOnScreen: String? { session.user?.name.full }
 
     @discardableResult
+    func createAdasAccount() async -> Result<Void, CreateAccountError> {
+        await createAccount(firstName: "Ada", lastName: "Lovelace", email: "ada@example.com", password: "hunter2")
+    }
+
+    @discardableResult
     func createAccount(
-        firstName: String = "Ada",
-        lastName: String? = "Lovelace",
-        email: String = "ada@example.com",
-        password: String = "hunter2"
+        firstName: String,
+        lastName: String?,
+        email: String,
+        password: String
     ) async -> Result<Void, CreateAccountError> {
         let outcome = await di.createAccountUseCase(
             name: PersonName(first: firstName, last: lastName),
@@ -50,7 +55,7 @@ final class User {
     }
 
     @discardableResult
-    func logIn(email: String = "ada@example.com", password: String = "hunter2") async -> Result<Void, LoginError> {
+    func logIn(email: String, password: String) async -> Result<Void, LoginError> {
         let outcome = await di.loginUseCase(email: Email(email), password: Password(password))
         await looksAtWhoIsSignedIn()
         return outcome
@@ -61,8 +66,8 @@ final class User {
         await looksAtWhoIsSignedIn()
     }
 
-    func leaveAndComeBack(staysSignedInFor tokenLifetime: TimeInterval? = nil) -> User {
-        User(keeping: vault, accounts: accounts, staysSignedInFor: tokenLifetime ?? self.tokenLifetime)
+    func leaveAndComeBack() -> User {
+        User(keeping: vault, accounts: accounts, staysSignedInFor: tokenLifetime)
     }
 
     func staysUntilTheSignInRunsOut() async {

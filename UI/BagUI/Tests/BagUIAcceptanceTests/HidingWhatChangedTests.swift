@@ -22,8 +22,8 @@ struct HidingWhatChangedTests {
     init() {
         let settings = StubObserveSettingUseCase(turnedOff: [.bagChangesSection])
         let shop = FakeShop(
-            bag: Bag(items: [bagItem(1, price: 9.99), bagItem(2, price: 5)]),
-            catalog: [.fixture(id: 1, price: 12.99), .fixture(id: 2, availability: .outOfStock)]
+            bag: Bag(items: [oneJustAdded(1, price: 9.99), oneJustAdded(2, price: 5)]),
+            catalog: [.stocked(id: 1, price: 12.99), .soldOut(id: 2)]
         )
         self.settings = settings
         self.shop = shop

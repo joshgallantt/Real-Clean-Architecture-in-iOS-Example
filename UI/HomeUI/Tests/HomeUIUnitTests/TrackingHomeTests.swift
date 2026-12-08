@@ -12,14 +12,12 @@ import TrackingUI
 
 @MainActor
 @Suite("What Home tells the shop")
-/// Where each event happened arrives as the context the view read — the screen, or a card's
-/// position in a carousel — so these say what Home reports, given where.
 struct TrackingHomeTests {
     private let screen = "home"
     private let screens = SpyTrackScreenViewUseCase()
     private let views = SpyTrackElementViewUseCase()
     private let taps = SpyTrackElementInteractionUseCase()
-    private let beauty = HomeCarousel(category: .beauty, products: products(1...5, category: "beauty"))
+    private let beauty = HomeCarousel(category: .beauty, products: products(1...5, category: "beauty", availability: .inStock(remaining: 10)))
     private let beautyList = TrackingContext.List(id: "home_carousel_beauty", name: "Beauty")
 
     private func makeViewModel(drawHomeFeed: SpyDrawHomeFeedUseCase) -> HomeScreenViewModel {

@@ -16,11 +16,11 @@ import StockAlert
 @Suite("The stock alert bell")
 struct StockAlertButtonViewModelTests {
     private func makeViewModel(
-        product: Product = .fixture(id: 1),
-        observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase = StubObserveProductHasStockAlertUseCase(),
-        setProductStockAlert: SetProductStockAlertUseCase = SpySetProductStockAlertUseCase(),
-        authPresenter: SpyAuthPresenting = SpyAuthPresenting(),
-        snackbarPresenter: SpySnackbarPresenting = SpySnackbarPresenting()
+        product: Product,
+        observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase,
+        setProductStockAlert: SetProductStockAlertUseCase,
+        authPresenter: SpyAuthPresenting,
+        snackbarPresenter: SpySnackbarPresenting
     ) async -> StockAlertButtonViewModel {
         let viewModel = StockAlertButtonViewModel(
             product: product,
@@ -38,7 +38,13 @@ struct StockAlertButtonViewModelTests {
 
     @Test("Whether the bell shows waiting follows what the use case already says")
     func isWaitingFollowsTheUseCase() async {
-        let viewModel = await makeViewModel(observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(true))
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(true),
+            setProductStockAlert: SpySetProductStockAlertUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         #expect(viewModel.isWaiting)
     }
@@ -47,9 +53,11 @@ struct StockAlertButtonViewModelTests {
     func tapWhenNotWaitingAsksToBeAdded() async {
         let setProductStockAlert = SpySetProductStockAlertUseCase()
         let viewModel = await makeViewModel(
-            product: .fixture(id: 1),
+            product: .ordinary(id: 1),
             observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(false),
-            setProductStockAlert: setProductStockAlert
+            setProductStockAlert: setProductStockAlert,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
         )
 
         viewModel.didTap(in: .screen("product_details"))
@@ -62,7 +70,13 @@ struct StockAlertButtonViewModelTests {
     @Test("Tapping while already on the list asks to come off it")
     func tapWhenWaitingAsksToBeRemoved() async {
         let setProductStockAlert = SpySetProductStockAlertUseCase()
-        let viewModel = await makeViewModel(observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(true), setProductStockAlert: setProductStockAlert)
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(true),
+            setProductStockAlert: setProductStockAlert,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         viewModel.didTap(in: .screen("product_details"))
         await viewModel.inFlight?.value
@@ -75,8 +89,11 @@ struct StockAlertButtonViewModelTests {
         let observeProductHasStockAlert = StubObserveProductHasStockAlertUseCase(false)
         let setProductStockAlert = SpySetProductStockAlertUseCaseThatWaits()
         let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
             observeProductHasStockAlert: observeProductHasStockAlert,
-            setProductStockAlert: setProductStockAlert
+            setProductStockAlert: setProductStockAlert,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
         )
 
         viewModel.didTap(in: .screen("product_details"))
@@ -97,8 +114,11 @@ struct StockAlertButtonViewModelTests {
         let setProductStockAlert = SpySetProductStockAlertUseCase()
         setProductStockAlert.onSuccess = { observeProductHasStockAlert.send($0) }
         let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
             observeProductHasStockAlert: observeProductHasStockAlert,
-            setProductStockAlert: setProductStockAlert
+            setProductStockAlert: setProductStockAlert,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
         )
 
         viewModel.didTap(in: .screen("product_details"))
@@ -115,7 +135,13 @@ struct StockAlertButtonViewModelTests {
     @Test("Removing while a tap is still being answered is ignored")
     func removingWhileBeingAnsweredIsIgnored() async {
         let setProductStockAlert = SpySetProductStockAlertUseCaseThatWaits()
-        let viewModel = await makeViewModel(setProductStockAlert: setProductStockAlert)
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(false),
+            setProductStockAlert: setProductStockAlert,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         viewModel.didTap(in: .screen("product_details"))
         await setProductStockAlert.asked(1)
@@ -132,8 +158,11 @@ struct StockAlertButtonViewModelTests {
         let setProductStockAlert = SpySetProductStockAlertUseCase()
         setProductStockAlert.onSuccess = { observeProductHasStockAlert.send($0) }
         let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
             observeProductHasStockAlert: observeProductHasStockAlert,
-            setProductStockAlert: setProductStockAlert
+            setProductStockAlert: setProductStockAlert,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
         )
 
         viewModel.didTap(in: .screen("product_details"))
@@ -150,7 +179,13 @@ struct StockAlertButtonViewModelTests {
     @Test("Removing always takes it off the list, whatever the bell currently says")
     func didTapRemoveAlwaysTurnsItOff() async {
         let setProductStockAlert = SpySetProductStockAlertUseCase()
-        let viewModel = await makeViewModel(observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(false), setProductStockAlert: setProductStockAlert)
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(false),
+            setProductStockAlert: setProductStockAlert,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         viewModel.didTapRemove(in: .screen("product_details"))
         await viewModel.inFlight?.value
@@ -161,7 +196,13 @@ struct StockAlertButtonViewModelTests {
     @Test("Success is confirmed with a snackbar")
     func successShowsASnackbar() async {
         let snackbarPresenter = SpySnackbarPresenting()
-        let viewModel = await makeViewModel(snackbarPresenter: snackbarPresenter)
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(false),
+            setProductStockAlert: SpySetProductStockAlertUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: snackbarPresenter
+        )
 
         viewModel.didTap(in: .screen("product_details"))
         await viewModel.inFlight?.value
@@ -175,7 +216,13 @@ struct StockAlertButtonViewModelTests {
         setProductStockAlert.result = .failure(.unauthenticated)
         let authPresenter = SpyAuthPresenting(onSignIn: { setProductStockAlert.result = .success(()) })
         authPresenter.signsIn = true
-        let viewModel = await makeViewModel(setProductStockAlert: setProductStockAlert, authPresenter: authPresenter)
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(false),
+            setProductStockAlert: setProductStockAlert,
+            authPresenter: authPresenter,
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         viewModel.didTap(in: .screen("product_details"))
         await viewModel.inFlight?.value
@@ -189,10 +236,16 @@ struct StockAlertButtonViewModelTests {
     func guestWhoBacksOutIsNotOnTheList() async {
         let setProductStockAlert = SpySetProductStockAlertUseCase()
         setProductStockAlert.result = .failure(.unauthenticated)
-        let authPresenter = SpyAuthPresenting()
+        let authPresenter = SpyAuthPresenting(onSignIn: {})
         authPresenter.signsIn = false
         let snackbarPresenter = SpySnackbarPresenting()
-        let viewModel = await makeViewModel(setProductStockAlert: setProductStockAlert, authPresenter: authPresenter, snackbarPresenter: snackbarPresenter)
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(false),
+            setProductStockAlert: setProductStockAlert,
+            authPresenter: authPresenter,
+            snackbarPresenter: snackbarPresenter
+        )
 
         viewModel.didTap(in: .screen("product_details"))
         await viewModel.inFlight?.value

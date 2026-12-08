@@ -43,7 +43,7 @@ struct StockAlertProductsViewModelTests {
 
     @Test("Appearing shows whatever the load returns, in the order it returns it")
     func appearingShowsWhatLoadReturns() async {
-        viewStockAlertProducts.result = .success([.fixture(id: 2), .fixture(id: 1, availability: .outOfStock)])
+        viewStockAlertProducts.result = .success([.ordinary(id: 2), .soldOut(id: 1)])
         let viewModel = makeViewModel()
 
         await viewModel.onAppear(in: tab)
@@ -60,8 +60,8 @@ struct StockAlertProductsViewModelTests {
         await viewModel.onAppear(in: tab)
         let loadsSoFar = viewStockAlertProducts.callCount
 
-        viewStockAlertProducts.result = .success([.fixture(id: 1)])
-        observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(1))]))
+        viewStockAlertProducts.result = .success([.ordinary(id: 1)])
+        observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(1), dateAdded: Date())]))
         await until { viewModel.products.map(\.id) == [pid(1)] }
 
         #expect(viewStockAlertProducts.callCount > loadsSoFar)
@@ -71,15 +71,15 @@ struct StockAlertProductsViewModelTests {
     func theSameAlertsTwiceReloadOnce() async {
         let viewModel = makeViewModel()
         await viewModel.onAppear(in: tab)
-        let same = StockAlerts(items: [StockAlert(productId: pid(1))])
-        viewStockAlertProducts.result = .success([.fixture(id: 1)])
+        let same = StockAlerts(items: [StockAlert(productId: pid(1), dateAdded: Date())])
+        viewStockAlertProducts.result = .success([.ordinary(id: 1)])
         observeStockAlerts.send(same)
         await until { viewModel.products.map(\.id) == [pid(1)] }
         let loadsSoFar = viewStockAlertProducts.callCount
 
         observeStockAlerts.send(same)
-        viewStockAlertProducts.result = .success([.fixture(id: 2)])
-        observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(2))]))
+        viewStockAlertProducts.result = .success([.ordinary(id: 2)])
+        observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(2), dateAdded: Date())]))
         await until { viewModel.products.map(\.id) == [pid(2)] }
 
         #expect(viewStockAlertProducts.callCount == loadsSoFar + 1)
@@ -87,7 +87,7 @@ struct StockAlertProductsViewModelTests {
 
     @Test("A dropped connection leaves the list exactly as it was, rather than emptying it")
     func aDroppedConnectionLeavesTheListAsItWas() async {
-        viewStockAlertProducts.result = .success([.fixture(id: 1)])
+        viewStockAlertProducts.result = .success([.ordinary(id: 1)])
         let viewModel = makeViewModel()
         await viewModel.onAppear(in: tab)
 
@@ -109,7 +109,7 @@ struct StockAlertProductsViewModelTests {
 
     @Test("Clearing turns off every alert currently on the list, back or not")
     func clearingTakesEverythingOnTheList() async {
-        viewStockAlertProducts.result = .success([.fixture(id: 2), .fixture(id: 1, availability: .outOfStock)])
+        viewStockAlertProducts.result = .success([.ordinary(id: 2), .soldOut(id: 1)])
         let viewModel = makeViewModel()
         await viewModel.onAppear(in: tab)
 
@@ -122,7 +122,7 @@ struct StockAlertProductsViewModelTests {
 
     @Test("Clearing again while the first clear is still being answered asks nothing more")
     func clearingTwiceClearsOnce() async {
-        viewStockAlertProducts.result = .success([.fixture(id: 1)])
+        viewStockAlertProducts.result = .success([.ordinary(id: 1)])
         let clearing = SpySetProductStockAlertUseCaseThatWaits()
         let viewModel = makeViewModel(loadingWith: viewStockAlertProducts, clearingWith: clearing)
         await viewModel.onAppear(in: tab)
@@ -138,7 +138,7 @@ struct StockAlertProductsViewModelTests {
 
     @Test("Once a clear has been answered, the list can be cleared again")
     func clearingAgainAfterTheAnswer() async {
-        viewStockAlertProducts.result = .success([.fixture(id: 1)])
+        viewStockAlertProducts.result = .success([.ordinary(id: 1)])
         let clearing = SpySetProductStockAlertUseCaseThatWaits()
         let viewModel = makeViewModel(loadingWith: viewStockAlertProducts, clearingWith: clearing)
         await viewModel.onAppear(in: tab)
@@ -163,11 +163,11 @@ struct StockAlertProductsViewModelTests {
         let appearing = Task { await viewModel.onAppear(in: tab) }
         await loading.asked(1)
 
-        observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(2))]))
+        observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(2), dateAdded: Date())]))
         await loading.asked(2)
-        loading.answer(.success([.fixture(id: 2)]), toAsk: 2)
+        loading.answer(.success([.ordinary(id: 2)]), toAsk: 2)
         await until { viewModel.products.map(\.id) == [pid(2)] }
-        loading.answer(.success([.fixture(id: 1)]), toAsk: 1)
+        loading.answer(.success([.ordinary(id: 1)]), toAsk: 1)
         await appearing.value
 
         #expect(viewModel.products.map(\.id) == [pid(2)])

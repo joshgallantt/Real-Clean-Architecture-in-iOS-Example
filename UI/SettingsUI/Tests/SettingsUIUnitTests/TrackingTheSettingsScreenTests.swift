@@ -14,7 +14,7 @@ struct TrackingTheSettingsScreenTests {
 
     private func makeViewModel() -> SettingsScreenViewModel {
         SettingsScreenViewModel(
-            observeOfferedSettings: SpyObserveOfferedSettingsUseCase(),
+            observeOfferedSettings: SpyObserveOfferedSettingsUseCase([]),
             setSetting: SpySetSettingUseCase(),
             trackScreenView: screens,
             trackElementInteraction: taps

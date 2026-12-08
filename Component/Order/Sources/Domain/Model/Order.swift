@@ -1,26 +1,17 @@
 public import Foundation
 public import Money
 
-/// Evans, *Domain-Driven Design* (2003), Ch. 5 — Entities: "An object defined primarily by its
-/// identity is called an ENTITY." Two orders holding the same lines for the same money are still
-/// two orders, which is why this has an id and `Bag` does not.
-///
-/// Evans, Ch. 6 — Aggregates: the root. Nothing here changes it — there is no `adding`, no
-/// `removing`, no `changingQuantity`. A bag is a thing a shopper is still making up their mind
-/// about; an order is a thing that happened. Placing it is the only write, and it happens once.
 public struct Order: Equatable, Sendable, Identifiable {
     public let id: OrderID
     public let lines: [OrderLine]
     public let placedAt: Date
 
-    /// What the payment was called by whoever took it. An order that cannot be tied back to a
-    /// payment is a list, not a record.
     public let paymentReference: PaymentReference
 
     public init(
-        id: OrderID = OrderID(),
+        id: OrderID,
         lines: [OrderLine],
-        placedAt: Date = Date(),
+        placedAt: Date,
         paymentReference: PaymentReference
     ) {
         self.id = id
@@ -29,10 +20,6 @@ public struct Order: Equatable, Sendable, Identifiable {
         self.paymentReference = paymentReference
     }
 
-    /// Fowler, *PoEAA* (2002), Ch. 18 — Money: added from the lines, in whole minor units, so what
-    /// is shown in a year's time is what was charged. Nothing at all when there are no lines —
-    /// there is no currency in an empty order to name an amount in — though `PlaceOrderUseCase`
-    /// will not make one.
     public var total: Money? {
         Money.total(of: lines.map(\.lineTotal))
     }

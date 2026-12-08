@@ -3,7 +3,7 @@ public import Order
 
 @MainActor
 public final class FakeOrderRepository: OrderRepository {
-    private let broadcast = MainBroadcast(Orders())
+    private let broadcast = MainBroadcast(Orders([]))
 
     public init() {}
 

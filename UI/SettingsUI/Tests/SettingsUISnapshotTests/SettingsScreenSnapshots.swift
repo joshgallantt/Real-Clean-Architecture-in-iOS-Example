@@ -26,7 +26,15 @@ func theSettingsScreenListsEverySetting() async {
     await until { viewModel.sections.count == 3 }
     let screen = SettingsScreenView(viewModel: viewModel)
 
-    assertSnapshots(of: screen, layout: .device(config: .iPhone13))
+    assertSnapshots(
+        of: screen,
+        layout: .device(config: .iPhone13),
+        fileID: #fileID,
+        file: #filePath,
+        testName: #function,
+        line: #line,
+        column: #column
+    )
 }
 
 @MainActor
@@ -34,12 +42,20 @@ func theSettingsScreenListsEverySetting() async {
 func anEmptySettingsScreenStillRenders() {
     let screen = SettingsScreenView(
         viewModel: SettingsScreenViewModel(
-            observeOfferedSettings: SpyObserveOfferedSettingsUseCase(),
+            observeOfferedSettings: SpyObserveOfferedSettingsUseCase([]),
             setSetting: SpySetSettingUseCase(),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
     )
 
-    assertSnapshots(of: screen, layout: .device(config: .iPhone13))
+    assertSnapshots(
+        of: screen,
+        layout: .device(config: .iPhone13),
+        fileID: #fileID,
+        file: #filePath,
+        testName: #function,
+        line: #line,
+        column: #column
+    )
 }

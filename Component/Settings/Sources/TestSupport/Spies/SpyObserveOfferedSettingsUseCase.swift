@@ -6,7 +6,7 @@ public final class SpyObserveOfferedSettingsUseCase: ObserveOfferedSettingsUseCa
     private let broadcast: MainBroadcast<[Setting]>
     public private(set) var callCount = 0
 
-    public init(_ settings: [Setting] = []) {
+    public init(_ settings: [Setting]) {
         broadcast = MainBroadcast(settings)
     }
 

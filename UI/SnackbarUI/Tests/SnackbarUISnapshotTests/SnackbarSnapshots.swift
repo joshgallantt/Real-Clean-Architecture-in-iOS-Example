@@ -19,17 +19,33 @@ func aSnackbarOffersAWayToUndo() {
         onDismiss: {}
     )
 
-    assertSnapshots(of: snackbar.frame(width: 390), layout: .sizeThatFits)
+    assertSnapshots(
+        of: snackbar.frame(width: 390),
+        layout: .sizeThatFits,
+        fileID: #fileID,
+        file: #filePath,
+        testName: #function,
+        line: #line,
+        column: #column
+    )
 }
 
 @MainActor
 @Test("A snackbar with nothing to undo simply says what happened")
 func aSnackbarWithoutAnActionJustSaysWhatHappened() {
     let snackbar = SnackbarView(
-        snackbar: Snackbar(title: "Off the List", message: "Kettle"),
+        snackbar: Snackbar(title: "Off the List", message: "Kettle", icon: nil, action: nil),
         onAction: {},
         onDismiss: {}
     )
 
-    assertSnapshots(of: snackbar.frame(width: 390), layout: .sizeThatFits)
+    assertSnapshots(
+        of: snackbar.frame(width: 390),
+        layout: .sizeThatFits,
+        fileID: #fileID,
+        file: #filePath,
+        testName: #function,
+        line: #line,
+        column: #column
+    )
 }

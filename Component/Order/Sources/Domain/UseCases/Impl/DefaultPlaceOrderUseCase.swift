@@ -1,3 +1,4 @@
+import Foundation
 import Money
 public import Session
 
@@ -25,7 +26,7 @@ public struct DefaultPlaceOrderUseCase: PlaceOrderUseCase {
             return .failure(Self.reason(failure))
 
         case .success(let reference):
-            let order = Order(lines: lines, paymentReference: reference)
+            let order = Order(id: OrderID(), lines: lines, placedAt: Date(), paymentReference: reference)
             repository.save(order)
             return .success(order)
         }

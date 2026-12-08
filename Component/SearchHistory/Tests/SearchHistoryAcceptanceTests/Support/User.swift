@@ -13,8 +13,12 @@ final class User {
     private let sessions: MainBroadcast<Session>
     private let di: SearchHistoryDI
 
-    convenience init(signedInAs userId: Int? = nil) {
+    convenience init(signedInAs userId: Int?) {
         self.init(keeping: InMemorySearchHistoryStore(), signedInAs: userId)
+    }
+
+    static func guest() -> User {
+        User(signedInAs: nil)
     }
 
     private init(keeping store: InMemorySearchHistoryStore, signedInAs userId: Int?) {

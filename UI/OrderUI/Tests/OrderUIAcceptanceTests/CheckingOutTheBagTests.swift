@@ -21,7 +21,7 @@ struct CheckingOutTheBagTests {
     func buysTheWholeBag() async {
         let user = User()
         user.putInBag(1, quantity: 2, at: 9.99)
-        user.putInBag(2, at: 5)
+        user.putInBag(2, quantity: 1, at: 5)
         let button = user.checkoutButton()
 
         await button.tapAndSettle()
@@ -34,7 +34,7 @@ struct CheckingOutTheBagTests {
     @Test("The user who has checked out has an empty bag afterwards")
     func emptiesTheBag() async {
         let user = User()
-        user.putInBag(1, at: 9.99)
+        user.putInBag(1, quantity: 1, at: 9.99)
         let button = user.checkoutButton()
 
         await button.tapAndSettle()
@@ -59,7 +59,7 @@ struct CheckingOutTheBagTests {
     @Test("The user whose till cannot be reached at checkout finds the bag left alone too")
     func unavailableKeepsTheBag() async {
         let user = User()
-        user.putInBag(1, at: 9.99)
+        user.putInBag(1, quantity: 1, at: 9.99)
         user.till.outcome = .failure(.unavailable)
         let button = user.checkoutButton()
 
@@ -71,7 +71,7 @@ struct CheckingOutTheBagTests {
     @Test("The user who checks out again after the till could not be reached makes the same payment, not a second one")
     func retryingIsOnePayment() async {
         let user = User()
-        user.putInBag(1, at: 9.99)
+        user.putInBag(1, quantity: 1, at: 9.99)
         user.till.outcome = .failure(.unavailable)
         let button = user.checkoutButton()
 
@@ -87,12 +87,12 @@ struct CheckingOutTheBagTests {
     @Test("The user whose bag changed before trying again makes a new payment")
     func aChangedBagIsANewPayment() async {
         let user = User()
-        user.putInBag(1, at: 9.99)
+        user.putInBag(1, quantity: 1, at: 9.99)
         user.till.outcome = .failure(.unavailable)
         let button = user.checkoutButton()
 
         await button.tapAndSettle()
-        user.putInBag(2, at: 5)
+        user.putInBag(2, quantity: 1, at: 5)
         await button.tapAndSettle()
 
         #expect(Set(user.till.attemptsAskedAbout).count == 2)
@@ -102,7 +102,7 @@ struct CheckingOutTheBagTests {
     func chargedThePriceShown() async {
         let user = User()
         user.putInBag(1, quantity: 2, at: 9.99)
-        user.theShopNowSells(.fixture(id: 1, price: 12.99))
+        user.theShopNowSells(.stocked(id: 1, price: 12.99))
         await user.looksInTheirBag()
         let button = user.checkoutButton()
 
@@ -116,9 +116,9 @@ struct CheckingOutTheBagTests {
     @Test("The user does not order something the shop has sold out of, and still orders the rest of the bag")
     func soldOutIsNotOrdered() async {
         let user = User()
-        user.putInBag(1, at: 9.99)
-        user.putInBag(2, at: 5)
-        user.theShopNowSells(.fixture(id: 1, price: 9.99), .fixture(id: 2, price: 5, availability: .outOfStock))
+        user.putInBag(1, quantity: 1, at: 9.99)
+        user.putInBag(2, quantity: 1, at: 5)
+        user.theShopNowSells(.stocked(id: 1, price: 9.99), .fixture(id: 2, price: 5, category: "beauty", availability: .outOfStock))
         await user.looksInTheirBag()
         let button = user.checkoutButton()
 
@@ -132,7 +132,7 @@ struct CheckingOutTheBagTests {
     func onlyWhatIsLeftIsOrdered() async {
         let user = User()
         user.putInBag(1, quantity: 5, at: 10)
-        user.theShopNowSells(.fixture(id: 1, price: 10, availability: .inStock(remaining: 2)))
+        user.theShopNowSells(.fixture(id: 1, price: 10, category: "beauty", availability: .inStock(remaining: 2)))
         await user.looksInTheirBag()
         let button = user.checkoutButton()
 
@@ -146,10 +146,10 @@ struct CheckingOutTheBagTests {
     func changesDoNotBlockTheCheckout() async {
         let user = User()
         user.putInBag(1, quantity: 5, at: 9.99)
-        user.putInBag(2, at: 5)
+        user.putInBag(2, quantity: 1, at: 5)
         user.theShopNowSells(
-            .fixture(id: 1, price: 12.99, availability: .inStock(remaining: 1)),
-            .fixture(id: 2, availability: .outOfStock)
+            .fixture(id: 1, price: 12.99, category: "beauty", availability: .inStock(remaining: 1)),
+            .soldOut(id: 2)
         )
         await user.looksInTheirBag()
         let button = user.checkoutButton()
@@ -163,8 +163,8 @@ struct CheckingOutTheBagTests {
     @Test("The user whose bag holds only what has sold out has nothing to check out")
     func nothingLeftToBuy() async {
         let user = User()
-        user.putInBag(1, at: 9.99)
-        user.theShopNowSells(.fixture(id: 1, availability: .outOfStock))
+        user.putInBag(1, quantity: 1, at: 9.99)
+        user.theShopNowSells(.soldOut(id: 1))
         await user.looksInTheirBag()
         let button = user.checkoutButton()
 
@@ -174,8 +174,8 @@ struct CheckingOutTheBagTests {
     @Test("The user finds what they bought out of the bag afterwards, whatever price it had been kept at")
     func emptiesWhatWasBought() async {
         let user = User()
-        user.putInBag(1, at: 9.99)
-        user.theShopNowSells(.fixture(id: 1, price: 12.99))
+        user.putInBag(1, quantity: 1, at: 9.99)
+        user.theShopNowSells(.stocked(id: 1, price: 12.99))
         await user.looksInTheirBag()
         let button = user.checkoutButton()
 
@@ -206,7 +206,7 @@ struct CheckingOutTheBagTests {
     @Test("The user who checks out as a guest is asked to sign in, and keeps their bag if they back out")
     func guestWhoBacksOutKeepsTheirBag() async {
         let user = User()
-        user.putInBag(1, at: 9.99)
+        user.putInBag(1, quantity: 1, at: 9.99)
         user.isSignedIn = false
         user.signIn.signsIn = false
         let button = user.checkoutButton()

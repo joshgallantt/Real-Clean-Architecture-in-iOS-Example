@@ -11,14 +11,14 @@ import Session
 struct CreatingAnAccountTests {
     private func makeViewModel(
         createAccountUseCase: SpyCreateAccountUseCase,
-        onAuthenticated: @escaping () -> Void = {}
+        onAuthenticated: @escaping () -> Void
     ) -> AuthViewModel {
         let viewModel = AuthViewModel(
             mode: .createAccount,
             prompt: nil,
             loginUseCase: SpyLoginUseCase(),
             createAccountUseCase: createAccountUseCase,
-            checkSession: StubCheckSessionUseCase(),
+            checkSession: StubCheckSessionUseCase(.guest),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),
@@ -34,7 +34,7 @@ struct CreatingAnAccountTests {
     @Test("What was typed is handed to the use case as a name, an email and a password")
     func passesWhatWasTyped() async {
         let createAccountUseCase = SpyCreateAccountUseCase()
-        let viewModel = makeViewModel(createAccountUseCase: createAccountUseCase)
+        let viewModel = makeViewModel(createAccountUseCase: createAccountUseCase, onAuthenticated: {})
 
         await viewModel.submit(in: .screen("home"))
 

@@ -15,17 +15,17 @@ struct ProductCardTrackingTests {
     func seen() {
         let elements = SpyTrackElementViewUseCase()
 
-        ProductCardTracking(trackElementView: elements, trackElementInteraction: SpyTrackElementInteractionUseCase()).seen(.fixture(id: 7), in: carousel)
+        ProductCardTracking(trackElementView: elements, trackElementInteraction: SpyTrackElementInteractionUseCase()).seen(.ordinary(id: 7), in: carousel)
 
-        #expect(elements.events == [TrackingEvent(name: .elementViewed, context: carousel, items: [TrackedProduct.item(.fixture(id: 7))], properties: ["element": "product"])])
+        #expect(elements.events == [TrackingEvent(name: .elementViewed, context: carousel, items: [TrackedProduct.item(.ordinary(id: 7))], properties: ["element": "product"])])
     }
 
     @Test("A card tapped is a tap on its product, where the card was")
     func selected() {
         let elements = SpyTrackElementInteractionUseCase()
 
-        ProductCardTracking(trackElementView: SpyTrackElementViewUseCase(), trackElementInteraction: elements).selected(.fixture(id: 7), in: carousel)
+        ProductCardTracking(trackElementView: SpyTrackElementViewUseCase(), trackElementInteraction: elements).selected(.ordinary(id: 7), in: carousel)
 
-        #expect(elements.events == [TrackingEvent(name: .elementSelected, context: carousel, items: [TrackedProduct.item(.fixture(id: 7))], properties: ["element": "product"])])
+        #expect(elements.events == [TrackingEvent(name: .elementSelected, context: carousel, items: [TrackedProduct.item(.ordinary(id: 7))], properties: ["element": "product"])])
     }
 }

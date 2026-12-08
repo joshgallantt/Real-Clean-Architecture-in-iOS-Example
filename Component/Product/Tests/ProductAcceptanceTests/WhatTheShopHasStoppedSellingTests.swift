@@ -15,7 +15,7 @@ struct WhatTheShopHasStoppedSellingTests {
     func notWhenBrowsing() async {
         let user = userOfAShopThatHasStoppedSellingSomething()
 
-        #expect(await user.browse().success?.map(\.title) == ["Still Sold", "Back Soon"])
+        #expect(await user.browse(page: 0, pageSize: 30).success?.map(\.title) == ["Still Sold", "Back Soon"])
     }
 
     @Test("The user opening a category does not find what the shop has stopped selling")
@@ -54,7 +54,7 @@ struct WhatTheShopHasStoppedSellingTests {
     func outOfStockIsNotGone() async {
         let user = userOfAShopThatHasStoppedSellingSomething()
 
-        let backSoon = await user.browse().success?.first { $0.title == "Back Soon" }
+        let backSoon = await user.browse(page: 0, pageSize: 30).success?.first { $0.title == "Back Soon" }
 
         #expect(backSoon?.availability == .outOfStock)
     }

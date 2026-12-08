@@ -10,17 +10,17 @@ import Product
 struct BagItemTests {
     @Test("A line is worth its price times how many")
     func lineTotal() {
-        #expect(item(1, quantity: 3, at: 4).lineTotal == usd(12))
+        #expect(item(1, quantity: 3, at: 4, added: Date()).lineTotal == usd(12))
     }
 
     @Test("One of something is worth its price")
     func lineTotalOfOne() {
-        #expect(item(1, at: 4.25).lineTotal == usd(4.25))
+        #expect(oneJustAdded(1, at: 4.25).lineTotal == usd(4.25))
     }
 
     @Test("A line is identified by its product")
     func identity() {
-        #expect(item(6, at: 1).id == pid(6))
+        #expect(oneJustAdded(6, at: 1).id == pid(6))
     }
 
     @Test("Changing how many keeps everything else")

@@ -8,7 +8,7 @@ import TrackingUI
 @Observable
 public final class SearchingViewModel {
     @ObservationIgnored public private(set) var inFlight: Task<Void, Never>?
-    private(set) var history = SearchHistory()
+    private(set) var history = SearchHistory(terms: [])
     private(set) var suggestions: [Product] = []
     private(set) var isSuggesting: Bool = false
 

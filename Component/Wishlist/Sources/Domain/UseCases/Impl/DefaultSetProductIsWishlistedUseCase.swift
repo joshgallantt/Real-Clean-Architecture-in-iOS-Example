@@ -1,3 +1,4 @@
+import Foundation
 public import Product
 public import Session
 
@@ -22,7 +23,7 @@ public struct DefaultSetProductIsWishlistedUseCase: SetProductIsWishlistedUseCas
 
         let wishlist = repository.wishlist
         let updated = isWishlisted
-            ? wishlist.adding(WishlistItem(productId: productId))
+            ? wishlist.adding(WishlistItem(productId: productId, dateAdded: Date()))
             : wishlist.removing(productId: productId)
 
         repository.save(updated)

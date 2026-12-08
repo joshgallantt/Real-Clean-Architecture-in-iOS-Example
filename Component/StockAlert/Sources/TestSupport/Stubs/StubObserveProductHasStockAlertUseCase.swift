@@ -6,7 +6,7 @@ public import StockAlert
 public final class StubObserveProductHasStockAlertUseCase: ObserveProductHasStockAlertUseCase {
     private let broadcast: MainBroadcast<Bool>
 
-    public init(_ isOn: Bool = false) {
+    public init(_ isOn: Bool) {
         broadcast = MainBroadcast(isOn)
     }
 

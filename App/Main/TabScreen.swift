@@ -58,6 +58,6 @@ struct TabScreen: View {
                 }
             }
         }
-        .snackbarHost(snackbarPresenter)
+        .snackbarHost(snackbarPresenter, aboveTabBar: 58)
     }
 }

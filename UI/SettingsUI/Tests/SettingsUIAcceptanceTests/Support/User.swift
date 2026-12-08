@@ -19,7 +19,7 @@ final class User {
         trackElementInteraction: SpyTrackElementInteractionUseCase()
     )
 
-    init(signedIn: Bool = false, settings: Settings = Settings()) {
+    init(signedIn: Bool, settings: Settings) {
         shop = MainBroadcast(FakeShopperSettings(settings: settings, signedIn: signedIn))
         setSetting = FakeSetSettingUseCaseThatKeeps(shopper: shop)
     }
@@ -33,12 +33,12 @@ final class User {
         screen.didToggle(key, to: isOn, in: .screen("settings"))
     }
 
-    func signIn(settings: Settings = Settings()) async {
+    func signIn(settings: Settings) async {
         shop.send(FakeShopperSettings(settings: settings, signedIn: true))
         await seesWhatIsOffered()
     }
 
-    func signOut(settings: Settings = Settings()) async {
+    func signOut(settings: Settings) async {
         shop.send(FakeShopperSettings(settings: settings, signedIn: false))
         await seesWhatIsOffered()
     }

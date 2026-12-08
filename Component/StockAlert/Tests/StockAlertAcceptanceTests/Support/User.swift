@@ -1,4 +1,5 @@
 import Broadcast
+import Foundation
 import Product
 import ProductTestSupport
 import Session
@@ -13,7 +14,7 @@ final class User {
     private let store: InMemoryStockAlertStore
     private var bellsWatched: [ProductID] = []
 
-    private(set) var stockAlerts = StockAlerts()
+    private(set) var stockAlerts = StockAlerts(items: [])
     private(set) var bellIsOn: [ProductID: Bool] = [:]
 
     let shop: FakeLookUpProductsUseCase
@@ -134,9 +135,9 @@ extension Result where Success == Void, Failure: Equatable {
 }
 
 func inStock(_ id: Int) -> OnTheShelf {
-    OnTheShelf(product: .fixture(id: id, availability: .inStock(remaining: 5)))
+    OnTheShelf(product: .fixture(id: id, price: 9.99, category: "beauty", availability: .inStock(remaining: 5)))
 }
 
 func soldOut(_ id: Int) -> OnTheShelf {
-    OnTheShelf(product: .fixture(id: id, availability: .outOfStock))
+    OnTheShelf(product: .soldOut(id: id))
 }

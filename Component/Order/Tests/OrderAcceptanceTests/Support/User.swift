@@ -16,7 +16,7 @@ final class User {
     private let di: OrderDI
     private let store: InMemoryOrderStore
 
-    private(set) var orders = Orders()
+    private(set) var orders = Orders([])
 
     convenience init() {
         self.init(keepingIn: InMemoryOrderStore(), session: Self.session(forUserId: 1), theShopTakesPayment: .succeeds)
@@ -94,6 +94,6 @@ final class User {
     }
 }
 
-func item(_ id: Int, quantity: Int = 1, at price: Decimal) -> OrderLine {
+func item(_ id: Int, quantity: Int,at price: Decimal) -> OrderLine {
     OrderLine(productId: pid(id), quantity: quantity, pricePaid: usd(price))
 }

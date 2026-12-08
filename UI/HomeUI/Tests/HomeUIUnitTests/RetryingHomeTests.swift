@@ -33,7 +33,7 @@ struct RetryingHomeTests {
 
     @Test("Trying again keeps saying what went wrong until the shop answers")
     func retryingKeepsTheErrorUntilAnswered() async {
-        let carousel = HomeCarousel(category: .beauty, products: products(1...5, category: "beauty"))
+        let carousel = HomeCarousel(category: .beauty, products: products(1...5, category: "beauty", availability: .inStock(remaining: 10)))
         let viewModel = await makeViewModelThatFailedToDraw()
 
         viewModel.didTapRetry(in: context)

@@ -9,12 +9,12 @@ public struct UserDefaultsOrderStore: OrderStore {
     public init() {}
 
     public func getOrders(for owner: UserID?) -> Orders {
-        guard let owner, let data = UserDefaults.standard.data(forKey: OrdersKey(for: owner).name) else { return Orders() }
+        guard let owner, let data = UserDefaults.standard.data(forKey: OrdersKey(for: owner).name) else { return Orders([]) }
         do {
             return try StoredOrders(data: data).orders
         } catch {
             log.fault("The orders on this device could not be read: \(String(describing: error), privacy: .public)")
-            return Orders()
+            return Orders([])
         }
     }
 

@@ -7,7 +7,7 @@ import Settings
 struct TurningAToggleTests {
     @Test("The user who turns a toggle has it written through immediately — no separate save step")
     func togglingWritesThroughImmediately() async {
-        let user = User()
+        let user = User(signedIn: false, settings: Settings([:]))
         await user.opensScreen()
 
         user.toggles(.pushNotifications, to: true)
@@ -18,7 +18,7 @@ struct TurningAToggleTests {
 
     @Test("The user who turns one toggle leaves every other row exactly as it was")
     func togglingOneLeavesTheRest() async {
-        let user = User(signedIn: true)
+        let user = User(signedIn: true, settings: Settings([:]))
         await user.opensScreen()
         let others = SettingKey.allCases.filter { $0 != .bagChangesSection }
         let before = others.map { user.isOn($0) }

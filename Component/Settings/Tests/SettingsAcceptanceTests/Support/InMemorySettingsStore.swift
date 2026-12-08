@@ -7,7 +7,7 @@ final class InMemorySettingsStore: SettingsStore {
     private var kept: [String: Settings] = [:]
 
     func getSettings(for session: Session) -> Settings {
-        guard let settings = kept[SettingsKey(for: session).name] else { return Settings() }
+        guard let settings = kept[SettingsKey(for: session).name] else { return Settings([:]) }
         return settings
     }
 

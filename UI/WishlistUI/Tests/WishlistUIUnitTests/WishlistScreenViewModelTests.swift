@@ -17,9 +17,9 @@ struct WishlistScreenViewModelTests {
     @Test("A guest is not shown as signed in")
     func guestIsNotAuthenticated() {
         let viewModel = WishlistScreenViewModel(
-            observeSession: SpyObserveSessionUseCase(),
+            observeSession: SpyObserveSessionUseCase(.guest),
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: SpyAuthPresenting(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
@@ -34,7 +34,7 @@ struct WishlistScreenViewModelTests {
         let viewModel = WishlistScreenViewModel(
             observeSession: SpyObserveSessionUseCase(initial: .authenticated(.fixture())),
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: SpyAuthPresenting(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
@@ -47,11 +47,11 @@ struct WishlistScreenViewModelTests {
 
     @Test("Signing in after arriving is picked up too")
     func signingInLaterIsPickedUp() async {
-        let observeSession = SpyObserveSessionUseCase()
+        let observeSession = SpyObserveSessionUseCase(.guest)
         let viewModel = WishlistScreenViewModel(
             observeSession: observeSession,
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: SpyAuthPresenting(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
@@ -69,7 +69,7 @@ struct WishlistScreenViewModelTests {
         let viewModel = WishlistScreenViewModel(
             observeSession: observeSession,
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: SpyAuthPresenting(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
@@ -84,11 +84,11 @@ struct WishlistScreenViewModelTests {
 
     @Test("Appearing subscribes to session changes only once, however often it happens")
     func subscribesOnce() {
-        let observeSession = SpyObserveSessionUseCase()
+        let observeSession = SpyObserveSessionUseCase(.guest)
         let viewModel = WishlistScreenViewModel(
             observeSession: observeSession,
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
-            authPresenter: SpyAuthPresenting(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )
@@ -104,7 +104,7 @@ struct WishlistScreenViewModelTests {
         WishlistScreenViewModel(
             observeSession: SpyObserveSessionUseCase(initial: .authenticated(.fixture())),
             observeSetting: settings,
-            authPresenter: SpyAuthPresenting(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase()
         )

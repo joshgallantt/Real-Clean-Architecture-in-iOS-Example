@@ -2,9 +2,6 @@ import Foundation
 import Testing
 @testable import Settings
 
-/// The one place the sign-in rule is stated. `SetSettingUseCase` refuses what these leave out and
-/// `ObserveOfferedSettingsUseCase` publishes what they return, so what a shopper is offered and
-/// what they are allowed cannot drift apart.
 @Suite("The settings a shopper is offered")
 struct OfferedSettingsTests {
     @Test("A guest is offered every setting that does not need an account", arguments: SettingKey.allCases)
@@ -19,7 +16,7 @@ struct OfferedSettingsTests {
 
     @Test("Each one carries the value the shopper's settings hold", arguments: SettingKey.allCases)
     func eachCarriesItsValue(_ key: SettingKey) {
-        let flipped = Settings().setting(key, to: !Settings().value(for: key))
+        let flipped = Settings([:]).setting(key, to: !Settings([:]).value(for: key))
 
         let offered = Setting.offered(from: flipped, signedIn: true)
 
@@ -31,7 +28,7 @@ struct OfferedSettingsTests {
 
     @Test("A guest is not handed a value for a setting they are not offered", arguments: SettingKey.allCases)
     func aGuestIsHandedNoFavorites(_ key: SettingKey) {
-        let offered = Setting.offered(from: Settings(), signedIn: false)
+        let offered = Setting.offered(from: Settings([:]), signedIn: false)
 
         #expect(offered.contains { $0.key == key } == !key.requiresAuthentication)
     }

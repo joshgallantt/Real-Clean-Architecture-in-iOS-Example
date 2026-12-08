@@ -20,7 +20,7 @@ import SnackbarUI
 @MainActor
 final class User {
     let orders = FakeOrderRepository()
-    let bag = FakeBagRepository()
+    let bag = FakeBagRepository(bag: Bag(items: []))
     let till = SpyPaymentService()
     let shop = FakeLookUpProductsUseCase()
     let snackbars = SpySnackbarPresenting()
@@ -29,7 +29,7 @@ final class User {
 
     private(set) var confirmed: [Order] = []
 
-    private var shopSaid = Bag().checked(against: [], asked: [])
+    private var shopSaid = Bag(items: []).checked(against: [], asked: [])
 
     var isSignedIn: Bool {
         get { sessions.session != .guest }
@@ -86,10 +86,10 @@ final class User {
         bag.bag.checked(against: shopSaid.products, asked: shopSaid.asked).bag
     }
 
-    func putInBag(_ id: Int, quantity: Int = 1, at price: Decimal) {
+    func putInBag(_ id: Int, quantity: Int, at price: Decimal) {
         bag.save(
             bag.bag.setting(
-                BagItem(productId: pid(id), quantity: quantity, lastKnownPrice: usd(price))
+                BagItem(productId: pid(id), quantity: quantity, lastKnownPrice: usd(price), dateAdded: Date())
             )
         )
     }

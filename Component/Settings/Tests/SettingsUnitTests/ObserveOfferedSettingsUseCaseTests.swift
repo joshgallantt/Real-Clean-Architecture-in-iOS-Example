@@ -17,7 +17,7 @@ struct ObserveOfferedSettingsUseCaseTests {
     @Test("A guest is published the settings they are offered, with the values they hold")
     func aGuestIsPublishedWhatTheyAreOffered() async throws {
         let settings = StubSettingsRepository(Settings([.pushNotifications: true]))
-        var published = makeUseCase(settings: settings, session: SpyObserveSessionUseCase())
+        var published = makeUseCase(settings: settings, session: SpyObserveSessionUseCase(.guest))
             .callAsFunction()
             .makeAsyncIterator()
 
@@ -32,7 +32,7 @@ struct ObserveOfferedSettingsUseCaseTests {
 
     @Test("A signed-in shopper is published all of them")
     func aSignedInShopperIsPublishedAllOfThem() async throws {
-        var published = makeUseCase(settings: StubSettingsRepository(), session: SpyObserveSessionUseCase(.shopper))
+        var published = makeUseCase(settings: StubSettingsRepository(Settings([:])), session: SpyObserveSessionUseCase(.shopper))
             .callAsFunction()
             .makeAsyncIterator()
 
@@ -43,8 +43,8 @@ struct ObserveOfferedSettingsUseCaseTests {
 
     @Test("It publishes again the moment a setting changes")
     func republishesWhenASettingChanges() async throws {
-        let settings = StubSettingsRepository()
-        var published = makeUseCase(settings: settings, session: SpyObserveSessionUseCase())
+        let settings = StubSettingsRepository(Settings([:]))
+        var published = makeUseCase(settings: settings, session: SpyObserveSessionUseCase(.guest))
             .callAsFunction()
             .makeAsyncIterator()
         let first = try #require(await published.next())
@@ -58,8 +58,8 @@ struct ObserveOfferedSettingsUseCaseTests {
 
     @Test("It publishes again the moment the shopper signs in, and again when they sign out")
     func republishesWhenTheSessionChanges() async throws {
-        let session = SpyObserveSessionUseCase()
-        var published = makeUseCase(settings: StubSettingsRepository(), session: session)
+        let session = SpyObserveSessionUseCase(.guest)
+        var published = makeUseCase(settings: StubSettingsRepository(Settings([:])), session: session)
             .callAsFunction()
             .makeAsyncIterator()
         let first = try #require(await published.next())

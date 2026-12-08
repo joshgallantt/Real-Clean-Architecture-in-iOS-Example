@@ -12,12 +12,9 @@ actor FakeCatalog: HTTPClient {
     private let categories: [CategoryPayload]
     private var trouble: Trouble?
 
-    init(
-        items: [CatalogItem] = CatalogItem.sampleCatalog,
-        categories: [CategoryPayload] = CategoryPayload.sampleCategories
-    ) {
+    init(items: [CatalogItem]) {
         self.items = items
-        self.categories = categories
+        self.categories = CategoryPayload.sampleCategories
     }
 
     func goOffline() { runInto(.noSignal) }

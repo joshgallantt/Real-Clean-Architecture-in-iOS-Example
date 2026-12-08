@@ -18,9 +18,9 @@ final class User {
 
     let shop: FakeLookUpProductsUseCase
 
-    private(set) var bag = Bag()
+    private(set) var bag = Bag(items: [])
 
-    private(set) var shown = Bag().checked(against: [], asked: [])
+    private(set) var shown = Bag(items: []).checked(against: [], asked: [])
 
     convenience init() {
         self.init(keepingIn: InMemoryBagStore(keeping: [:]), session: .guest)
@@ -51,7 +51,12 @@ final class User {
     func choose(productId: Int, atPrice price: Decimal) async {
         await seesTheBag()
         di.setBagItemUseCase(
-            BagItem(productId: pid(productId), quantity: bag.quantity(of: pid(productId)) + 1, lastKnownPrice: usd(price))
+            BagItem(
+                productId: pid(productId),
+                quantity: bag.quantity(of: pid(productId)) + 1,
+                lastKnownPrice: usd(price),
+                dateAdded: Date()
+            )
         )
         await seesTheBag()
     }
@@ -135,11 +140,11 @@ final class User {
     }
 }
 
-func shopSells(_ id: Int, at price: Decimal, remaining: Int = 10) -> OnTheShelf {
+func shopSells(_ id: Int, at price: Decimal, remaining: Int) -> OnTheShelf {
     OnTheShelf(product: product(id, price: price, availability: .inStock(remaining: remaining)))
 }
 
-func shopHasSoldOutOf(_ id: Int, at price: Decimal = 1) -> OnTheShelf {
+func shopHasSoldOutOf(_ id: Int, at price: Decimal) -> OnTheShelf {
     OnTheShelf(product: product(id, price: price, availability: .outOfStock))
 }
 

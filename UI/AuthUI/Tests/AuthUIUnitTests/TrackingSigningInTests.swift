@@ -26,7 +26,7 @@ struct TrackingSigningInTests {
             prompt: nil,
             loginUseCase: login,
             createAccountUseCase: createAccount,
-            checkSession: StubCheckSessionUseCase(),
+            checkSession: StubCheckSessionUseCase(.guest),
             trackElementView: views,
             trackElementInteraction: taps,
             trackEvent: reported,

@@ -13,8 +13,8 @@ import Home
 @Suite("The home screen")
 struct HomeScreenViewModelTests {
     private func makeViewModel(
-        drawHomeFeed: SpyDrawHomeFeedUseCase = SpyDrawHomeFeedUseCase(),
-        navigation: SpyHomeNavigation = SpyHomeNavigation()
+        drawHomeFeed: SpyDrawHomeFeedUseCase,
+        navigation: SpyHomeNavigation
     ) -> HomeScreenViewModel {
         HomeScreenViewModel(
             drawHomeFeed: drawHomeFeed,
@@ -27,15 +27,15 @@ struct HomeScreenViewModelTests {
 
     @Test("Before anything is asked of the shop, Home is loading")
     func startsLoading() {
-        #expect(makeViewModel().state == .loading)
+        #expect(makeViewModel(drawHomeFeed: SpyDrawHomeFeedUseCase(), navigation: SpyHomeNavigation()).state == .loading)
     }
 
     @Test("Appearing shows what the draw succeeded with")
     func appearingShowsWhatWasDrawn() async {
         let drawHomeFeed = SpyDrawHomeFeedUseCase()
-        let carousel = HomeCarousel(category: .beauty, products: products(1...6, category: "beauty"))
+        let carousel = HomeCarousel(category: .beauty, products: products(1...6, category: "beauty", availability: .inStock(remaining: 10)))
         drawHomeFeed.result = .success(HomeFeed(carousels: [carousel])!)
-        let viewModel = makeViewModel(drawHomeFeed: drawHomeFeed)
+        let viewModel = makeViewModel(drawHomeFeed: drawHomeFeed, navigation: SpyHomeNavigation())
 
         await viewModel.onAppear()
 
@@ -46,7 +46,7 @@ struct HomeScreenViewModelTests {
     func appearingWhenTheDrawFailsShowsError() async {
         let drawHomeFeed = SpyDrawHomeFeedUseCase()
         drawHomeFeed.result = .failure(.unavailable)
-        let viewModel = makeViewModel(drawHomeFeed: drawHomeFeed)
+        let viewModel = makeViewModel(drawHomeFeed: drawHomeFeed, navigation: SpyHomeNavigation())
 
         await viewModel.onAppear()
 
@@ -56,9 +56,9 @@ struct HomeScreenViewModelTests {
     @Test("Appearing again once something has already loaded asks nothing more")
     func appearingAgainOnceLoadedAsksNothingMore() async {
         let drawHomeFeed = SpyDrawHomeFeedUseCase()
-        let carousel = HomeCarousel(category: .beauty, products: products(1...5, category: "beauty"))
+        let carousel = HomeCarousel(category: .beauty, products: products(1...5, category: "beauty", availability: .inStock(remaining: 10)))
         drawHomeFeed.result = .success(HomeFeed(carousels: [carousel])!)
-        let viewModel = makeViewModel(drawHomeFeed: drawHomeFeed)
+        let viewModel = makeViewModel(drawHomeFeed: drawHomeFeed, navigation: SpyHomeNavigation())
         await viewModel.onAppear()
 
         await viewModel.onAppear()
@@ -66,13 +66,11 @@ struct HomeScreenViewModelTests {
         #expect(drawHomeFeed.callCount == 1)
     }
 
-    /// Only a loaded Home is settled. Coming back to one that had nothing to draw asks again, which
-    /// is what having no `hasDrawnTheFeed` flag to consult amounts to.
     @Test("Appearing again after Home had nothing to draw asks the shop again")
     func appearingAgainAfterNothingToDrawAsksAgain() async {
         let drawHomeFeed = SpyDrawHomeFeedUseCase()
         drawHomeFeed.result = .failure(.unavailable)
-        let viewModel = makeViewModel(drawHomeFeed: drawHomeFeed)
+        let viewModel = makeViewModel(drawHomeFeed: drawHomeFeed, navigation: SpyHomeNavigation())
         await viewModel.onAppear()
 
         await viewModel.onAppear()
@@ -84,9 +82,9 @@ struct HomeScreenViewModelTests {
     func retryingAsksAgainAndShowsWhatSucceeds() async {
         let drawHomeFeed = SpyDrawHomeFeedUseCase()
         drawHomeFeed.result = .failure(.unavailable)
-        let viewModel = makeViewModel(drawHomeFeed: drawHomeFeed)
+        let viewModel = makeViewModel(drawHomeFeed: drawHomeFeed, navigation: SpyHomeNavigation())
         await viewModel.onAppear()
-        let carousel = HomeCarousel(category: .beauty, products: products(1...5, category: "beauty"))
+        let carousel = HomeCarousel(category: .beauty, products: products(1...5, category: "beauty", availability: .inStock(remaining: 10)))
         drawHomeFeed.result = .success(HomeFeed(carousels: [carousel])!)
 
         viewModel.didTapRetry(in: TrackingContext.screen(HomeTrackingPlan.screen))
@@ -99,8 +97,8 @@ struct HomeScreenViewModelTests {
     @Test("Selecting a product opens its details")
     func selectingAProductOpensItsDetails() async {
         let navigation = SpyHomeNavigation()
-        let viewModel = makeViewModel(navigation: navigation)
-        let product = Product.fixture(id: 1)
+        let viewModel = makeViewModel(drawHomeFeed: SpyDrawHomeFeedUseCase(), navigation: navigation)
+        let product = Product.ordinary(id: 1)
         let carousel = HomeCarousel(category: .beauty, products: [product])
 
         viewModel.didSelect(product, in: .list(HomeTrackingPlan.screen, HomeTrackingPlan.list(carousel), index: 0))
@@ -111,8 +109,8 @@ struct HomeScreenViewModelTests {
     @Test("Tapping View All opens that category's own results")
     func tappingViewAllOpensThatCategorysOwnResults() async {
         let navigation = SpyHomeNavigation()
-        let viewModel = makeViewModel(navigation: navigation)
-        let carousel = HomeCarousel(category: .fragrances, products: products(101...105, category: "fragrances"))
+        let viewModel = makeViewModel(drawHomeFeed: SpyDrawHomeFeedUseCase(), navigation: navigation)
+        let carousel = HomeCarousel(category: .fragrances, products: products(101...105, category: "fragrances", availability: .inStock(remaining: 10)))
 
         viewModel.didTapViewAll(for: carousel, in: TrackingContext.screen(HomeTrackingPlan.screen))
 

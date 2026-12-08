@@ -5,7 +5,7 @@ public import Session
 public final class StubCheckSessionUseCase: CheckSessionUseCase {
     public let sessions: MainBroadcast<Session>
 
-    public init(_ session: Session = .guest) {
+    public init(_ session: Session) {
         self.sessions = MainBroadcast(session)
     }
 

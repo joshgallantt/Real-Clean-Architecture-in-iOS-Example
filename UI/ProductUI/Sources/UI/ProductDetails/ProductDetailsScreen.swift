@@ -10,17 +10,13 @@ public struct ProductDetailsScreen: View {
     private let actionButton: (Product) -> AnyView
     private let wishlistButton: AnyView
 
-    /// Martin, *Clean Architecture* (2017), Ch. 11 — Dependency Inversion Principle: a way to buy
-    /// this that the screen cannot name. `Component/Order` and its buttons live outside this
-    /// package, so the app layer passes one in already built and `ProductUI` stays unaware there is
-    /// an order domain at all — the same arrangement that keeps it unaware of the wishlist.
     private let buyNowButton: (Product) -> AnyView
 
     public init(
         viewModel: @autoclosure @escaping () -> ProductDetailsViewModel,
-        actionButton: @escaping (Product) -> AnyView = { _ in AnyView(EmptyView()) },
-        wishlistButton: AnyView = AnyView(EmptyView()),
-        buyNowButton: @escaping (Product) -> AnyView = { _ in AnyView(EmptyView()) }
+        actionButton: @escaping (Product) -> AnyView,
+        wishlistButton: AnyView,
+        buyNowButton: @escaping (Product) -> AnyView
     ) {
         self._viewModel = State(wrappedValue: viewModel())
         self.actionButton = actionButton
@@ -75,9 +71,6 @@ public struct ProductDetailsScreen: View {
 
             actionButton(product)
 
-            /// Under Add to Bag rather than instead of it. The two are different intentions — one
-            /// is "I am still shopping" and the other is "I am done" — and only the shop can say
-            /// whether this is buyable, which is what `actionButton` has already decided.
             if product.availability.isAvailable {
                 buyNowButton(product)
             }
@@ -89,9 +82,6 @@ public struct ProductDetailsScreen: View {
         .padding()
     }
 
-    /// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: the wording is
-    /// a presentation decision; which of the two states it is in is the domain's, and is read
-    /// rather than re-derived.
     private func availabilityText(_ availability: Availability) -> String {
         switch availability {
         case .inStock: "In stock"

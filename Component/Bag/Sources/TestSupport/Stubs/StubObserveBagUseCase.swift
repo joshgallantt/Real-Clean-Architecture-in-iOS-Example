@@ -5,7 +5,7 @@ import Broadcast
 public final class StubObserveBagUseCase: ObserveBagUseCase {
     private let broadcast: MainBroadcast<Bag>
 
-    public init(_ bag: Bag = Bag()) {
+    public init(_ bag: Bag) {
         broadcast = MainBroadcast(bag)
     }
 

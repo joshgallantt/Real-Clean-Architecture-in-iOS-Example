@@ -39,7 +39,7 @@ struct WhatCountsAsACarouselTests {
     func outOfStockStillAppears() async {
         let user = User()
         var items = products(1...5, category: "beauty")
-        items[0] = Product.fixture(id: 1, category: "beauty", availability: .outOfStock)
+        items[0] = Product.soldOut(id: 1)
         user.sells(.beauty, items)
 
         await user.opensHome()

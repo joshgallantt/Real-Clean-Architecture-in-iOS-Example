@@ -13,7 +13,7 @@ struct AChangeIsToldOnceTests {
     func lookingKeepsNothing() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 9.99)
-        user.theShopNowSells(shopSells(1, at: 12.99))
+        user.theShopNowSells(shopSells(1, at: 12.99, remaining: 10))
 
         await user.looks()
 
@@ -24,7 +24,7 @@ struct AChangeIsToldOnceTests {
     func stillToldUntilTheyLeave() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 9.99)
-        user.theShopNowSells(shopSells(1, at: 12.99))
+        user.theShopNowSells(shopSells(1, at: 12.99, remaining: 10))
         await user.looks()
 
         await user.looks()
@@ -36,7 +36,7 @@ struct AChangeIsToldOnceTests {
     func leavingKeepsWhatTheySaw() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 9.99)
-        user.theShopNowSells(shopSells(1, at: 12.99))
+        user.theShopNowSells(shopSells(1, at: 12.99, remaining: 10))
         await user.visits()
 
         await user.looks()
@@ -51,7 +51,7 @@ struct AChangeIsToldOnceTests {
         let user = User()
         await user.choose(productId: 1, atPrice: 10)
         await user.choose(productId: 2, atPrice: 20)
-        user.theShopNowSells(shopHasSoldOutOf(1), shopSells(2, at: 20))
+        user.theShopNowSells(shopHasSoldOutOf(1, at: 1), shopSells(2, at: 20, remaining: 10))
         await user.visits()
 
         await user.looks()
@@ -77,8 +77,8 @@ struct AChangeIsToldOnceTests {
         let user = User()
         await user.choose(productId: 1, atPrice: 10)
 
-        user.theShopNowSells(shopSells(1, at: 12))
-        user.theShopNowSells(shopSells(1, at: 15))
+        user.theShopNowSells(shopSells(1, at: 12, remaining: 10))
+        user.theShopNowSells(shopSells(1, at: 15, remaining: 10))
         await user.looks()
 
         #expect(user.shown.changes == [.priceWentUp(productId: pid(1), from: usd(10), to: usd(15))])
@@ -89,10 +89,10 @@ struct AChangeIsToldOnceTests {
     func movedAgainBeforeLeaving() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 10)
-        user.theShopNowSells(shopSells(1, at: 12))
+        user.theShopNowSells(shopSells(1, at: 12, remaining: 10))
         await user.looks()
 
-        user.theShopNowSells(shopSells(1, at: 15))
+        user.theShopNowSells(shopSells(1, at: 15, remaining: 10))
         await user.looks()
 
         #expect(user.shown.changes == [.priceWentUp(productId: pid(1), from: usd(10), to: usd(15))])
@@ -102,10 +102,10 @@ struct AChangeIsToldOnceTests {
     func moveAndMoveBack() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 10)
-        user.theShopNowSells(shopSells(1, at: 12))
+        user.theShopNowSells(shopSells(1, at: 12, remaining: 10))
         await user.looks()
 
-        user.theShopNowSells(shopSells(1, at: 10))
+        user.theShopNowSells(shopSells(1, at: 10, remaining: 10))
         await user.looks()
 
         #expect(user.shown.changes.isEmpty)
@@ -116,10 +116,10 @@ struct AChangeIsToldOnceTests {
     func nextMoveStartsFromWhatTheySaw() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 10)
-        user.theShopNowSells(shopSells(1, at: 12))
+        user.theShopNowSells(shopSells(1, at: 12, remaining: 10))
         await user.visits()
 
-        user.theShopNowSells(shopSells(1, at: 15))
+        user.theShopNowSells(shopSells(1, at: 15, remaining: 10))
         await user.looks()
 
         #expect(user.shown.changes == [.priceWentUp(productId: pid(1), from: usd(12), to: usd(15))])
@@ -129,7 +129,7 @@ struct AChangeIsToldOnceTests {
     func aVisitThatNeverReachedTheShop() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 10)
-        user.theShopNowSells(shopSells(1, at: 12))
+        user.theShopNowSells(shopSells(1, at: 12, remaining: 10))
 
         await user.looksWhileTheShopCannotBeReached()
         await user.leaves()
@@ -143,10 +143,10 @@ struct AChangeIsToldOnceTests {
     func soldOutAndBackBeforeLeaving() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 10)
-        user.theShopNowSells(shopHasSoldOutOf(1))
+        user.theShopNowSells(shopHasSoldOutOf(1, at: 1))
         await user.looks()
 
-        user.theShopNowSells(shopSells(1, at: 10))
+        user.theShopNowSells(shopSells(1, at: 10, remaining: 10))
         await user.looks()
 
         #expect(user.shown.changes.isEmpty)
@@ -157,11 +157,11 @@ struct AChangeIsToldOnceTests {
     func closingTheAppIsNotLeaving() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 9.99)
-        user.theShopNowSells(shopSells(1, at: 12.99))
+        user.theShopNowSells(shopSells(1, at: 12.99, remaining: 10))
         await user.looks()
 
         let returning = await user.leaveAndComeBack()
-        returning.theShopNowSells(shopSells(1, at: 12.99))
+        returning.theShopNowSells(shopSells(1, at: 12.99, remaining: 10))
         await returning.looks()
 
         #expect(returning.shown.changes == [.priceWentUp(productId: pid(1), from: usd(9.99), to: usd(12.99))])
@@ -171,11 +171,11 @@ struct AChangeIsToldOnceTests {
     func whatTheySawSurvivesLeaving() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 9.99)
-        user.theShopNowSells(shopSells(1, at: 12.99))
+        user.theShopNowSells(shopSells(1, at: 12.99, remaining: 10))
         await user.visits()
 
         let returning = await user.leaveAndComeBack()
-        returning.theShopNowSells(shopSells(1, at: 12.99))
+        returning.theShopNowSells(shopSells(1, at: 12.99, remaining: 10))
         await returning.looks()
 
         #expect(returning.bag.total == usd(12.99))

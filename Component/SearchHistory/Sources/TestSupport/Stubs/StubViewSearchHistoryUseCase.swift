@@ -5,7 +5,7 @@ public import SearchHistory
 public final class StubViewSearchHistoryUseCase: ViewSearchHistoryUseCase {
     public init() {}
 
-    public var history = SearchHistory()
+    public var history = SearchHistory(terms: [])
 
     public func callAsFunction() -> SearchHistory { history }
 }

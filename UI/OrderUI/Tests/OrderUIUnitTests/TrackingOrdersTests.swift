@@ -18,9 +18,6 @@ import TrackingTestSupport
 
 @MainActor
 @Suite("What ordering tells the shop")
-/// A checkout is reported when it starts and a purchase only once there is an order: a payment
-/// that was declined is a checkout that went nowhere, not a sale. Both are about the lines being
-/// paid for, at the price being paid, wherever the button can name the product.
 struct TrackingOrdersTests {
     private let screens = SpyTrackScreenViewUseCase()
     private let views = SpyTrackElementViewUseCase()
@@ -44,8 +41,6 @@ struct TrackingOrdersTests {
         )
     }
 
-    /// `items` is the bag as the bag screen is drawing it, and `products` is what that screen can
-    /// name when it is asked — both as the app hands them over.
     private func checkout(
         _ items: [BagItem],
         products: @escaping @MainActor () -> [ProductID: Product],
@@ -56,7 +51,7 @@ struct TrackingOrdersTests {
             bag: { bag },
             placeOrder: placeOrder,
             setBagItem: setBagItem,
-            authPresenter: SpyAuthPresenting(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             snackbarPresenter: SpySnackbarPresenting(),
             confirm: { _, _ in },
             products: products,
@@ -66,19 +61,16 @@ struct TrackingOrdersTests {
         )
     }
 
-    /// An order whose id the test can name, so the event that carries it can be compared whole.
     private func placedOrder(_ id: String, lines: [OrderLine]) -> Order {
-        Order(id: OrderID(rawValue: id), lines: lines, paymentReference: PaymentReference(rawValue: "ref"))
+        Order(id: OrderID(rawValue: id), lines: lines, placedAt: Date(), paymentReference: PaymentReference(rawValue: "ref"))
     }
-
-    // MARK: - Buy Now
 
     @Test("Buying now is the tap, a checkout of that one product, then the purchase with the order's own id")
     func buyNowSucceeds() async {
-        let product = Product.fixture(id: 1, price: 24.50)
+        let product = Product.stocked(id: 1, price: 24.50)
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .success(placedOrder("A1B2", lines: [OrderLine(productId: pid(1), quantity: 1, pricePaid: usd(24.50))]))
-        let viewModel = buyNow(product, placeOrder: placeOrder, auth: SpyAuthPresenting())
+        let viewModel = buyNow(product, placeOrder: placeOrder, auth: SpyAuthPresenting(onSignIn: {}))
 
         viewModel.didTap(in: onTheProductPage)
         await viewModel.settle()
@@ -93,13 +85,13 @@ struct TrackingOrdersTests {
 
     @Test("The purchase is what the order holds of this product, at the price the order says was paid")
     func buyNowReportsWhatTheOrderHolds() async {
-        let product = Product.fixture(id: 1, price: 24.50)
+        let product = Product.stocked(id: 1, price: 24.50)
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .success(placedOrder("A1B2", lines: [
             OrderLine(productId: pid(1), quantity: 2, pricePaid: usd(20)),
             OrderLine(productId: pid(9), quantity: 1, pricePaid: usd(5))
         ]))
-        let viewModel = buyNow(product, placeOrder: placeOrder, auth: SpyAuthPresenting())
+        let viewModel = buyNow(product, placeOrder: placeOrder, auth: SpyAuthPresenting(onSignIn: {}))
 
         viewModel.didTap(in: onTheProductPage)
         await viewModel.settle()
@@ -112,10 +104,10 @@ struct TrackingOrdersTests {
 
     @Test("An order holding none of this product is not reported as its purchase")
     func buyNowCannotNameAnotherProduct() async {
-        let product = Product.fixture(id: 1)
+        let product = Product.ordinary(id: 1)
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .success(placedOrder("A1B2", lines: [OrderLine(productId: pid(9), quantity: 1, pricePaid: usd(5))]))
-        let viewModel = buyNow(product, placeOrder: placeOrder, auth: SpyAuthPresenting())
+        let viewModel = buyNow(product, placeOrder: placeOrder, auth: SpyAuthPresenting(onSignIn: {}))
 
         viewModel.didTap(in: onTheProductPage)
         await viewModel.settle()
@@ -127,12 +119,12 @@ struct TrackingOrdersTests {
     func buyNowDeclined() async {
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .failure(.paymentDeclined)
-        let viewModel = buyNow(.fixture(id: 1), placeOrder: placeOrder, auth: SpyAuthPresenting())
+        let viewModel = buyNow(.ordinary(id: 1), placeOrder: placeOrder, auth: SpyAuthPresenting(onSignIn: {}))
 
         viewModel.didTap(in: onTheProductPage)
         await viewModel.settle()
 
-        let item = TrackedProduct.item(.fixture(id: 1))
+        let item = TrackedProduct.item(.ordinary(id: 1))
         #expect(reported.events == [TrackingEvent(name: .checkoutStarted, context: onTheProductPage, items: [item], properties: [:])])
         #expect(views.events == [TrackingEvent(name: .elementViewed, context: onTheProductPage, items: [item], properties: ["element": "payment_declined"])])
     }
@@ -144,12 +136,12 @@ struct TrackingOrdersTests {
         placeOrder.result = .failure(.unauthenticated)
         let auth = SpyAuthPresenting(onSignIn: { placeOrder.result = .success(order) })
         auth.signsIn = true
-        let viewModel = buyNow(.fixture(id: 1, price: 9.99), placeOrder: placeOrder, auth: auth)
+        let viewModel = buyNow(.stocked(id: 1, price: 9.99), placeOrder: placeOrder, auth: auth)
 
         viewModel.didTap(in: onTheProductPage)
         await viewModel.settle()
 
-        let item = TrackedProduct.item(.fixture(id: 1, price: 9.99))
+        let item = TrackedProduct.item(.stocked(id: 1, price: 9.99))
         #expect(taps.events.count == 1)
         #expect(reported.events == [
             TrackingEvent(name: .checkoutStarted, context: onTheProductPage, items: [item], properties: [:]),
@@ -158,12 +150,9 @@ struct TrackingOrdersTests {
         #expect(auth.screens == ["product_details"])
     }
 
-    // MARK: - Checking out
-
     @Test("Checking out reports the bag's lines as the bag keeps them, at the price being paid and not today's, then the purchase with the order's own id")
     func checkoutSucceeds() async {
-        let lipstick = Product.fixture(id: 1, price: 12)
-        /// The bag keeps its newest line first, so each line says when it went in.
+        let lipstick = Product.stocked(id: 1, price: 12)
         let lines = [
             BagItem(productId: pid(1), quantity: 2, lastKnownPrice: usd(9.99), dateAdded: Date(timeIntervalSince1970: 2)),
             BagItem(productId: pid(4), quantity: 1, lastKnownPrice: usd(5), dateAdded: Date(timeIntervalSince1970: 1))
@@ -171,14 +160,14 @@ struct TrackingOrdersTests {
         let order = placedOrder("A1B2", lines: lines.map { OrderLine(productId: $0.productId, quantity: $0.quantity, pricePaid: $0.lastKnownPrice) })
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .success(order)
-        let viewModel = checkout(lines, products: { [pid(1): lipstick, pid(4): .fixture(id: 4)] }, placeOrder: placeOrder)
+        let viewModel = checkout(lines, products: { [pid(1): lipstick, pid(4): .ordinary(id: 4)] }, placeOrder: placeOrder)
 
         viewModel.didTap(in: inTheBag)
         await viewModel.settle()
 
         let items = [
             TrackedProduct.item(lipstick, price: usd(9.99), quantity: 2),
-            TrackedProduct.item(.fixture(id: 4), price: usd(5), quantity: 1)
+            TrackedProduct.item(.ordinary(id: 4), price: usd(5), quantity: 1)
         ]
         #expect(taps.events == [TrackingEvent(name: .elementSelected, context: inTheBag, items: [], properties: ["element": "check_out"])])
         #expect(reported.events == [
@@ -189,10 +178,10 @@ struct TrackingOrdersTests {
 
     @Test("A line the bag was not drawing a product for is left out of the checkout and of the purchase")
     func checkoutWithoutAnUnnamedLine() async {
-        let lipstick = Product.fixture(id: 1, price: 12)
+        let lipstick = Product.stocked(id: 1, price: 12)
         let lines = [
-            BagItem(productId: pid(1), quantity: 2, lastKnownPrice: usd(9.99)),
-            BagItem(productId: pid(4), quantity: 1, lastKnownPrice: usd(5))
+            BagItem(productId: pid(1), quantity: 2, lastKnownPrice: usd(9.99), dateAdded: Date()),
+            BagItem(productId: pid(4), quantity: 1, lastKnownPrice: usd(5), dateAdded: Date())
         ]
         let order = placedOrder("A1B2", lines: lines.map { OrderLine(productId: $0.productId, quantity: $0.quantity, pricePaid: $0.lastKnownPrice) })
         let placeOrder = SpyPlaceOrderUseCase()
@@ -211,7 +200,7 @@ struct TrackingOrdersTests {
 
     @Test("Lines nobody can name are not a checkout, and the order they become is not a purchase")
     func nothingNameable() async {
-        let viewModel = checkout([BagItem(productId: pid(1), lastKnownPrice: usd(1))], products: { [:] }, placeOrder: SpyPlaceOrderUseCase())
+        let viewModel = checkout([BagItem(productId: pid(1), quantity: 1, lastKnownPrice: usd(1), dateAdded: Date())], products: { [:] }, placeOrder: SpyPlaceOrderUseCase())
 
         viewModel.didTap(in: inTheBag)
         await viewModel.settle()
@@ -224,12 +213,12 @@ struct TrackingOrdersTests {
     func checkoutFails() async {
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .failure(.unavailable)
-        let viewModel = checkout([BagItem(productId: pid(1), lastKnownPrice: usd(1))], products: { [pid(1): .fixture(id: 1)] }, placeOrder: placeOrder)
+        let viewModel = checkout([BagItem(productId: pid(1), quantity: 1, lastKnownPrice: usd(1), dateAdded: Date())], products: { [pid(1): .ordinary(id: 1)] }, placeOrder: placeOrder)
 
         viewModel.didTap(in: inTheBag)
         await viewModel.settle()
 
-        let item = TrackedProduct.item(.fixture(id: 1), price: usd(1), quantity: 1)
+        let item = TrackedProduct.item(.ordinary(id: 1), price: usd(1), quantity: 1)
         #expect(reported.events == [TrackingEvent(name: .checkoutStarted, context: inTheBag, items: [item], properties: [:])])
         #expect(views.events == [TrackingEvent(name: .elementViewed, context: inTheBag, items: [], properties: ["element": "that_didn_t_go_through"])])
     }
@@ -238,18 +227,17 @@ struct TrackingOrdersTests {
     func purchaseIsNamedBeforeTheBagEmpties() async {
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .success(placedOrder("A1B2", lines: [OrderLine(productId: pid(1), quantity: 1, pricePaid: usd(1))]))
-        /// A bag screen stops drawing a product once its line has gone.
         let emptied = setBagItem
         let viewModel = checkout(
-            [BagItem(productId: pid(1), lastKnownPrice: usd(1))],
-            products: { emptied.calls.isEmpty ? [pid(1): .fixture(id: 1)] : [:] },
+            [BagItem(productId: pid(1), quantity: 1, lastKnownPrice: usd(1), dateAdded: Date())],
+            products: { emptied.calls.isEmpty ? [pid(1): .ordinary(id: 1)] : [:] },
             placeOrder: placeOrder
         )
 
         viewModel.didTap(in: inTheBag)
         await viewModel.settle()
 
-        let item = TrackedProduct.item(.fixture(id: 1), price: usd(1), quantity: 1)
+        let item = TrackedProduct.item(.ordinary(id: 1), price: usd(1), quantity: 1)
         #expect(emptied.calls.map(\.productId) == [pid(1)])
         #expect(reported.events == [
             TrackingEvent(name: .checkoutStarted, context: inTheBag, items: [item], properties: [:]),
@@ -257,11 +245,9 @@ struct TrackingOrdersTests {
         ])
     }
 
-    // MARK: - The screens
-
     @Test("Order history reports its screen every time it comes into view")
     func historyScreen() {
-        let viewModel = OrderHistoryViewModel(observeOrders: StubObserveOrdersUseCase(), trackScreenView: screens)
+        let viewModel = OrderHistoryViewModel(observeOrders: StubObserveOrdersUseCase(Orders([])), trackScreenView: screens)
         let history = TrackingContext.screen("order_history")
 
         viewModel.didAppear(in: history)

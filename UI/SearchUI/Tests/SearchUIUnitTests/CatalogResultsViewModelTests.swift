@@ -12,9 +12,9 @@ import SnackbarUI
 @Suite("Catalog results")
 struct CatalogResultsViewModelTests {
     private func makeViewModel(
-        filter: CatalogFilter = .all,
-        browseCatalog: SpyBrowseCatalogUseCase = SpyBrowseCatalogUseCase(),
-        snackbar: SpySnackbarPresenting = SpySnackbarPresenting()
+        filter: CatalogFilter,
+        browseCatalog: SpyBrowseCatalogUseCase,
+        snackbar: SpySnackbarPresenting
     ) -> CatalogResultsViewModel {
         CatalogResultsViewModel(
             filter: filter,
@@ -28,12 +28,16 @@ struct CatalogResultsViewModelTests {
 
     @Test("Browsing everything is titled for that, not for the absence of a category")
     func titleForAll() {
-        #expect(makeViewModel(filter: .all).title == "All Products")
+        #expect(makeViewModel(filter: .all, browseCatalog: SpyBrowseCatalogUseCase(), snackbar: SpySnackbarPresenting()).title == "All Products")
     }
 
     @Test("A search is titled by what was searched for")
     func titleForSearch() {
-        let viewModel = makeViewModel(filter: .search(SearchTerm("lipstick")!))
+        let viewModel = makeViewModel(
+            filter: .search(SearchTerm("lipstick")!),
+            browseCatalog: SpyBrowseCatalogUseCase(),
+            snackbar: SpySnackbarPresenting()
+        )
         #expect(viewModel.title == "lipstick")
         #expect(viewModel.emptySearchText == "lipstick")
     }
@@ -41,7 +45,11 @@ struct CatalogResultsViewModelTests {
     @Test("A category is titled by its own name, and has no search text to fall back on")
     func titleForCategory() {
         let category = ProductCategory(id: CategoryID(rawValue: "beauty"), name: "Beauty")
-        let viewModel = makeViewModel(filter: .category(category))
+        let viewModel = makeViewModel(
+            filter: .category(category),
+            browseCatalog: SpyBrowseCatalogUseCase(),
+            snackbar: SpySnackbarPresenting()
+        )
         #expect(viewModel.title == "Beauty")
         #expect(viewModel.emptySearchText == nil)
     }
@@ -49,9 +57,13 @@ struct CatalogResultsViewModelTests {
     @Test("Appearing loads the first page for the filter it was given")
     func appearingLoadsTheFirstPage() async {
         let browseCatalog = SpyBrowseCatalogUseCase()
-        browseCatalog.result = .success([.fixture(id: 1)])
+        browseCatalog.result = .success([.ordinary(id: 1)])
         let category = ProductCategory(id: CategoryID(rawValue: "beauty"), name: "Beauty")
-        let viewModel = makeViewModel(filter: .category(category), browseCatalog: browseCatalog)
+        let viewModel = makeViewModel(
+            filter: .category(category),
+            browseCatalog: browseCatalog,
+            snackbar: SpySnackbarPresenting()
+        )
 
         await viewModel.onAppear(in: TrackingContext.screen(SearchTrackingPlan.resultsScreen))
 
@@ -63,8 +75,8 @@ struct CatalogResultsViewModelTests {
     @Test("Appearing again once something has already loaded loads nothing more")
     func appearingAgainLoadsNothingMore() async {
         let browseCatalog = SpyBrowseCatalogUseCase()
-        browseCatalog.result = .success([.fixture(id: 1)])
-        let viewModel = makeViewModel(browseCatalog: browseCatalog)
+        browseCatalog.result = .success([.ordinary(id: 1)])
+        let viewModel = makeViewModel(filter: .all, browseCatalog: browseCatalog, snackbar: SpySnackbarPresenting())
         await viewModel.onAppear(in: TrackingContext.screen(SearchTrackingPlan.resultsScreen))
 
         await viewModel.onAppear(in: TrackingContext.screen(SearchTrackingPlan.resultsScreen))
@@ -75,11 +87,11 @@ struct CatalogResultsViewModelTests {
     @Test("Loading more asks for the next page and adds to what is already shown")
     func loadingMoreAsksForTheNextPage() async {
         let browseCatalog = SpyBrowseCatalogUseCase()
-        let fullFirstPage = (1...30).map { Product.fixture(id: $0) }
+        let fullFirstPage = (1...30).map { Product.ordinary(id: $0) }
         browseCatalog.result = .success(fullFirstPage)
-        let viewModel = makeViewModel(browseCatalog: browseCatalog)
+        let viewModel = makeViewModel(filter: .all, browseCatalog: browseCatalog, snackbar: SpySnackbarPresenting())
         await viewModel.onAppear(in: TrackingContext.screen(SearchTrackingPlan.resultsScreen))
-        browseCatalog.result = .success([.fixture(id: 31)])
+        browseCatalog.result = .success([.ordinary(id: 31)])
 
         await viewModel.loadMore(in: TrackingContext.screen(SearchTrackingPlan.resultsScreen))
 
@@ -91,8 +103,8 @@ struct CatalogResultsViewModelTests {
     @Test("A page that comes back short of a full page is the last one, so there is no more to load")
     func aShortPageMeansNoMore() async {
         let browseCatalog = SpyBrowseCatalogUseCase()
-        browseCatalog.result = .success([.fixture(id: 1)])
-        let viewModel = makeViewModel(browseCatalog: browseCatalog)
+        browseCatalog.result = .success([.ordinary(id: 1)])
+        let viewModel = makeViewModel(filter: .all, browseCatalog: browseCatalog, snackbar: SpySnackbarPresenting())
         await viewModel.onAppear(in: TrackingContext.screen(SearchTrackingPlan.resultsScreen))
 
         await viewModel.loadMore(in: TrackingContext.screen(SearchTrackingPlan.resultsScreen))
@@ -105,7 +117,7 @@ struct CatalogResultsViewModelTests {
         let browseCatalog = SpyBrowseCatalogUseCase()
         browseCatalog.result = .failure(.unavailable)
         let snackbar = SpySnackbarPresenting()
-        let viewModel = makeViewModel(browseCatalog: browseCatalog, snackbar: snackbar)
+        let viewModel = makeViewModel(filter: .all, browseCatalog: browseCatalog, snackbar: snackbar)
 
         await viewModel.onAppear(in: TrackingContext.screen(SearchTrackingPlan.resultsScreen))
 

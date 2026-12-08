@@ -14,7 +14,7 @@ public final class FakeShop: BagRepository {
 
     public var currentBag: Bag { repository.bag }
 
-    public init(bag: Bag = Bag(), catalog: [Product] = []) {
+    public init(bag: Bag, catalog: [Product]) {
         self.repository = FakeBagRepository(bag: bag)
         self.catalog = catalog
     }

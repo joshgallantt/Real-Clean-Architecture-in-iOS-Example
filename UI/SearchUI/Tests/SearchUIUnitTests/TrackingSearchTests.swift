@@ -122,7 +122,7 @@ struct TrackingSearchTests {
 
     @Test("A suggestion is a product, reported in the suggestions list")
     func suggestion() {
-        let product = Product.fixture(id: 3)
+        let product = Product.ordinary(id: 3)
         let where_ = TrackingContext.list(search, TrackingContext.List(id: "search_suggestions", name: "Suggestions"), index: 1)
 
         searching().didSelect(product, in: where_)
@@ -153,7 +153,7 @@ struct TrackingSearchTests {
 
     @Test("A card in the results is reported where it was, counting down the whole list")
     func resultCard() {
-        let product = Product.fixture(id: 4)
+        let product = Product.ordinary(id: 4)
         let where_ = TrackingContext.list(results, TrackingContext.List(id: "search_results_beauty", name: "Beauty"), index: 33)
 
         catalog(.category(beauty), browse: SpyBrowseCatalogUseCase()).didSelect(product, in: where_)
@@ -174,14 +174,14 @@ struct TrackingSearchTests {
     @Test("Only the last card laid out asks for the next page")
     func pagingFromTheLastCard() async {
         let browse = SpyBrowseCatalogUseCase()
-        browse.result = .success((1...30).map { .fixture(id: $0) })
+        browse.result = .success((1...30).map { .ordinary(id: $0) })
         let viewModel = catalog(.all, browse: browse)
         await viewModel.onAppear(in: .screen(results))
 
-        viewModel.didLayOut(.fixture(id: 5), in: .screen(results))
+        viewModel.didLayOut(.ordinary(id: 5), in: .screen(results))
         #expect(browse.queries.count == 1)
 
-        viewModel.didLayOut(.fixture(id: 30), in: .screen(results))
+        viewModel.didLayOut(.ordinary(id: 30), in: .screen(results))
         await viewModel.inFlight?.value
         #expect(browse.queries.count == 2)
     }

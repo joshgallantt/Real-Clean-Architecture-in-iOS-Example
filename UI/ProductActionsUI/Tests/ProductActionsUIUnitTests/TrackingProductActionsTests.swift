@@ -64,8 +64,8 @@ struct TrackingProductActionsTests {
 
     @Test("Hearting the third card in a carousel is a tap at that position, then the product saved")
     func heartInACarousel() async {
-        let product = Product.fixture(id: 3)
-        let viewModel = await heart(product, isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
+        let product = Product.ordinary(id: 3)
+        let viewModel = await heart(product, isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting(onSignIn: {}))
 
         viewModel.didTap(in: onTheThirdCard)
         await viewModel.inFlight?.value
@@ -78,22 +78,22 @@ struct TrackingProductActionsTests {
 
     @Test("The same heart on a product page is a tap on that page")
     func heartOnAPage() async {
-        let viewModel = await heart(.fixture(id: 3), isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
+        let viewModel = await heart(.ordinary(id: 3), isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting(onSignIn: {}))
 
         viewModel.didTap(in: onAPage)
         await viewModel.inFlight?.value
 
-        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: onAPage, items: [TrackedProduct.item(.fixture(id: 3))], properties: ["element": "wishlist_on"])])
+        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: onAPage, items: [TrackedProduct.item(.ordinary(id: 3))], properties: ["element": "wishlist_on"])])
     }
 
     @Test("Un-hearting is the heart turned off, and saves nothing")
     func heartOff() async {
-        let viewModel = await heart(.fixture(id: 3), isSaved: true, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
+        let viewModel = await heart(.ordinary(id: 3), isSaved: true, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting(onSignIn: {}))
 
         viewModel.didTap(in: onAPage)
         await viewModel.inFlight?.value
 
-        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: onAPage, items: [TrackedProduct.item(.fixture(id: 3))], properties: ["element": "wishlist_off"])])
+        #expect(taps.events == [TrackingEvent(name: .elementSelected, context: onAPage, items: [TrackedProduct.item(.ordinary(id: 3))], properties: ["element": "wishlist_off"])])
         #expect(reported.events.isEmpty)
     }
 
@@ -103,7 +103,7 @@ struct TrackingProductActionsTests {
         set.result = .failure(.unauthenticated)
         let auth = SpyAuthPresenting(onSignIn: { set.result = .success(()) })
         auth.signsIn = true
-        let product = Product.fixture(id: 3)
+        let product = Product.ordinary(id: 3)
         let viewModel = await heart(product, isSaved: false, set: set, auth: auth)
 
         viewModel.didTap(in: onTheThirdCard)
@@ -118,17 +118,17 @@ struct TrackingProductActionsTests {
 
     @Test("The snackbar the heart shows is seen where the heart was")
     func snackbarSeen() async {
-        let viewModel = await heart(.fixture(id: 3), isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting())
+        let viewModel = await heart(.ordinary(id: 3), isSaved: false, set: SpySetProductIsWishlistedUseCase(), auth: SpyAuthPresenting(onSignIn: {}))
 
         viewModel.didTap(in: onAPage)
         await viewModel.inFlight?.value
 
-        #expect(views.events == [TrackingEvent(name: .elementViewed, context: onAPage, items: [TrackedProduct.item(.fixture(id: 3))], properties: ["element": "saved"])])
+        #expect(views.events == [TrackingEvent(name: .elementViewed, context: onAPage, items: [TrackedProduct.item(.ordinary(id: 3))], properties: ["element": "saved"])])
     }
 
     @Test("Adding to the bag is a tap, one of the product added at the price the bag was handed, and the snackbar seen")
     func addToBag() {
-        let product = Product.fixture(id: 8, price: 4.25)
+        let product = Product.stocked(id: 8, price: 4.25)
 
         bagButton(product, snackbars: SpySnackbarPresenting()).didTap(in: onTheThirdCard)
 
@@ -151,7 +151,7 @@ struct TrackingProductActionsTests {
     func snackbarViewBag() {
         let snackbars = SpySnackbarPresenting()
 
-        bagButton(.fixture(id: 8), snackbars: snackbars).didTap(in: onAPage)
+        bagButton(.ordinary(id: 8), snackbars: snackbars).didTap(in: onAPage)
         snackbars.shown.first?.action?.handler()
 
         #expect(taps.events.last == TrackingEvent(name: .elementSelected, context: onAPage, items: [], properties: ["element": "snackbar_view_bag"]))
@@ -159,7 +159,7 @@ struct TrackingProductActionsTests {
 
     @Test("A bag button that refuses a sold-out product reports nothing, because nothing happened")
     func soldOut() {
-        bagButton(.fixture(id: 8, availability: .outOfStock), snackbars: SpySnackbarPresenting()).didTap(in: onAPage)
+        bagButton(.soldOut(id: 8), snackbars: SpySnackbarPresenting()).didTap(in: onAPage)
 
         #expect(taps.events.isEmpty)
         #expect(reported.events.isEmpty)
@@ -167,12 +167,12 @@ struct TrackingProductActionsTests {
 
     @Test("Ringing the bell is the bell turned on; the minus is a removal")
     func bellAndMinus() async {
-        let product = Product.fixture(id: 5, availability: .outOfStock)
+        let product = Product.soldOut(id: 5)
         let viewModel = StockAlertButtonViewModel(
             product: product,
             observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(false),
             setProductStockAlert: SpySetProductStockAlertUseCase(),
-            authPresenter: SpyAuthPresenting(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             snackbarPresenter: SpySnackbarPresenting(),
             trackElementView: views,
             trackElementInteraction: taps
@@ -192,12 +192,12 @@ struct TrackingProductActionsTests {
 
     @Test("Tapping a bell that is already ringing is the bell turned off")
     func bellOff() async {
-        let product = Product.fixture(id: 5, availability: .outOfStock)
+        let product = Product.soldOut(id: 5)
         let viewModel = StockAlertButtonViewModel(
             product: product,
             observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase(true),
             setProductStockAlert: SpySetProductStockAlertUseCase(),
-            authPresenter: SpyAuthPresenting(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             snackbarPresenter: SpySnackbarPresenting(),
             trackElementView: views,
             trackElementInteraction: taps

@@ -3,24 +3,21 @@ import Testing
 import Product
 @testable import StockAlert
 
-/// Martin, *The Clean Coder* (2011), Ch. 8 — Unit Tests: the alerts' own rules. The acceptance
-/// suite says a shopper set an alert and cleared it; these say what the set does when they ask
-/// twice, or clear one they never set.
 @Suite("Stock alerts")
 struct StockAlertsTests {
-    private func item(_ id: Int, at date: Date = Date()) -> StockAlert {
+    private func item(_ id: Int, at date: Date) -> StockAlert {
         StockAlert(productId: ProductID(rawValue: id), dateAdded: date)
     }
 
     @Test("A shopper starts with no alerts")
     func empty() {
-        #expect(StockAlerts().isEmpty)
-        #expect(StockAlerts().itemCount == 0)
+        #expect(StockAlerts(items: []).isEmpty)
+        #expect(StockAlerts(items: []).itemCount == 0)
     }
 
     @Test("Asking adds an alert")
     func adding() {
-        let stockAlerts = StockAlerts().adding(item(1))
+        let stockAlerts = StockAlerts(items: []).adding(item(1, at: Date()))
 
         #expect(stockAlerts.contains(productId: ProductID(rawValue: 1)))
         #expect(stockAlerts.itemCount == 1)
@@ -28,12 +25,12 @@ struct StockAlertsTests {
 
     @Test("Nothing is waited on until it is asked about")
     func notWaiting() {
-        #expect(StockAlerts().contains(productId: ProductID(rawValue: 1)) == false)
+        #expect(StockAlerts(items: []).contains(productId: ProductID(rawValue: 1)) == false)
     }
 
     @Test("Asking twice about the same thing is one alert")
     func askingTwice() {
-        let stockAlerts = StockAlerts().adding(item(1)).adding(item(1))
+        let stockAlerts = StockAlerts(items: []).adding(item(1, at: Date())).adding(item(1, at: Date()))
 
         #expect(stockAlerts.itemCount == 1)
     }
@@ -50,12 +47,12 @@ struct StockAlertsTests {
 
     @Test("Building one from duplicates keeps one of each")
     func initialiserDeduplicates() {
-        #expect(StockAlerts(items: [item(1), item(1), item(2)]).itemCount == 2)
+        #expect(StockAlerts(items: [item(1, at: Date()), item(1, at: Date()), item(2, at: Date())]).itemCount == 2)
     }
 
     @Test("Clearing an alert takes it off")
     func removing() {
-        let stockAlerts = StockAlerts().adding(item(1)).removing(productId: ProductID(rawValue: 1))
+        let stockAlerts = StockAlerts(items: []).adding(item(1, at: Date())).removing(productId: ProductID(rawValue: 1))
 
         #expect(stockAlerts.isEmpty)
         #expect(stockAlerts.contains(productId: ProductID(rawValue: 1)) == false)
@@ -63,9 +60,9 @@ struct StockAlertsTests {
 
     @Test("Clearing one leaves the rest alone")
     func removingOne() {
-        let stockAlerts = StockAlerts()
-            .adding(item(1))
-            .adding(item(2))
+        let stockAlerts = StockAlerts(items: [])
+            .adding(item(1, at: Date()))
+            .adding(item(2, at: Date()))
             .removing(productId: ProductID(rawValue: 1))
 
         #expect(stockAlerts.items.map(\.productId) == [ProductID(rawValue: 2)])
@@ -73,22 +70,22 @@ struct StockAlertsTests {
 
     @Test("Clearing one that was never set changes nothing")
     func removingWhatIsNotThere() {
-        let stockAlerts = StockAlerts().adding(item(1))
+        let stockAlerts = StockAlerts(items: []).adding(item(1, at: Date()))
 
         #expect(stockAlerts.removing(productId: ProductID(rawValue: 9)) == stockAlerts)
     }
 
     @Test("Asking never changes the alerts it was added to")
     func sideEffectFree() {
-        let before = StockAlerts().adding(item(1))
-        _ = before.adding(item(2))
+        let before = StockAlerts(items: []).adding(item(1, at: Date()))
+        _ = before.adding(item(2, at: Date()))
 
         #expect(before.itemCount == 1)
     }
 
     @Test("An item is identified by its product")
     func itemIdentity() {
-        #expect(item(3).id == ProductID(rawValue: 3))
+        #expect(item(3, at: Date()).id == ProductID(rawValue: 3))
     }
 
     @Test("An item records when it was added")

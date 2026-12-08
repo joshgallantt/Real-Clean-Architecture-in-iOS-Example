@@ -1,6 +1,7 @@
 import AuthUITestSupport
 import Foundation
 import ProductTestSupport
+import Session
 import SessionTestSupport
 import SettingsTestSupport
 import SnackbarUITestSupport
@@ -44,7 +45,7 @@ struct TrackingWishlistTests {
 
     private func theTab(auth: SpyAuthPresenting) -> WishlistScreenViewModel {
         WishlistScreenViewModel(
-            observeSession: SpyObserveSessionUseCase(),
+            observeSession: SpyObserveSessionUseCase(.guest),
             observeSetting: StubObserveSettingUseCase(turnedOff: []),
             authPresenter: auth,
             trackScreenView: screens,
@@ -54,7 +55,7 @@ struct TrackingWishlistTests {
 
     @Test("The tab coming into view is one screen view, whatever lists are on it")
     func tabView() {
-        theTab(auth: SpyAuthPresenting()).didAppear(in: tab)
+        theTab(auth: SpyAuthPresenting(onSignIn: {})).didAppear(in: tab)
 
         #expect(screens.events == [TrackingEvent(name: .screenViewed, context: .screen("wishlist"), items: [], properties: [:])])
     }
@@ -68,7 +69,7 @@ struct TrackingWishlistTests {
 
     @Test("A card seen in My Faves is an impression in that list, at its position")
     func cardSeen() {
-        let product = Product.fixture(id: 2)
+        let product = Product.ordinary(id: 2)
         let where_ = TrackingContext.list("wishlist", faves, index: 1)
 
         faves(lookUp: SpyLookUpProductsUseCase()).didSee(product, in: where_)
@@ -78,7 +79,7 @@ struct TrackingWishlistTests {
 
     @Test("A card tapped in My Faves is a tap in that list, and then opens the product")
     func cardTapped() {
-        let product = Product.fixture(id: 9)
+        let product = Product.ordinary(id: 9)
         let where_ = TrackingContext.list("wishlist", faves, index: 0)
 
         faves(lookUp: SpyLookUpProductsUseCase()).didSelect(product, in: where_)
@@ -89,7 +90,7 @@ struct TrackingWishlistTests {
 
     @Test("View All says which list it opened")
     func viewAll() {
-        theTab(auth: SpyAuthPresenting()).didTapViewAllFaves(in: tab)
+        theTab(auth: SpyAuthPresenting(onSignIn: {})).didTapViewAllFaves(in: tab)
 
         #expect(taps.events == [
             TrackingEvent(name: .elementSelected, context: tab, items: [.content(id: "wishlist_faves", name: "My Faves")], properties: ["element": "view_all"])
@@ -110,7 +111,7 @@ struct TrackingWishlistTests {
 
     @Test("Signing in from the guest prompt is a tap, and the sheet is opened over the tab without the tab being viewed again")
     func signIn() async {
-        let auth = SpyAuthPresenting()
+        let auth = SpyAuthPresenting(onSignIn: {})
         let viewModel = theTab(auth: auth)
 
         viewModel.didTapSignIn(in: tab)

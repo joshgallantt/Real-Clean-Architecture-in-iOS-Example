@@ -7,7 +7,7 @@ struct UnsettledPaymentTests {
     @Test("Asking again about the same lines is the same attempt", arguments: 1...5)
     func sameLinesSameAttempt(times: Int) {
         var unsettled = UnsettledPayment()
-        let lines = [line(1, at: 9.99), line(2, quantity: 2, at: 4.50)]
+        let lines = [line(1, quantity: 1, at: 9.99), line(2, quantity: 2, at: 4.50)]
 
         let first = unsettled.attempt(for: lines)
         let later = (0..<times).map { _ in unsettled.attempt(for: lines) }
@@ -19,7 +19,7 @@ struct UnsettledPaymentTests {
     func differentLinesDifferentAttempt() {
         var unsettled = UnsettledPayment()
 
-        let first = unsettled.attempt(for: [line(1, at: 9.99)])
+        let first = unsettled.attempt(for: [line(1, quantity: 1, at: 9.99)])
         let second = unsettled.attempt(for: [line(1, quantity: 2, at: 9.99)])
 
         #expect(first != second)
@@ -28,7 +28,7 @@ struct UnsettledPaymentTests {
     @Test("Once a payment is settled, the same lines are a new attempt")
     func settledStartsAgain() {
         var unsettled = UnsettledPayment()
-        let lines = [line(1, at: 9.99)]
+        let lines = [line(1, quantity: 1, at: 9.99)]
 
         let first = unsettled.attempt(for: lines)
         unsettled.settle()

@@ -21,7 +21,7 @@ private struct SnackbarHostModifier: ViewModifier {
 }
 
 public extension View {
-    func snackbarHost(_ presenter: SnackbarPresenter, aboveTabBar bottomInset: CGFloat = 58) -> some View {
+    func snackbarHost(_ presenter: SnackbarPresenter, aboveTabBar bottomInset: CGFloat) -> some View {
         modifier(SnackbarHostModifier(presenter: presenter, bottomInset: bottomInset))
     }
 }

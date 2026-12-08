@@ -271,7 +271,7 @@ public struct DefaultSetProductIsWishlistedUseCase: SetProductIsWishlistedUseCas
 
         let wishlist = repository.wishlist
         let updated = isWishlisted
-            ? wishlist.adding(WishlistItem(productId: productId))
+            ? wishlist.adding(WishlistItem(productId: productId, dateAdded: Date()))
             : wishlist.removing(productId: productId)
 
         repository.save(updated)
@@ -746,7 +746,8 @@ enum Demo {
 
 // CompositionRoot.swift
 static let shared = CompositionRoot(
-    catalog: Demo.isOn ? Demo.shopThatChangesItsMind() : .live()
+    catalog: Demo.isOn ? Demo.shopThatChangesItsMind() : .live(),
+    data: DataAssembler()
 )
 ```
 
@@ -761,14 +762,15 @@ The application builds the composition root in three phases. The phases have the
 @MainActor
 final class CompositionRoot {
     static let shared = CompositionRoot(
-        catalog: Demo.isOn ? Demo.shopThatChangesItsMind() : .live()
+        catalog: Demo.isOn ? Demo.shopThatChangesItsMind() : .live(),
+        data: DataAssembler()
     )
 
     let data: DataAssembler
     let domain: DomainAssembler
     let presentation: PresentationAssembler
 
-    init(catalog: Catalog, data: DataAssembler = DataAssembler()) {
+    init(catalog: Catalog, data: DataAssembler) {
         let domain = DomainAssembler(data: data, catalog: catalog)
 
         self.data = data
@@ -799,7 +801,7 @@ struct DataAssembler {
     init() {
         let clock = ContinuousClock()
         self.clock = clock
-        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "com.example.CleanShop"), clock: clock)
+        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "com.example.cleanshop"), clock: clock)
         authClient = FakeAuthClient(userStore: UserDefaultsUserStore(), tokenLifetime: Self.signInLasts)
         searchHistoryStore = UserDefaultsSearchHistoryStore()
         // ...one line for each remaining store and client
@@ -908,7 +910,7 @@ TabScreen(navigator: ..., snackbarPresenter: ..., homeView: ..., /* ... */)
     .sheetHost(CompositionRoot.shared.presentation.sheet.presenter)
 ```
 
-`.snackbarHost(_:)` is attached in `TabScreen`, thus a snackbar shows above the tab bar. The hosts are the only location where the application knows that sheets and snackbars are SwiftUI constructs.
+`.snackbarHost(_:aboveTabBar:)` is attached in `TabScreen`, thus a snackbar shows above the tab bar. The hosts are the only location where the application knows that sheets and snackbars are SwiftUI constructs.
 
 ---
 

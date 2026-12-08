@@ -1,10 +1,11 @@
+import Foundation
 import Product
 import ProductTestSupport
 
 func products(
     _ ids: ClosedRange<Int>,
     category: String,
-    availability: Availability = .inStock(remaining: 10)
+    availability: Availability
 ) -> [Product] {
-    ids.map { Product.fixture(id: $0, category: category, availability: availability) }
+    ids.map { Product.fixture(id: $0, price: 9.99, category: category, availability: availability) }
 }

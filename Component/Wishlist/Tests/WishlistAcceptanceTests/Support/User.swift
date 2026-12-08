@@ -13,7 +13,7 @@ final class User {
     private let store: InMemoryWishlistStore
     private var heartsWatched: [ProductID] = []
 
-    private(set) var wishlist = Wishlist()
+    private(set) var wishlist = Wishlist(items: [])
     private(set) var heartIsFilled: [ProductID: Bool] = [:]
 
     convenience init() {

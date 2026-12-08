@@ -2,18 +2,10 @@ import Foundation
 import Product
 import ProductTestSupport
 
-// MARK: - Fixtures
-
-func products(
-    _ ids: ClosedRange<Int>,
-    category: String,
-    availability: Availability = .inStock(remaining: 10)
-) -> [Product] {
-    ids.map { Product.fixture(id: $0, category: category, availability: availability) }
+func products(_ ids: ClosedRange<Int>, category: String) -> [Product] {
+    ids.map { Product.fixture(id: $0, price: 9.99, category: category, availability: .inStock(remaining: 10)) }
 }
 
-/// Test-fixture categories only — production code never extends a domain type (see
-/// `presentation-models-not-domain-extensions`), but a domain type inside a test fixture is fine.
 extension ProductCategory {
     static let beauty = ProductCategory(id: CategoryID(rawValue: "beauty"), name: "Beauty")
     static let fragrances = ProductCategory(id: CategoryID(rawValue: "fragrances"), name: "Fragrances")

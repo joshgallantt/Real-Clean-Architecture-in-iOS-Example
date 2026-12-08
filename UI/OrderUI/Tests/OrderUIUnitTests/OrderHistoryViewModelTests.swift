@@ -12,7 +12,7 @@ import Order
 struct OrderHistoryViewModelTests {
     @Test("A shopper with no orders has an empty history")
     func noOrdersIsEmpty() {
-        let viewModel = OrderHistoryViewModel(observeOrders: StubObserveOrdersUseCase(), trackScreenView: SpyTrackScreenViewUseCase())
+        let viewModel = OrderHistoryViewModel(observeOrders: StubObserveOrdersUseCase(Orders([])), trackScreenView: SpyTrackScreenViewUseCase())
         viewModel.onAppear()
 
         #expect(viewModel.isEmpty)
@@ -32,7 +32,7 @@ struct OrderHistoryViewModelTests {
 
     @Test("An order placed after the screen appeared shows up too")
     func showsAnOrderPlacedLater() async {
-        let observeOrders = StubObserveOrdersUseCase()
+        let observeOrders = StubObserveOrdersUseCase(Orders([]))
         let viewModel = OrderHistoryViewModel(observeOrders: observeOrders, trackScreenView: SpyTrackScreenViewUseCase())
         viewModel.onAppear()
 

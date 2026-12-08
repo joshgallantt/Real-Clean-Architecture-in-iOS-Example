@@ -29,14 +29,14 @@ struct DataAssembler {
 
     let trackingConsent: TrackingConsentSource
 
-    static let trackingSubsystem = "com.example.CleanShop"
+    static let trackingSubsystem = "com.example.cleanshop"
 
     static let signInLasts: TimeInterval = 60 * 60 * 24 * 7
 
     init() {
         let clock = ContinuousClock()
         self.clock = clock
-        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "com.example.CleanShop"), clock: clock)
+        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "com.example.cleanshop"), clock: clock)
         authClient = FakeAuthClient(userStore: UserDefaultsUserStore(), tokenLifetime: Self.signInLasts)
         searchHistoryStore = UserDefaultsSearchHistoryStore()
         wishlistStore = UserDefaultsWishlistStore()
@@ -44,7 +44,7 @@ struct DataAssembler {
         settingsStore = UserDefaultsSettingsStore()
         stockAlertStore = UserDefaultsStockAlertStore()
         orderStore = UserDefaultsOrderStore()
-        paymentClient = FakePaymentService()
+        paymentClient = FakePaymentService(.succeeds)
         firebaseClient = NoOpFirebaseClient()
         mParticleClient = NoOpMParticleClient()
         trackingLogger = OSLogLoggerClient(subsystem: Self.trackingSubsystem, category: "Tracking")

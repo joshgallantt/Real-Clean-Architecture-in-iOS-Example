@@ -40,13 +40,13 @@ struct SearchingWhileAnAnswerIsLateTests {
         await clock.advance(by: pause)
         await browseCatalog.asked(2)
 
-        browseCatalog.answer(.success([.fixture(id: 1)]), toAsk: 1)
+        browseCatalog.answer(.success([.ordinary(id: 1)]), toAsk: 1)
         await older?.value
 
         #expect(viewModel.isSuggesting)
         #expect(viewModel.suggestions.isEmpty)
 
-        browseCatalog.answer(.success([.fixture(id: 2)]), toAsk: 2)
+        browseCatalog.answer(.success([.ordinary(id: 2)]), toAsk: 2)
         await viewModel.inFlight?.value
 
         #expect(viewModel.isSuggesting == false)
@@ -66,7 +66,7 @@ struct SearchingWhileAnAnswerIsLateTests {
 
         #expect(viewModel.isSuggesting == false)
 
-        browseCatalog.answer(.success([.fixture(id: 1)]), toAsk: 1)
+        browseCatalog.answer(.success([.ordinary(id: 1)]), toAsk: 1)
         await older?.value
 
         #expect(viewModel.suggestions.isEmpty)

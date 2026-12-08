@@ -20,12 +20,11 @@ import SnackbarUI
 @Suite("Checking out")
 struct CheckoutButtonViewModelTests {
     private func makeViewModel(
-        bag: Bag = Bag(),
-        placeOrder: SpyPlaceOrderUseCase = SpyPlaceOrderUseCase(),
-        setBagItem: SpySetBagItemUseCase = SpySetBagItemUseCase(),
-        authPresenter: SpyAuthPresenting = SpyAuthPresenting(),
-        snackbarPresenter: SpySnackbarPresenting = SpySnackbarPresenting(),
-        confirm: @escaping (Order) -> Void = { _ in }
+        bag: Bag,
+        placeOrder: SpyPlaceOrderUseCase,
+        setBagItem: SpySetBagItemUseCase,
+        authPresenter: SpyAuthPresenting,
+        snackbarPresenter: SpySnackbarPresenting
     ) -> CheckoutButtonViewModel {
         CheckoutButtonViewModel(
             bag: { bag },
@@ -33,7 +32,7 @@ struct CheckoutButtonViewModelTests {
             setBagItem: setBagItem,
             authPresenter: authPresenter,
             snackbarPresenter: snackbarPresenter,
-            confirm: { order, _ in confirm(order) },
+            confirm: { _, _ in },
             products: { [:] },
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
@@ -50,7 +49,13 @@ struct CheckoutButtonViewModelTests {
             BagItem(productId: pid(2), quantity: 1, lastKnownPrice: usd(5), dateAdded: .distantPast)
         )
         let placeOrder = SpyPlaceOrderUseCase()
-        let viewModel = makeViewModel(bag: drawn, placeOrder: placeOrder)
+        let viewModel = makeViewModel(
+            bag: drawn,
+            placeOrder: placeOrder,
+            setBagItem: SpySetBagItemUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         await viewModel.tapAndSettle()
 
@@ -64,7 +69,13 @@ struct CheckoutButtonViewModelTests {
     func twoTapsAtOncePlaceOneOrder() async {
         let drawn = bag(BagItem(productId: pid(1), quantity: 1, lastKnownPrice: usd(9.99), dateAdded: .now))
         let placeOrder = SpyPlaceOrderUseCase()
-        let viewModel = makeViewModel(bag: drawn, placeOrder: placeOrder)
+        let viewModel = makeViewModel(
+            bag: drawn,
+            placeOrder: placeOrder,
+            setBagItem: SpySetBagItemUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         viewModel.didTap(in: CheckoutButtonViewModel.whereItSits)
         viewModel.didTap(in: CheckoutButtonViewModel.whereItSits)
@@ -82,7 +93,7 @@ struct CheckoutButtonViewModelTests {
             bag: { screen.bag },
             placeOrder: placeOrder,
             setBagItem: SpySetBagItemUseCase(),
-            authPresenter: SpyAuthPresenting(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             snackbarPresenter: SpySnackbarPresenting(),
             confirm: { _, _ in },
             products: { [:] },
@@ -101,11 +112,17 @@ struct CheckoutButtonViewModelTests {
     @Test("A successful checkout empties every line that was ordered")
     func emptiesEveryLineOnSuccess() async {
         let drawn = bag(
-            BagItem(productId: pid(1), quantity: 2, lastKnownPrice: usd(9.99)),
-            BagItem(productId: pid(2), quantity: 1, lastKnownPrice: usd(5))
+            BagItem(productId: pid(1), quantity: 2, lastKnownPrice: usd(9.99), dateAdded: Date()),
+            BagItem(productId: pid(2), quantity: 1, lastKnownPrice: usd(5), dateAdded: Date())
         )
         let setBagItem = SpySetBagItemUseCase()
-        let viewModel = makeViewModel(bag: drawn, setBagItem: setBagItem)
+        let viewModel = makeViewModel(
+            bag: drawn,
+            placeOrder: SpyPlaceOrderUseCase(),
+            setBagItem: setBagItem,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         await viewModel.tapAndSettle()
 
@@ -115,7 +132,7 @@ struct CheckoutButtonViewModelTests {
 
     @Test("A declined payment leaves the bag exactly as it was")
     func declinedLeavesTheBag() async {
-        let drawn = bag(BagItem(productId: pid(1), quantity: 2, lastKnownPrice: usd(9.99)))
+        let drawn = bag(BagItem(productId: pid(1), quantity: 2, lastKnownPrice: usd(9.99), dateAdded: Date()))
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .failure(.paymentDeclined)
         let setBagItem = SpySetBagItemUseCase()
@@ -124,6 +141,7 @@ struct CheckoutButtonViewModelTests {
             bag: drawn,
             placeOrder: placeOrder,
             setBagItem: setBagItem,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             snackbarPresenter: snackbarPresenter
         )
 
@@ -135,15 +153,27 @@ struct CheckoutButtonViewModelTests {
 
     @Test("An empty bag has nothing to check out")
     func emptyBagHasNothingToCheckOut() {
-        let viewModel = makeViewModel()
+        let viewModel = makeViewModel(
+            bag: Bag(items: []),
+            placeOrder: SpyPlaceOrderUseCase(),
+            setBagItem: SpySetBagItemUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         #expect(viewModel.isEmpty)
     }
 
     @Test("The total shown is what the bag is worth, formatted")
     func totalLabelMatchesTheBag() {
-        let drawn = bag(BagItem(productId: pid(1), quantity: 2, lastKnownPrice: usd(10)))
-        let viewModel = makeViewModel(bag: drawn)
+        let drawn = bag(BagItem(productId: pid(1), quantity: 2, lastKnownPrice: usd(10), dateAdded: Date()))
+        let viewModel = makeViewModel(
+            bag: drawn,
+            placeOrder: SpyPlaceOrderUseCase(),
+            setBagItem: SpySetBagItemUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         #expect(viewModel.totalLabel == usd(20).formatted())
         #expect(viewModel.isEmpty == false)
@@ -151,17 +181,18 @@ struct CheckoutButtonViewModelTests {
 
     @Test("A guest who backs out of signing in keeps their bag, and checks out nothing")
     func guestWhoBacksOutKeepsTheBag() async {
-        let drawn = bag(BagItem(productId: pid(1), quantity: 1, lastKnownPrice: usd(9.99)))
+        let drawn = bag(BagItem(productId: pid(1), quantity: 1, lastKnownPrice: usd(9.99), dateAdded: Date()))
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .failure(.unauthenticated)
-        let authPresenter = SpyAuthPresenting()
+        let authPresenter = SpyAuthPresenting(onSignIn: {})
         authPresenter.signsIn = false
         let setBagItem = SpySetBagItemUseCase()
         let viewModel = makeViewModel(
             bag: drawn,
             placeOrder: placeOrder,
             setBagItem: setBagItem,
-            authPresenter: authPresenter
+            authPresenter: authPresenter,
+            snackbarPresenter: SpySnackbarPresenting()
         )
 
         await viewModel.tapAndSettle()
@@ -175,7 +206,13 @@ struct CheckoutButtonViewModelTests {
         let placeOrder = SpyPlaceOrderUseCase()
         placeOrder.result = .failure(.nothingToOrder)
         let snackbarPresenter = SpySnackbarPresenting()
-        let viewModel = makeViewModel(placeOrder: placeOrder, snackbarPresenter: snackbarPresenter)
+        let viewModel = makeViewModel(
+            bag: Bag(items: []),
+            placeOrder: placeOrder,
+            setBagItem: SpySetBagItemUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: snackbarPresenter
+        )
 
         await viewModel.tapAndSettle()
 

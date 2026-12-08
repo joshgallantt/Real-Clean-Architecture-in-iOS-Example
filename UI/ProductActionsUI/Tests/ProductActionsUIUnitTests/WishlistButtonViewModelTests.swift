@@ -16,11 +16,11 @@ import Wishlist
 @Suite("The wishlist heart")
 struct WishlistButtonViewModelTests {
     private func makeViewModel(
-        product: Product = .fixture(id: 1),
-        observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase = StubObserveProductIsWishlistedUseCase(),
-        setProductIsWishlisted: SetProductIsWishlistedUseCase = SpySetProductIsWishlistedUseCase(),
-        authPresenter: SpyAuthPresenting = SpyAuthPresenting(),
-        snackbarPresenter: SpySnackbarPresenting = SpySnackbarPresenting()
+        product: Product,
+        observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase,
+        setProductIsWishlisted: SetProductIsWishlistedUseCase,
+        authPresenter: SpyAuthPresenting,
+        snackbarPresenter: SpySnackbarPresenting
     ) async -> WishlistButtonViewModel {
         let viewModel = WishlistButtonViewModel(
             product: product,
@@ -39,7 +39,13 @@ struct WishlistButtonViewModelTests {
 
     @Test("Whether the heart is filled follows what the use case already says")
     func isInWishlistFollowsTheUseCase() async {
-        let viewModel = await makeViewModel(observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(true))
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(true),
+            setProductIsWishlisted: SpySetProductIsWishlistedUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         #expect(viewModel.isInWishlist)
     }
@@ -48,8 +54,11 @@ struct WishlistButtonViewModelTests {
     func tappingWhenNotSavedSavesIt() async {
         let setProductIsWishlisted = SpySetProductIsWishlistedUseCase()
         let viewModel = await makeViewModel(
-            product: .fixture(id: 1),
-            setProductIsWishlisted: setProductIsWishlisted
+            product: .ordinary(id: 1),
+            observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(false),
+            setProductIsWishlisted: setProductIsWishlisted,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
         )
 
         viewModel.didTap(in: .screen("product_details"))
@@ -63,9 +72,11 @@ struct WishlistButtonViewModelTests {
     func tappingWhenSavedUnsavesIt() async {
         let setProductIsWishlisted = SpySetProductIsWishlistedUseCase()
         let viewModel = await makeViewModel(
-            product: .fixture(id: 1),
+            product: .ordinary(id: 1),
             observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(true),
-            setProductIsWishlisted: setProductIsWishlisted
+            setProductIsWishlisted: setProductIsWishlisted,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
         )
 
         viewModel.didTap(in: .screen("product_details"))
@@ -76,12 +87,14 @@ struct WishlistButtonViewModelTests {
 
     @Test("A second tap while the first is still being answered is ignored")
     func aSecondTapWhileBeingAnsweredIsIgnored() async {
-        let observeProductIsWishlisted = StubObserveProductIsWishlistedUseCase()
+        let observeProductIsWishlisted = StubObserveProductIsWishlistedUseCase(false)
         let setProductIsWishlisted = SpySetProductIsWishlistedUseCaseThatWaits()
         let viewModel = await makeViewModel(
-            product: .fixture(id: 1),
+            product: .ordinary(id: 1),
             observeProductIsWishlisted: observeProductIsWishlisted,
-            setProductIsWishlisted: setProductIsWishlisted
+            setProductIsWishlisted: setProductIsWishlisted,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
         )
 
         viewModel.didTap(in: .screen("product_details"))
@@ -98,13 +111,15 @@ struct WishlistButtonViewModelTests {
 
     @Test("Once the first tap is answered, the next one is a new decision, so it ends where it started")
     func tappingAgainOnceAnsweredEndsWhereItStarted() async {
-        let observeProductIsWishlisted = StubObserveProductIsWishlistedUseCase()
+        let observeProductIsWishlisted = StubObserveProductIsWishlistedUseCase(false)
         let setProductIsWishlisted = SpySetProductIsWishlistedUseCase()
         setProductIsWishlisted.onSuccess = { observeProductIsWishlisted.send($0) }
         let viewModel = await makeViewModel(
-            product: .fixture(id: 1),
+            product: .ordinary(id: 1),
             observeProductIsWishlisted: observeProductIsWishlisted,
-            setProductIsWishlisted: setProductIsWishlisted
+            setProductIsWishlisted: setProductIsWishlisted,
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: SpySnackbarPresenting()
         )
 
         viewModel.didTap(in: .screen("product_details"))
@@ -121,7 +136,13 @@ struct WishlistButtonViewModelTests {
     @Test("Saving tells the shopper it saved")
     func savingSaysSo() async {
         let snackbarPresenter = SpySnackbarPresenting()
-        let viewModel = await makeViewModel(snackbarPresenter: snackbarPresenter)
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(false),
+            setProductIsWishlisted: SpySetProductIsWishlistedUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
+            snackbarPresenter: snackbarPresenter
+        )
 
         viewModel.didTap(in: .screen("product_details"))
         await viewModel.inFlight?.value
@@ -133,7 +154,10 @@ struct WishlistButtonViewModelTests {
     func unsavingSaysSo() async {
         let snackbarPresenter = SpySnackbarPresenting()
         let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
             observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(true),
+            setProductIsWishlisted: SpySetProductIsWishlistedUseCase(),
+            authPresenter: SpyAuthPresenting(onSignIn: {}),
             snackbarPresenter: snackbarPresenter
         )
 
@@ -149,7 +173,13 @@ struct WishlistButtonViewModelTests {
         setProductIsWishlisted.result = .failure(.unauthenticated)
         let authPresenter = SpyAuthPresenting(onSignIn: { setProductIsWishlisted.result = .success(()) })
         authPresenter.signsIn = true
-        let viewModel = await makeViewModel(setProductIsWishlisted: setProductIsWishlisted, authPresenter: authPresenter)
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(false),
+            setProductIsWishlisted: setProductIsWishlisted,
+            authPresenter: authPresenter,
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         viewModel.didTap(in: .screen("product_details"))
         await viewModel.inFlight?.value
@@ -162,10 +192,12 @@ struct WishlistButtonViewModelTests {
     func guestWhoBacksOutIsNotLeftThinkingItSaved() async {
         let setProductIsWishlisted = SpySetProductIsWishlistedUseCase()
         setProductIsWishlisted.result = .failure(.unauthenticated)
-        let authPresenter = SpyAuthPresenting()
+        let authPresenter = SpyAuthPresenting(onSignIn: {})
         authPresenter.signsIn = false
         let snackbarPresenter = SpySnackbarPresenting()
         let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase(false),
             setProductIsWishlisted: setProductIsWishlisted,
             authPresenter: authPresenter,
             snackbarPresenter: snackbarPresenter

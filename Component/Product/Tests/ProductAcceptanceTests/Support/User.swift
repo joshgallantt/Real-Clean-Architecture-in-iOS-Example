@@ -9,7 +9,7 @@ struct User {
     private let di: ProductDI
 
     init() {
-        self.init(catalog: FakeCatalog())
+        self.init(catalog: FakeCatalog(items: CatalogItem.sampleCatalog))
     }
 
     init(shopSells items: [CatalogItem]) {
@@ -29,17 +29,17 @@ struct User {
         await catalog.runInto(trouble)
     }
 
-    func browse(page: Int = 0, pageSize: Int = 30) async -> Result<[Product], ProductError> {
+    func browse(page: Int, pageSize: Int) async -> Result<[Product], ProductError> {
         await di.browseCatalogUseCase(matching: .all(page: page, pageSize: pageSize))
     }
 
-    func search(_ text: String, page: Int = 0, pageSize: Int = 30) async -> Result<[Product], ProductError> {
+    func search(_ text: String) async -> Result<[Product], ProductError> {
         guard let term = SearchTerm(text) else { return .success([]) }
-        return await di.browseCatalogUseCase(matching: .search(term, page: page, pageSize: pageSize))
+        return await di.browseCatalogUseCase(matching: .search(term, page: 0, pageSize: 30))
     }
 
-    func browse(_ category: ProductCategory, page: Int = 0, pageSize: Int = 30) async -> Result<[Product], ProductError> {
-        await di.browseCatalogUseCase(matching: .category(category, page: page, pageSize: pageSize))
+    func browse(_ category: ProductCategory) async -> Result<[Product], ProductError> {
+        await di.browseCatalogUseCase(matching: .category(category, page: 0, pageSize: 30))
     }
 
     func categories() async -> Result<[ProductCategory], ProductError> {

@@ -7,7 +7,7 @@ import Settings
 struct OpeningSettingsTests {
     @Test("The user who opens Settings as a guest sees Notifications and Bag, in that order, and never sees Favorites")
     func guestSeesNotificationsAndBagOnly() async {
-        let user = User()
+        let user = User(signedIn: false, settings: Settings([:]))
 
         await user.opensScreen()
 
@@ -16,7 +16,7 @@ struct OpeningSettingsTests {
 
     @Test("The user who opens Settings signed in sees Notifications, Bag and Favorites, in that order")
     func signedInSeesAllThreeSections() async {
-        let user = User(signedIn: true)
+        let user = User(signedIn: true, settings: Settings([:]))
 
         await user.opensScreen()
 

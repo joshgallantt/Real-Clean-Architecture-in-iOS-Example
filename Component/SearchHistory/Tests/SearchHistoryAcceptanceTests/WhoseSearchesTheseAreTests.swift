@@ -6,7 +6,7 @@ import Testing
 struct WhoseSearchesTheseAreTests {
     @Test("The user who is a guest has their searches remembered, no account needed")
     func guestsAreRemembered() {
-        let user = User()
+        let user = User.guest()
 
         user.search(for: "mascara")
 
@@ -15,7 +15,7 @@ struct WhoseSearchesTheseAreTests {
 
     @Test("The user who signs in sees their own searches, not the ones made before")
     func signingInSwapsTheHistory() {
-        let user = User()
+        let user = User.guest()
         user.search(for: "mascara")
 
         user.signIn(asUserId: 42)
@@ -28,7 +28,7 @@ struct WhoseSearchesTheseAreTests {
 
     @Test("The user who signs out gets the guest's searches back")
     func signingOutRestoresTheGuestHistory() {
-        let user = User()
+        let user = User.guest()
         user.search(for: "mascara")
         user.signIn(asUserId: 42)
         user.search(for: "sofa")

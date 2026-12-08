@@ -13,16 +13,17 @@ import Product
 @MainActor
 @Suite("Looking in the bag", .serialized)
 struct LookingInTheBagTests {
-    private func makeShop(
-        items: [BagItem] = [bagItem(1, price: 9.99)],
-        catalog: [Product] = [.fixture(id: 1)]
-    ) -> FakeShop {
+    private func makeShop(items: [BagItem], catalog: [Product]) -> FakeShop {
         FakeShop(bag: Bag(items: items), catalog: catalog)
+    }
+
+    private func shopWithProductOneInTheBag(catalog: [Product]) -> FakeShop {
+        makeShop(items: [oneJustAdded(1, price: 9.99)], catalog: catalog)
     }
 
     @Test("The user who opens the bag has the shop asked about everything in it")
     func opening() async {
-        let shop = makeShop()
+        let shop = shopWithProductOneInTheBag(catalog: [.ordinary(id: 1)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
 
@@ -33,7 +34,7 @@ struct LookingInTheBagTests {
 
     @Test("The user who opens the bag again has the shop asked again — coming back after a while is the whole point")
     func openingAgain() async {
-        let shop = makeShop()
+        let shop = shopWithProductOneInTheBag(catalog: [.ordinary(id: 1)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
         await viewModel.onAppear()
@@ -45,7 +46,7 @@ struct LookingInTheBagTests {
 
     @Test("The user who changes how many has the shop asked again")
     func changingQuantityAsks() async {
-        let shop = makeShop()
+        let shop = shopWithProductOneInTheBag(catalog: [.ordinary(id: 1)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
         await viewModel.onAppear()
@@ -61,10 +62,10 @@ struct LookingInTheBagTests {
     func removingAsks() async {
         let shop = makeShop(
             items: [
-                bagItem(1, price: 9.99, addedAt: .distantPast),
-                bagItem(2, price: 5, addedAt: .now)
+                bagItem(1, quantity: 1, price: 9.99, addedAt: .distantPast),
+                bagItem(2, quantity: 1, price: 5, addedAt: .now)
             ],
-            catalog: [.fixture(id: 1), .fixture(id: 2, price: 5)]
+            catalog: [.ordinary(id: 1), .stocked(id: 2, price: 5)]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -80,7 +81,7 @@ struct LookingInTheBagTests {
 
     @Test("The user sees rows from the bag before the shop answers, and a total that never waits")
     func rowsDoNotWaitForTheCatalog() async {
-        let shop = makeShop()
+        let shop = shopWithProductOneInTheBag(catalog: [.ordinary(id: 1)])
         shop.holdTheNextLookup()
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -98,7 +99,7 @@ struct LookingInTheBagTests {
 
     @Test("The user sees names and pictures once the shop answers")
     func namesArriveLater() async {
-        let shop = makeShop()
+        let shop = shopWithProductOneInTheBag(catalog: [.ordinary(id: 1)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
 
@@ -109,7 +110,7 @@ struct LookingInTheBagTests {
 
     @Test("The user whose shop asks the same prices is told nothing, and sees the bag as it was kept")
     func nothingChanged() async {
-        let shop = makeShop()
+        let shop = shopWithProductOneInTheBag(catalog: [.ordinary(id: 1)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
 
@@ -122,8 +123,8 @@ struct LookingInTheBagTests {
     @Test("The user sees today's price on a line, and a total that is what the lines add up to")
     func linesShowTodaysPrice() async {
         let shop = makeShop(
-            items: [bagItem(1, quantity: 2, price: 9.99)],
-            catalog: [.fixture(id: 1, price: 12.99)]
+            items: [bagItem(1, quantity: 2, price: 9.99, addedAt: Date())],
+            catalog: [.stocked(id: 1, price: 12.99)]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -138,8 +139,8 @@ struct LookingInTheBagTests {
     @Test("The user sees no more on a line than the shop has left")
     func linesAreCappedToWhatIsLeft() async {
         let shop = makeShop(
-            items: [bagItem(1, quantity: 5, price: 10)],
-            catalog: [.fixture(id: 1, price: 10, availability: .inStock(remaining: 2))]
+            items: [bagItem(1, quantity: 5, price: 10, addedAt: Date())],
+            catalog: [.fixture(id: 1, price: 10, category: "beauty", availability: .inStock(remaining: 2))]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -153,7 +154,7 @@ struct LookingInTheBagTests {
 
     @Test("The user sees something sold out listed as a change, not as a line")
     func soldOutIsNotALine() async {
-        let shop = makeShop(catalog: [.fixture(id: 1, availability: .outOfStock)])
+        let shop = shopWithProductOneInTheBag(catalog: [.soldOut(id: 1)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
 
@@ -167,8 +168,8 @@ struct LookingInTheBagTests {
     @Test("The user finds something the shop no longer answers about gone quietly, with nothing said about it")
     func stoppedSellingSaysNothing() async {
         let shop = makeShop(
-            items: [bagItem(1, price: 9.99), bagItem(2, price: 5)],
-            catalog: [.fixture(id: 1, availability: .outOfStock)]
+            items: [oneJustAdded(1, price: 9.99), oneJustAdded(2, price: 5)],
+            catalog: [.soldOut(id: 1)]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -181,7 +182,7 @@ struct LookingInTheBagTests {
 
     @Test("The user whose shop answers and describes nothing finds it has stopped selling all of it")
     func answeringWithNothingMeansStopped() async {
-        let shop = makeShop(catalog: [])
+        let shop = shopWithProductOneInTheBag(catalog: [])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
 
@@ -193,7 +194,7 @@ struct LookingInTheBagTests {
 
     @Test("The user whose shop cannot be reached sees nothing changed and nothing reported")
     func aShopThatCannotBeReachedChangesNothing() async {
-        let shop = makeShop(catalog: [.fixture(id: 1, price: 12.99)])
+        let shop = shopWithProductOneInTheBag(catalog: [.stocked(id: 1, price: 12.99)])
         shop.cannotBeReached = true
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -209,8 +210,8 @@ struct LookingInTheBagTests {
     @Test("The user who loses the shop part-way through a visit does not get back what it had said was sold out")
     func losingTheShopKeepsWhatWasKnown() async {
         let shop = makeShop(
-            items: [bagItem(1, price: 9.99), bagItem(2, price: 5)],
-            catalog: [.fixture(id: 1, availability: .outOfStock), .fixture(id: 2, price: 5)]
+            items: [oneJustAdded(1, price: 9.99), oneJustAdded(2, price: 5)],
+            catalog: [.soldOut(id: 1), .stocked(id: 2, price: 5)]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -228,18 +229,18 @@ struct LookingInTheBagTests {
     func whatARowSays() async {
         let shop = makeShop(
             items: [
-                bagItem(1, price: 9.99, addedAt: Date(timeIntervalSince1970: 5)),
+                bagItem(1, quantity: 1, price: 9.99, addedAt: Date(timeIntervalSince1970: 5)),
                 bagItem(3, quantity: 4, price: 9.99, addedAt: Date(timeIntervalSince1970: 4)),
                 bagItem(4, quantity: 3, price: 9.99, addedAt: Date(timeIntervalSince1970: 3)),
-                bagItem(5, price: 5, addedAt: Date(timeIntervalSince1970: 2)),
-                bagItem(6, price: 5, addedAt: Date(timeIntervalSince1970: 1))
+                bagItem(5, quantity: 1, price: 5, addedAt: Date(timeIntervalSince1970: 2)),
+                bagItem(6, quantity: 1, price: 5, addedAt: Date(timeIntervalSince1970: 1))
             ],
             catalog: [
-                .fixture(id: 1, availability: .outOfStock),
-                .fixture(id: 3, availability: .inStock(remaining: 2)),
-                .fixture(id: 4, availability: .inStock(remaining: 1)),
-                .fixture(id: 5, price: 8),
-                .fixture(id: 6, price: 4)
+                .soldOut(id: 1),
+                .fixture(id: 3, price: 9.99, category: "beauty", availability: .inStock(remaining: 2)),
+                .fixture(id: 4, price: 9.99, category: "beauty", availability: .inStock(remaining: 1)),
+                .stocked(id: 5, price: 8),
+                .stocked(id: 6, price: 4)
             ]
         )
         let user = User(shop: shop)
@@ -259,8 +260,8 @@ struct LookingInTheBagTests {
     @Test("The user sees a line that is both dearer and short listed twice, once for each")
     func twoChangesToOneLine() async {
         let shop = makeShop(
-            items: [bagItem(1, quantity: 5, price: 10)],
-            catalog: [.fixture(id: 1, price: 12, availability: .inStock(remaining: 2))]
+            items: [bagItem(1, quantity: 5, price: 10, addedAt: Date())],
+            catalog: [.fixture(id: 1, price: 12, category: "beauty", availability: .inStock(remaining: 2))]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -277,8 +278,8 @@ struct LookingInTheBagTests {
     @Test("The user is told which product every change is about, sold out or not")
     func changesAreNamed() async {
         let shop = makeShop(
-            items: [bagItem(1, price: 9.99), bagItem(2, price: 5)],
-            catalog: [.fixture(id: 1, availability: .outOfStock), .fixture(id: 2, price: 8)]
+            items: [oneJustAdded(1, price: 9.99), oneJustAdded(2, price: 5)],
+            catalog: [.soldOut(id: 1), .stocked(id: 2, price: 8)]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -290,7 +291,7 @@ struct LookingInTheBagTests {
 
     @Test("The user whose bag was emptied by the shop still sees why, rather than what looks like an empty bag")
     func emptiedByTheShopStillExplains() async {
-        let shop = makeShop(catalog: [.fixture(id: 1, availability: .outOfStock)])
+        let shop = shopWithProductOneInTheBag(catalog: [.soldOut(id: 1)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
 
@@ -302,7 +303,7 @@ struct LookingInTheBagTests {
 
     @Test("The user who only looks keeps nothing: the bag is not written until they leave")
     func lookingKeepsNothing() async {
-        let shop = makeShop(catalog: [.fixture(id: 1, price: 12.99)])
+        let shop = shopWithProductOneInTheBag(catalog: [.stocked(id: 1, price: 12.99)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
 
@@ -315,15 +316,15 @@ struct LookingInTheBagTests {
     @Test("The user sees the list of changes stay as it was when the screen appeared, while the bag is on screen")
     func theListDoesNotMoveWhileItIsRead() async {
         let shop = makeShop(
-            items: [bagItem(1, price: 9.99), bagItem(2, price: 5)],
-            catalog: [.fixture(id: 1, price: 12.99), .fixture(id: 2, price: 5)]
+            items: [oneJustAdded(1, price: 9.99), oneJustAdded(2, price: 5)],
+            catalog: [.stocked(id: 1, price: 12.99), .stocked(id: 2, price: 5)]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen
         await viewModel.onAppear()
         let onArrival = viewModel.changes.map(\.says)
 
-        shop.catalog = [.fixture(id: 1, price: 14.99), .fixture(id: 2, price: 6)]
+        shop.catalog = [.stocked(id: 1, price: 14.99), .stocked(id: 2, price: 6)]
         viewModel.didChangeQuantity(productId: pid(2), quantity: 2, in: inTheBag)
         await viewModel.inFlight?.value
 
@@ -334,7 +335,7 @@ struct LookingInTheBagTests {
 
     @Test("The user who takes a changed line out still sees its change listed")
     func aChangeOutlivesItsLine() async {
-        let shop = makeShop(catalog: [.fixture(id: 1, price: 12.99)])
+        let shop = shopWithProductOneInTheBag(catalog: [.stocked(id: 1, price: 12.99)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
         await viewModel.onAppear()
@@ -349,10 +350,10 @@ struct LookingInTheBagTests {
     @Test("The user who leaves the bag screen keeps the bag as they just saw it")
     func leavingKeepsTheBagAsSeen() async {
         let shop = makeShop(
-            items: [bagItem(1, quantity: 5, price: 9.99), bagItem(2, price: 5), bagItem(3, price: 1)],
+            items: [bagItem(1, quantity: 5, price: 9.99, addedAt: Date()), oneJustAdded(2, price: 5), oneJustAdded(3, price: 1)],
             catalog: [
-                .fixture(id: 1, price: 12.99, availability: .inStock(remaining: 2)),
-                .fixture(id: 2, availability: .outOfStock)
+                .fixture(id: 1, price: 12.99, category: "beauty", availability: .inStock(remaining: 2)),
+                .soldOut(id: 2)
             ]
         )
         let user = User(shop: shop)
@@ -369,7 +370,7 @@ struct LookingInTheBagTests {
 
     @Test("The user who has seen a change does not see it the next time they open the bag")
     func aChangeIsShownOnce() async {
-        let shop = makeShop(catalog: [.fixture(id: 1, price: 12.99)])
+        let shop = shopWithProductOneInTheBag(catalog: [.stocked(id: 1, price: 12.99)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
         await viewModel.onAppear()
@@ -386,13 +387,13 @@ struct LookingInTheBagTests {
 
     @Test("The user is told on the next visit about something else that changed after this one, from the price last seen")
     func theNextChangeStartsFromWhatWasSeen() async {
-        let shop = makeShop(catalog: [.fixture(id: 1, price: 12.99)])
+        let shop = shopWithProductOneInTheBag(catalog: [.stocked(id: 1, price: 12.99)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
         await viewModel.onAppear()
         viewModel.didDisappear()
 
-        shop.catalog = [.fixture(id: 1, price: 14.99)]
+        shop.catalog = [.stocked(id: 1, price: 14.99)]
         await viewModel.onAppear()
 
         #expect(viewModel.changes.map(\.id) == [.priceWentUp(productId: pid(1), from: usd(12.99), to: usd(14.99))])
@@ -400,7 +401,7 @@ struct LookingInTheBagTests {
 
     @Test("The user who opens the bag has not thereby changed it, or the screen would ask forever")
     func lookingDoesNotLoop() async {
-        let shop = makeShop(catalog: [.fixture(id: 1, price: 12.99)])
+        let shop = shopWithProductOneInTheBag(catalog: [.stocked(id: 1, price: 12.99)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
 
@@ -413,7 +414,7 @@ struct LookingInTheBagTests {
 
     @Test("The user who steps a line changes it as it is drawn, so it is kept at the price shown")
     func stepperWorksOnTheTruthfulLine() async {
-        let shop = makeShop(catalog: [.fixture(id: 1, price: 12.99)])
+        let shop = shopWithProductOneInTheBag(catalog: [.stocked(id: 1, price: 12.99)])
         let user = User(shop: shop)
         let viewModel = user.bagScreen
         await viewModel.onAppear()
@@ -429,8 +430,8 @@ struct LookingInTheBagTests {
     @Test("The user who asks for more than the shop has finds the line at what is left")
     func stepperCannotPassWhatIsLeft() async {
         let shop = makeShop(
-            items: [bagItem(1, quantity: 2, price: 10)],
-            catalog: [.fixture(id: 1, price: 10, availability: .inStock(remaining: 2))]
+            items: [bagItem(1, quantity: 2, price: 10, addedAt: Date())],
+            catalog: [.fixture(id: 1, price: 10, category: "beauty", availability: .inStock(remaining: 2))]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -446,8 +447,8 @@ struct LookingInTheBagTests {
     @Test("The user who swipes away a line that was repriced takes it out of the kept bag")
     func swipeWorksOnTheTruthfulLine() async {
         let shop = makeShop(
-            items: [bagItem(1, price: 9.99), bagItem(2, price: 5)],
-            catalog: [.fixture(id: 1, price: 12.99), .fixture(id: 2, price: 5)]
+            items: [oneJustAdded(1, price: 9.99), oneJustAdded(2, price: 5)],
+            catalog: [.stocked(id: 1, price: 12.99), .stocked(id: 2, price: 5)]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen
@@ -463,8 +464,8 @@ struct LookingInTheBagTests {
     @Test("The user hands the checkout the bag that is on screen: today's price, and nothing sold out")
     func theCheckoutIsHandedWhatIsShown() async {
         let shop = makeShop(
-            items: [bagItem(1, quantity: 2, price: 9.99), bagItem(2, price: 5)],
-            catalog: [.fixture(id: 1, price: 12.99), .fixture(id: 2, availability: .outOfStock)]
+            items: [bagItem(1, quantity: 2, price: 9.99, addedAt: Date()), oneJustAdded(2, price: 5)],
+            catalog: [.stocked(id: 1, price: 12.99), .soldOut(id: 2)]
         )
         let user = User(shop: shop)
         let viewModel = user.bagScreen

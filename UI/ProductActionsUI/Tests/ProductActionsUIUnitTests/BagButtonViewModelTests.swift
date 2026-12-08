@@ -17,11 +17,11 @@ import SnackbarUI
 @Suite("The bag button")
 struct BagButtonViewModelTests {
     private func makeViewModel(
-        product: Product = .fixture(id: 1),
-        observeBag: StubObserveBagUseCase = StubObserveBagUseCase(Bag(items: [])),
-        setBagItem: SpySetBagItemUseCase = SpySetBagItemUseCase(),
-        navigation: SpyProductActionsNavigation = SpyProductActionsNavigation(),
-        snackbarPresenter: SpySnackbarPresenting = SpySnackbarPresenting()
+        product: Product,
+        observeBag: StubObserveBagUseCase,
+        setBagItem: SpySetBagItemUseCase,
+        navigation: SpyProductActionsNavigation,
+        snackbarPresenter: SpySnackbarPresenting
     ) async -> BagButtonViewModel {
         let viewModel = BagButtonViewModel(
             product: product,
@@ -44,7 +44,13 @@ struct BagButtonViewModelTests {
             BagItem(productId: pid(1), quantity: 3, lastKnownPrice: Money(amount: 5, currency: .usd), dateAdded: .distantPast),
             BagItem(productId: pid(2), quantity: 7, lastKnownPrice: Money(amount: 5, currency: .usd), dateAdded: .distantPast)
         ])
-        let viewModel = await makeViewModel(observeBag: StubObserveBagUseCase(bag))
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeBag: StubObserveBagUseCase(bag),
+            setBagItem: SpySetBagItemUseCase(),
+            navigation: SpyProductActionsNavigation(),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         #expect(viewModel.quantity == 3)
     }
@@ -52,7 +58,13 @@ struct BagButtonViewModelTests {
     @Test("Tapping adds exactly one of the product, at its price, to the bag")
     func tappingAddsOneAtItsPrice() async {
         let setBagItem = SpySetBagItemUseCase()
-        let viewModel = await makeViewModel(product: .fixture(id: 1), setBagItem: setBagItem)
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeBag: StubObserveBagUseCase(Bag(items: [])),
+            setBagItem: setBagItem,
+            navigation: SpyProductActionsNavigation(),
+            snackbarPresenter: SpySnackbarPresenting()
+        )
 
         viewModel.didTap(in: .screen("product_details"))
 
@@ -64,7 +76,13 @@ struct BagButtonViewModelTests {
     func tappingShowsASnackbarThatOpensTheBag() async {
         let navigation = SpyProductActionsNavigation()
         let snackbarPresenter = SpySnackbarPresenting()
-        let viewModel = await makeViewModel(navigation: navigation, snackbarPresenter: snackbarPresenter)
+        let viewModel = await makeViewModel(
+            product: .ordinary(id: 1),
+            observeBag: StubObserveBagUseCase(Bag(items: [])),
+            setBagItem: SpySetBagItemUseCase(),
+            navigation: navigation,
+            snackbarPresenter: snackbarPresenter
+        )
 
         viewModel.didTap(in: .screen("product_details"))
 
@@ -78,8 +96,10 @@ struct BagButtonViewModelTests {
         let setBagItem = SpySetBagItemUseCase()
         let snackbarPresenter = SpySnackbarPresenting()
         let viewModel = await makeViewModel(
-            product: .fixture(id: 1, availability: .outOfStock),
+            product: .soldOut(id: 1),
+            observeBag: StubObserveBagUseCase(Bag(items: [])),
             setBagItem: setBagItem,
+            navigation: SpyProductActionsNavigation(),
             snackbarPresenter: snackbarPresenter
         )
 

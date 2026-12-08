@@ -14,8 +14,8 @@ import SheetUI
 @Suite("The welcome screen")
 struct WelcomeScreenViewModelTests {
     private func makePresenter(
-        checkSession: StubCheckSessionUseCase = StubCheckSessionUseCase(),
-        sheetPresenting: SpySheetPresenting = SpySheetPresenting()
+        checkSession: StubCheckSessionUseCase,
+        sheetPresenting: SpySheetPresenting
     ) -> AuthPresenter {
         AuthPresenter(
             sheetPresenting: sheetPresenting,
@@ -35,7 +35,7 @@ struct WelcomeScreenViewModelTests {
         var continuedAsGuest = false
         var authenticated = false
         let viewModel = WelcomeScreenViewModel(
-            presenter: makePresenter(sheetPresenting: sheetPresenting),
+            presenter: makePresenter(checkSession: StubCheckSessionUseCase(.guest), sheetPresenting: sheetPresenting),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             onContinueAsGuest: { continuedAsGuest = true },
@@ -51,7 +51,7 @@ struct WelcomeScreenViewModelTests {
 
     @Test("Tapping Log In while already signed in needs no sheet at all")
     func logInWhenAlreadySignedIn() async {
-        let checkSession = StubCheckSessionUseCase()
+        let checkSession = StubCheckSessionUseCase(.guest)
         checkSession.session = .authenticated(.fixture())
         let sheetPresenting = SpySheetPresenting()
         var authenticated = false
@@ -75,7 +75,7 @@ struct WelcomeScreenViewModelTests {
         let sheetPresenting = SpySheetPresenting()
         var authenticated = false
         let viewModel = WelcomeScreenViewModel(
-            presenter: makePresenter(sheetPresenting: sheetPresenting),
+            presenter: makePresenter(checkSession: StubCheckSessionUseCase(.guest), sheetPresenting: sheetPresenting),
             trackScreenView: SpyTrackScreenViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             onContinueAsGuest: {},
@@ -94,7 +94,7 @@ struct WelcomeScreenViewModelTests {
 
     @Test("Tapping Create Account while already signed in needs no sheet at all")
     func createAccountWhenAlreadySignedIn() async {
-        let checkSession = StubCheckSessionUseCase()
+        let checkSession = StubCheckSessionUseCase(.guest)
         checkSession.session = .authenticated(.fixture())
         let sheetPresenting = SpySheetPresenting()
         var authenticated = false
