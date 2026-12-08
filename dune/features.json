@@ -18,7 +18,8 @@
       "type ada@example.com",
       "tap Password",
       "type lovelace1815",
-      "enter"
+      "enter",
+      "see View All"
     ]
   },
   "features": [
@@ -377,9 +378,9 @@
         "tap Account"
       ],
       "proof": [
-        "see Ada",
-        "see Log Out",
-        "gone You're just looking right now."
+        "see Name, Ada",
+        "see Email, ada@example.com",
+        "see Log Out"
       ]
     },
     {
@@ -408,7 +409,7 @@
         "tap Account",
         "tap Log Out",
         "see You're just looking right now.",
-        "tap Sign In",
+        "tap Log In",
         "tap Email",
         "type ada@example.com",
         "tap Password",
@@ -416,7 +417,8 @@
         "enter"
       ],
       "proof": [
-        "see Ada",
+        "see Name, Ada",
+        "see Email, ada@example.com",
         "see Log Out"
       ]
     },
@@ -454,13 +456,13 @@
         "do sign up",
         "tap Stoneware Mug, Hearth, US$12.00",
         "tap Love",
-        "back",
+        "see Saved",
         "tap Wishlist"
       ],
       "proof": [
+        "see My Faves",
         "see Stoneware Mug",
-        "see US$12.00",
-        "gone Keep Your Faves"
+        "see View All (1)"
       ]
     },
     {
@@ -530,11 +532,13 @@
         "tap Kitchen",
         "tap Copper Kettle, Hearth, US$60.00",
         "tap Notify Me",
+        "see You're on the List",
         "tap Wishlist"
       ],
       "proof": [
         "see Stock Alerts",
-        "see Copper Kettle"
+        "see Copper Kettle",
+        "see Sold out when you asked. We'll show you the moment they're back."
       ]
     },
     {
@@ -602,15 +606,18 @@
         "tap Stoneware Mug, Hearth, US$12.00",
         "tap Add to Bag",
         "tap View",
-        "tap Check Out · US$12.00",
+        "tap Increment",
+        "tap Check Out · US$24.00",
         "see Nice One",
         "tap Done",
+        "see Nothing in Here Yet",
         "tap Account",
         "tap Your Orders"
       ],
       "proof": [
-        "see Stoneware Mug",
-        "see US$12.00"
+        "see US$24.00",
+        "see 2 items",
+        "gone Nothing Yet"
       ]
     },
     {
@@ -638,7 +645,9 @@
       ],
       "proof": [
         "see Nice One",
-        "see That's yours. We're getting it ready."
+        "see That's yours. We're getting it ready.",
+        "see 1 item",
+        "see US$12.00"
       ]
     },
     {
@@ -660,6 +669,8 @@
         "tap Buy Now · US$12.00"
       ],
       "proof": [
+        "see Payment Declined",
+        "see That card didn't go through. Try another one.",
         "gone Nice One"
       ]
     },
@@ -679,21 +690,54 @@
         "The user who turns one toggle leaves every other row exactly as it was",
         "The user who is a guest starts at the app's defaults — push notifications off, what changed in the bag shown",
         "The user who has just signed in starts at the same defaults, including favorites",
-        "The user who is a guest is not shown the favorites setting at all",
+        "The user who is a guest is not shown the favorites setting at all"
+      ],
+      "path": [
+        "tap Just Looking",
+        "tap Account",
+        "tap account.settings",
+        "on Show Changes Since You Last Viewed",
+        "tap Show Changes Since You Last Viewed"
+      ],
+      "proof": [
+        "off Show Changes Since You Last Viewed",
+        "see Notifications",
+        "see Bag"
+      ]
+    },
+    {
+      "name": "settings/a-setting-shows-or-hides-its-section",
+      "what": "Shows or hides a section of the app when its setting is turned on or off",
+      "arguments": [
+        "catalog=fixed"
+      ],
+      "examples": [
         "The user is shown a section until they turn it off",
         "The user who turns one section off is still shown the other",
         "The user who is a guest, and cannot turn the stock alerts off, is told they are shown",
         "The user who turned a section off finds it still off when they come back"
       ],
       "path": [
-        "tap Just Looking",
+        "do sign up",
+        "tap Stoneware Mug, Hearth, US$12.00",
+        "tap Love",
+        "see Saved",
+        "tap Search",
+        "tap Kitchen",
+        "tap Copper Kettle, Hearth, US$60.00",
+        "tap Notify Me",
+        "see You're on the List",
+        "tap Wishlist",
+        "see Stock Alerts",
         "tap Account",
         "tap account.settings",
-        "tap Show Changes Since You Last Viewed"
+        "tap Show Stock Alerts",
+        "tap Wishlist"
       ],
       "proof": [
-        "see Notifications",
-        "see Bag"
+        "gone Stock Alerts",
+        "see My Faves",
+        "see Stoneware Mug"
       ]
     },
     {
@@ -715,11 +759,15 @@
       "path": [
         "do sign up",
         "tap Account",
-        "tap account.settings"
+        "tap account.settings",
+        "see Favorites",
+        "on Show Stock Alerts",
+        "tap Show Changes Since You Last Viewed"
       ],
       "proof": [
-        "see Favorites",
-        "see Show Stock Alerts"
+        "off Show Changes Since You Last Viewed",
+        "on Show Stock Alerts",
+        "see Favorites"
       ]
     },
     {
