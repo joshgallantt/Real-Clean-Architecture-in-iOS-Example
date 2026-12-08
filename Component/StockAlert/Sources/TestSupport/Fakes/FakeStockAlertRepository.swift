@@ -21,7 +21,6 @@ public final class FakeStockAlertRepository: StockAlertRepository {
     }
 
     public func save(_ stockAlerts: StockAlerts) async throws {
-        await Task.yield()
         if whenItCannotKeep { throw CouldNotKeep() }
         broadcast.send(stockAlerts)
     }

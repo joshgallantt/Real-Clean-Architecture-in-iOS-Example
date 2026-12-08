@@ -20,6 +20,7 @@ public final class WishlistButtonViewModel {
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
     @ObservationIgnored private var following: [Task<Void, Never>] = []
+    @ObservationIgnored private var isAnswering = false
     public private(set) var inFlight: Task<Void, Never>?
 
     public init(
@@ -60,12 +61,10 @@ public final class WishlistButtonViewModel {
     }
 
     func didTap(in context: TrackingContext) {
-        enqueue { [weak self] in
-            guard let self else { return }
-            let isWishlisted = !self.isInWishlist
-            self.trackElementInteraction(ProductActionsTrackingPlan.wishlist(isOn: isWishlisted), about: self.item, in: context)
-            await self.apply(isWishlisted: isWishlisted, in: context)
-        }
+        guard !isAnswering else { return }
+        let isWishlisted = !isInWishlist
+        trackElementInteraction(ProductActionsTrackingPlan.wishlist(isOn: isWishlisted), about: item, in: context)
+        answer(isWishlisted: isWishlisted, in: context)
     }
 
     private var item: TrackedItem { TrackedProduct.item(product) }
@@ -79,18 +78,18 @@ public final class WishlistButtonViewModel {
         snackbarPresenter.show(snackbar)
     }
 
-    private func enqueue(_ work: @escaping @MainActor () async -> Void) {
-        let previous = inFlight
-        inFlight = Task {
-            await previous?.value
-            await work()
+    private func answer(isWishlisted: Bool, in context: TrackingContext) {
+        guard !isAnswering else { return }
+        isAnswering = true
+        inFlight = Task { [weak self] in
+            await self?.apply(isWishlisted: isWishlisted, in: context)
+            self?.isAnswering = false
         }
     }
 
     private func apply(isWishlisted: Bool, in context: TrackingContext) async {
         switch await setProductIsWishlisted(productId: product.id, isWishlisted: isWishlisted) {
         case .success:
-            isInWishlist = isWishlisted
             if isWishlisted { trackEvent(saved(in: context)) }
             show(told(isWishlisted), in: context)
 
@@ -103,7 +102,7 @@ public final class WishlistButtonViewModel {
                 title: isWishlisted ? "Didn't Save" : "Didn't Change",
                 message: "That didn't stick. Try again?",
                 icon: "heart.slash",
-                action: .retry { Task { await self.apply(isWishlisted: isWishlisted, in: context) } }
+                action: .retry { [weak self] in self?.answer(isWishlisted: isWishlisted, in: context) }
             ), in: context)
         }
     }

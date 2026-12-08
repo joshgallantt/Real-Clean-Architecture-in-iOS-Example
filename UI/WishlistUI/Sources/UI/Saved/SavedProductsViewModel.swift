@@ -29,6 +29,7 @@ public final class SavedProductsViewModel {
     private var saved: [ProductID] = []
     private var cache: [ProductID: Product] = [:]
     private var loadedCount: Int
+    @ObservationIgnored private var isClearing = false
 
     public init(
         observeWishlist: ObserveWishlistUseCase,
@@ -66,12 +67,14 @@ public final class SavedProductsViewModel {
 
     func didConfirmClear(in context: TrackingContext) {
         let losing = products.map(\.id)
-        guard !losing.isEmpty else { return }
+        guard !losing.isEmpty, !isClearing else { return }
+        isClearing = true
         trackElementInteraction(WishlistTrackingPlan.clear, about: WishlistTrackingPlan.item(WishlistTrackingPlan.faves), in: context)
-        inFlight = Task { [setProductIsWishlisted] in
+        inFlight = Task { [weak self, setProductIsWishlisted] in
             for productId in losing {
                 await setProductIsWishlisted(productId: productId, isWishlisted: false)
             }
+            self?.isClearing = false
         }
     }
 

@@ -21,6 +21,13 @@ struct SavedProductsViewModelTests {
     private let snackbar = SpySnackbarPresenting()
 
     private func makeViewModel(pageSize: Int) -> SavedProductsViewModel {
+        makeViewModel(pageSize: pageSize, clearingWith: setProductIsWishlisted)
+    }
+
+    private func makeViewModel(
+        pageSize: Int,
+        clearingWith setProductIsWishlisted: SetProductIsWishlistedUseCase
+    ) -> SavedProductsViewModel {
         SavedProductsViewModel(
             observeWishlist: observeWishlist,
             lookUpProducts: lookUpProducts,
@@ -151,6 +158,47 @@ struct SavedProductsViewModelTests {
 
         #expect(setProductIsWishlisted.calls.map(\.productId) == [pid(1), pid(2)])
         #expect(setProductIsWishlisted.calls.allSatisfy { $0.isWishlisted == false })
+    }
+
+    @Test("Clearing again while the first clear is still being answered asks nothing more")
+    func clearingTwiceClearsOnce() async {
+        let screen = TrackingContext.screen(WishlistTrackingPlan.screen)
+        observeWishlist.send(.holding([pid(1)]))
+        lookUpProducts.result = .success([.fixture(id: 1)])
+        let clearing = SpySetProductIsWishlistedUseCaseThatWaits()
+        let viewModel = makeViewModel(pageSize: 30, clearingWith: clearing)
+        viewModel.onAppear(in: screen)
+        await settled(viewModel)
+
+        viewModel.didConfirmClear(in: screen)
+        await clearing.asked(1)
+        viewModel.didConfirmClear(in: screen)
+        clearing.answer(.success(()), toAsk: 1)
+        await viewModel.inFlight?.value
+
+        #expect(clearing.calls.map(\.productId) == [pid(1)])
+    }
+
+    @Test("Once a clear has been answered, the list can be cleared again")
+    func clearingAgainAfterTheAnswer() async {
+        let screen = TrackingContext.screen(WishlistTrackingPlan.screen)
+        observeWishlist.send(.holding([pid(1)]))
+        lookUpProducts.result = .success([.fixture(id: 1)])
+        let clearing = SpySetProductIsWishlistedUseCaseThatWaits()
+        let viewModel = makeViewModel(pageSize: 30, clearingWith: clearing)
+        viewModel.onAppear(in: screen)
+        await settled(viewModel)
+        viewModel.didConfirmClear(in: screen)
+        await clearing.asked(1)
+        clearing.answer(.failure(.unavailable), toAsk: 1)
+        await viewModel.inFlight?.value
+
+        viewModel.didConfirmClear(in: screen)
+        await clearing.asked(2)
+        clearing.answer(.success(()), toAsk: 2)
+        await viewModel.inFlight?.value
+
+        #expect(clearing.calls.map(\.productId) == [pid(1), pid(1)])
     }
 
     @Test("Clearing an empty list asks nothing of anybody")

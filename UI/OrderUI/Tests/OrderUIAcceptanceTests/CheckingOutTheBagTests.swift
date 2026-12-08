@@ -98,8 +98,6 @@ struct CheckingOutTheBagTests {
         #expect(Set(shopper.till.attemptsAskedAbout).count == 2)
     }
 
-    // MARK: - A bag the shop has changed since it was kept
-
     @Test("A shopper whose bag holds something that got dearer is charged the price they were shown")
     func chargedThePriceShown() async {
         let shopper = AShopper()
@@ -187,15 +185,11 @@ struct CheckingOutTheBagTests {
         #expect(button.isEmpty)
     }
 
-    // MARK: -
-
     @Test("The button says what it is about to charge")
     func showsTheTotal() async {
         let shopper = AShopper()
         shopper.putInBag(1, quantity: 2, at: 10)
         let button = shopper.checkoutButton()
-
-        await Task.yield()
 
         #expect(button.totalLabel == usd(20).formatted())
         #expect(button.isEmpty == false)
@@ -205,8 +199,6 @@ struct CheckingOutTheBagTests {
     func emptyBag() async {
         let shopper = AShopper()
         let button = shopper.checkoutButton()
-
-        await Task.yield()
 
         #expect(button.isEmpty)
     }

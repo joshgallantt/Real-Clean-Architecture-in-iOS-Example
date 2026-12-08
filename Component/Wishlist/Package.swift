@@ -27,12 +27,14 @@ let package = Package(
     dependencies: [
         .package(path: "../Session"),
         .package(path: "../Product"),
-        .package(path: "../../Library/Broadcast")
+        .package(path: "../../Library/Broadcast"),
+        .package(path: "../../Library/TestClock")
     ],
     targets: [
         .target(
             name: "WishlistTestSupport",
             dependencies: [
+                .product(name: "TestClock", package: "TestClock"),
                 .product(name: "Broadcast", package: "Broadcast"),
                 .product(name: "Product", package: "Product"),
                 "Wishlist"

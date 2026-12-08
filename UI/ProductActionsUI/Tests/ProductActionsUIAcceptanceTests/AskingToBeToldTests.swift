@@ -1,14 +1,13 @@
 import Tracking
 import Foundation
 import ProductTestSupport
+import TestClock
 import Testing
 import Product
 @testable import ProductActionsUI
 
 @MainActor
 @Suite("Asking to be told when something is back")
-/// The bell is the offer a shop can actually keep when it cannot fill a bag. Unlike the snackbar it
-/// replaces, the ask is written down — which is what these assert.
 struct AskingToBeToldTests {
     @Test("A shopper taps the bell and the ask is recorded, not just acknowledged")
     func recordsTheAsk() async {
@@ -31,6 +30,7 @@ struct AskingToBeToldTests {
 
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
+        await until { bell.isWaiting }
 
         #expect(bell.isWaiting == true)
     }
@@ -42,26 +42,29 @@ struct AskingToBeToldTests {
 
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
+        await until { bell.isWaiting }
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
+        await until { !bell.isWaiting }
 
         #expect(shown.waitingFor.isEmpty)
         #expect(bell.isWaiting == false)
         #expect(shown.snackbarTitles == ["You're on the List", "Off the List"])
     }
 
-    @Test("Changing their mind twice in a row leaves them off the list, not on it")
-    func changingTheirMindTwiceQuickly() async {
+    @Test("A second tap before the first is answered is not a change of mind, so they stay on the list")
+    func tappingAgainBeforeTheAnswer() async {
         let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
         let bell = await shown.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
+        await until { bell.isWaiting }
 
-        #expect(shown.waitingFor.isEmpty)
-        #expect(bell.isWaiting == false)
-        #expect(shown.snackbarTitles == ["You're on the List", "Off the List"])
+        #expect(shown.waitingFor == [pid(1)])
+        #expect(bell.isWaiting == true)
+        #expect(shown.snackbarTitles == ["You're on the List"])
     }
 
     @Test("A guest is asked to sign in, because there is nowhere to tell them otherwise")

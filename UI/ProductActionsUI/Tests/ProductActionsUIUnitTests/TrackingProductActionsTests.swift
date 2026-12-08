@@ -19,8 +19,6 @@ import Wishlist
 
 @MainActor
 @Suite("What the product buttons tell the shop")
-/// Each button reports wherever its view says it is drawn — the third card in a carousel, or a
-/// product page — and never knows which screen that is.
 struct TrackingProductActionsTests {
     private let views = SpyTrackElementViewUseCase()
     private let taps = SpyTrackElementInteractionUseCase()
@@ -63,8 +61,6 @@ struct TrackingProductActionsTests {
             trackEvent: reported
         )
     }
-
-    // MARK: - The heart
 
     @Test("Hearting the third card in a carousel is a tap at that position, then the product saved")
     func heartInACarousel() async {
@@ -142,8 +138,6 @@ struct TrackingProductActionsTests {
         #expect(views.events == [TrackingEvent(name: .elementViewed, context: onAPage, items: [TrackedProduct.item(.fixture(id: 3))], properties: ["element": "saved"])])
     }
 
-    // MARK: - The bag button
-
     @Test("Adding to the bag is a tap, one of the product added at the price the bag was handed, and the snackbar seen")
     func addToBag() {
         let product = Product.fixture(id: 8, price: 4.25)
@@ -183,8 +177,6 @@ struct TrackingProductActionsTests {
         #expect(reported.events.isEmpty)
     }
 
-    // MARK: - The bell
-
     @Test("Ringing the bell is the bell turned on; the minus is a removal")
     func bellAndMinus() async {
         let product = Product.fixture(id: 5, availability: .outOfStock)
@@ -200,6 +192,7 @@ struct TrackingProductActionsTests {
         viewModel.onAppear()
 
         viewModel.didTap(in: onAPage)
+        await viewModel.inFlight?.value
         viewModel.didTapRemove(in: onAPage)
         await viewModel.inFlight?.value
 

@@ -13,6 +13,8 @@ public final class StockAlertProductsViewModel {
     @ObservationIgnored public private(set) var inFlight: Task<Void, Never>?
     private(set) var products: [Product] = []
     private(set) var isLoading = false
+    @ObservationIgnored private var reloads = 0
+    @ObservationIgnored private var isClearing = false
 
     private let getStockAlertProducts: GetStockAlertProductsUseCase
     private let observeStockAlerts: ObserveStockAlertsUseCase
@@ -76,12 +78,14 @@ public final class StockAlertProductsViewModel {
 
     func didConfirmClear(in context: TrackingContext) {
         let losing = products.map(\.id)
-        guard !losing.isEmpty else { return }
+        guard !losing.isEmpty, !isClearing else { return }
+        isClearing = true
         trackElementInteraction(StockAlertTrackingPlan.clear, about: StockAlertTrackingPlan.listItem, in: context)
-        inFlight = Task { [setProductStockAlert] in
+        inFlight = Task { [weak self, setProductStockAlert] in
             for productId in losing {
                 await setProductStockAlert(productId: productId, isOn: false)
             }
+            self?.isClearing = false
         }
     }
 
@@ -128,9 +132,11 @@ public final class StockAlertProductsViewModel {
 
     private func reload(in context: TrackingContext) async {
         isLoading = true
+        reloads += 1
+        let reload = reloads
 
         let result = await getStockAlertProducts()
-        guard !Task.isCancelled else { return }
+        guard reload == reloads, !Task.isCancelled else { return }
 
         switch result {
         case .success(let loaded):

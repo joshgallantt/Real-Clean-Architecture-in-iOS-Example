@@ -19,6 +19,7 @@ public final class StockAlertButtonViewModel {
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     @ObservationIgnored private var following: [Task<Void, Never>] = []
+    @ObservationIgnored private var isAnswering = false
     public private(set) var inFlight: Task<Void, Never>?
 
     public init(
@@ -57,20 +58,16 @@ public final class StockAlertButtonViewModel {
     }
 
     func didTap(in context: TrackingContext) {
-        enqueue { [weak self] in
-            guard let self else { return }
-            let isOn = !self.isWaiting
-            self.trackElementInteraction(ProductActionsTrackingPlan.stockAlert(isOn: isOn), about: self.item, in: context)
-            await self.apply(isOn: isOn, in: context)
-        }
+        guard !isAnswering else { return }
+        let isOn = !isWaiting
+        trackElementInteraction(ProductActionsTrackingPlan.stockAlert(isOn: isOn), about: item, in: context)
+        answer(isOn: isOn, in: context)
     }
 
     func didTapRemove(in context: TrackingContext) {
-        enqueue { [weak self] in
-            guard let self else { return }
-            self.trackElementInteraction(ProductActionsTrackingPlan.removeStockAlert, about: self.item, in: context)
-            await self.apply(isOn: false, in: context)
-        }
+        guard !isAnswering else { return }
+        trackElementInteraction(ProductActionsTrackingPlan.removeStockAlert, about: item, in: context)
+        answer(isOn: false, in: context)
     }
 
     private var item: TrackedItem { TrackedProduct.item(product) }
@@ -80,18 +77,18 @@ public final class StockAlertButtonViewModel {
         snackbarPresenter.show(snackbar)
     }
 
-    private func enqueue(_ work: @escaping @MainActor () async -> Void) {
-        let previous = inFlight
-        inFlight = Task {
-            await previous?.value
-            await work()
+    private func answer(isOn: Bool, in context: TrackingContext) {
+        guard !isAnswering else { return }
+        isAnswering = true
+        inFlight = Task { [weak self] in
+            await self?.apply(isOn: isOn, in: context)
+            self?.isAnswering = false
         }
     }
 
     private func apply(isOn: Bool, in context: TrackingContext) async {
         switch await setProductStockAlert(productId: product.id, isOn: isOn) {
         case .success:
-            isWaiting = isOn
             show(told(isOn), in: context)
 
         case .failure(.unauthenticated):
@@ -103,7 +100,7 @@ public final class StockAlertButtonViewModel {
                 title: isOn ? "Couldn't Set a Reminder" : "Couldn't Change That",
                 message: "That didn't stick. Try again?",
                 icon: "bell.slash",
-                action: .retry { Task { await self.apply(isOn: isOn, in: context) } }
+                action: .retry { [weak self] in self?.answer(isOn: isOn, in: context) }
             ), in: context)
         }
     }

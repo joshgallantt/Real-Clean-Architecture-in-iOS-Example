@@ -18,7 +18,7 @@ struct WishlistButtonViewModelTests {
     private func makeViewModel(
         product: Product = .fixture(id: 1),
         observeProductIsWishlisted: StubObserveProductIsWishlistedUseCase = StubObserveProductIsWishlistedUseCase(),
-        setProductIsWishlisted: SpySetProductIsWishlistedUseCase = SpySetProductIsWishlistedUseCase(),
+        setProductIsWishlisted: SetProductIsWishlistedUseCase = SpySetProductIsWishlistedUseCase(),
         authPresenter: SpyAuthPresenting = SpyAuthPresenting(),
         snackbarPresenter: SpySnackbarPresenting = SpySnackbarPresenting()
     ) async -> WishlistButtonViewModel {
@@ -74,8 +74,30 @@ struct WishlistButtonViewModelTests {
         #expect(setProductIsWishlisted.calls.map(\.isWishlisted) == [false])
     }
 
-    @Test("Two taps in a row are two decisions, so it ends where it started")
-    func tappingTwiceEndsWhereItStarted() async {
+    @Test("A second tap while the first is still being answered is ignored")
+    func aSecondTapWhileBeingAnsweredIsIgnored() async {
+        let observeProductIsWishlisted = StubObserveProductIsWishlistedUseCase()
+        let setProductIsWishlisted = SpySetProductIsWishlistedUseCaseThatWaits()
+        let viewModel = await makeViewModel(
+            product: .fixture(id: 1),
+            observeProductIsWishlisted: observeProductIsWishlisted,
+            setProductIsWishlisted: setProductIsWishlisted
+        )
+
+        viewModel.didTap(in: .screen("product_details"))
+        await setProductIsWishlisted.asked(1)
+        viewModel.didTap(in: .screen("product_details"))
+        observeProductIsWishlisted.send(true)
+        setProductIsWishlisted.answer(.success(()), toAsk: 1)
+        await viewModel.inFlight?.value
+        await until { viewModel.isInWishlist }
+
+        #expect(setProductIsWishlisted.calls.map(\.isWishlisted) == [true])
+        #expect(viewModel.isInWishlist == true)
+    }
+
+    @Test("Once the first tap is answered, the next one is a new decision, so it ends where it started")
+    func tappingAgainOnceAnsweredEndsWhereItStarted() async {
         let observeProductIsWishlisted = StubObserveProductIsWishlistedUseCase()
         let setProductIsWishlisted = SpySetProductIsWishlistedUseCase()
         setProductIsWishlisted.onSuccess = { observeProductIsWishlisted.send($0) }
@@ -86,8 +108,11 @@ struct WishlistButtonViewModelTests {
         )
 
         viewModel.didTap(in: .screen("product_details"))
+        await viewModel.inFlight?.value
+        await until { viewModel.isInWishlist }
         viewModel.didTap(in: .screen("product_details"))
         await viewModel.inFlight?.value
+        await until { !viewModel.isInWishlist }
 
         #expect(setProductIsWishlisted.calls.map(\.isWishlisted) == [true, false])
         #expect(viewModel.isInWishlist == false)

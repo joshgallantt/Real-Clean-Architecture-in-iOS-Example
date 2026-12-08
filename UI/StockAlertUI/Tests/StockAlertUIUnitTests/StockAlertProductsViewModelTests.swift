@@ -22,6 +22,13 @@ struct StockAlertProductsViewModelTests {
     private let tab = TrackingContext.screen("wishlist")
 
     private func makeViewModel() -> StockAlertProductsViewModel {
+        makeViewModel(loadingWith: getStockAlertProducts, clearingWith: setProductStockAlert)
+    }
+
+    private func makeViewModel(
+        loadingWith getStockAlertProducts: GetStockAlertProductsUseCase,
+        clearingWith setProductStockAlert: SetProductStockAlertUseCase
+    ) -> StockAlertProductsViewModel {
         StockAlertProductsViewModel(
             getStockAlertProducts: getStockAlertProducts,
             observeStockAlerts: observeStockAlerts,
@@ -111,6 +118,60 @@ struct StockAlertProductsViewModelTests {
 
         #expect(setProductStockAlert.calls.map(\.productId) == [pid(2), pid(1)])
         #expect(setProductStockAlert.calls.allSatisfy { $0.isOn == false })
+    }
+
+    @Test("Clearing again while the first clear is still being answered asks nothing more")
+    func clearingTwiceClearsOnce() async {
+        getStockAlertProducts.result = .success([.fixture(id: 1)])
+        let clearing = SpySetProductStockAlertUseCaseThatWaits()
+        let viewModel = makeViewModel(loadingWith: getStockAlertProducts, clearingWith: clearing)
+        await viewModel.onAppear(in: tab)
+
+        viewModel.didConfirmClear(in: tab)
+        await clearing.asked(1)
+        viewModel.didConfirmClear(in: tab)
+        clearing.answer(.success(()), toAsk: 1)
+        await viewModel.inFlight?.value
+
+        #expect(clearing.calls.map(\.productId) == [pid(1)])
+    }
+
+    @Test("Once a clear has been answered, the list can be cleared again")
+    func clearingAgainAfterTheAnswer() async {
+        getStockAlertProducts.result = .success([.fixture(id: 1)])
+        let clearing = SpySetProductStockAlertUseCaseThatWaits()
+        let viewModel = makeViewModel(loadingWith: getStockAlertProducts, clearingWith: clearing)
+        await viewModel.onAppear(in: tab)
+        viewModel.didConfirmClear(in: tab)
+        await clearing.asked(1)
+        clearing.answer(.failure(.unavailable), toAsk: 1)
+        await viewModel.inFlight?.value
+
+        viewModel.didConfirmClear(in: tab)
+        await clearing.asked(2)
+        clearing.answer(.success(()), toAsk: 2)
+        await viewModel.inFlight?.value
+
+        #expect(clearing.calls.map(\.productId) == [pid(1), pid(1)])
+    }
+
+    @Test("A load that answers late does not replace what a newer load already showed")
+    func aLateAnswerDoesNotReplaceANewerOne() async {
+        let loading = SpyGetStockAlertProductsUseCaseThatWaits()
+        let viewModel = makeViewModel(loadingWith: loading, clearingWith: setProductStockAlert)
+        let tab = tab
+        let appearing = Task { await viewModel.onAppear(in: tab) }
+        await loading.asked(1)
+
+        observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(2))]))
+        await loading.asked(2)
+        loading.answer(.success([.fixture(id: 2)]), toAsk: 2)
+        await until { viewModel.products.map(\.id) == [pid(2)] }
+        loading.answer(.success([.fixture(id: 1)]), toAsk: 1)
+        await appearing.value
+
+        #expect(viewModel.products.map(\.id) == [pid(2)])
+        #expect(viewModel.isLoading == false)
     }
 
     @Test("Clearing an empty list asks nothing of anybody")

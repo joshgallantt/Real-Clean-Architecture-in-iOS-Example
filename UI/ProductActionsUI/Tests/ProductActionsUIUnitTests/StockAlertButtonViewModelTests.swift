@@ -18,7 +18,7 @@ struct StockAlertButtonViewModelTests {
     private func makeViewModel(
         product: Product = .fixture(id: 1),
         observeProductHasStockAlert: StubObserveProductHasStockAlertUseCase = StubObserveProductHasStockAlertUseCase(),
-        setProductStockAlert: SpySetProductStockAlertUseCase = SpySetProductStockAlertUseCase(),
+        setProductStockAlert: SetProductStockAlertUseCase = SpySetProductStockAlertUseCase(),
         authPresenter: SpyAuthPresenting = SpyAuthPresenting(),
         snackbarPresenter: SpySnackbarPresenting = SpySnackbarPresenting()
     ) async -> StockAlertButtonViewModel {
@@ -70,8 +70,29 @@ struct StockAlertButtonViewModelTests {
         #expect(setProductStockAlert.calls.map(\.isOn) == [false])
     }
 
-    @Test("Two taps in a row are two decisions, so it ends where it started")
-    func tappingTwiceEndsWhereItStarted() async {
+    @Test("A second tap while the first is still being answered is ignored")
+    func aSecondTapWhileBeingAnsweredIsIgnored() async {
+        let observeProductHasStockAlert = StubObserveProductHasStockAlertUseCase(false)
+        let setProductStockAlert = SpySetProductStockAlertUseCaseThatWaits()
+        let viewModel = await makeViewModel(
+            observeProductHasStockAlert: observeProductHasStockAlert,
+            setProductStockAlert: setProductStockAlert
+        )
+
+        viewModel.didTap(in: .screen("product_details"))
+        await setProductStockAlert.asked(1)
+        viewModel.didTap(in: .screen("product_details"))
+        observeProductHasStockAlert.send(true)
+        setProductStockAlert.answer(.success(()), toAsk: 1)
+        await viewModel.inFlight?.value
+        await until { viewModel.isWaiting }
+
+        #expect(setProductStockAlert.calls.map(\.isOn) == [true])
+        #expect(viewModel.isWaiting == true)
+    }
+
+    @Test("Once the first tap is answered, the next one is a new decision, so it ends where it started")
+    func tappingAgainOnceAnsweredEndsWhereItStarted() async {
         let observeProductHasStockAlert = StubObserveProductHasStockAlertUseCase(false)
         let setProductStockAlert = SpySetProductStockAlertUseCase()
         setProductStockAlert.onSuccess = { observeProductHasStockAlert.send($0) }
@@ -81,14 +102,31 @@ struct StockAlertButtonViewModelTests {
         )
 
         viewModel.didTap(in: .screen("product_details"))
+        await viewModel.inFlight?.value
+        await until { viewModel.isWaiting }
         viewModel.didTap(in: .screen("product_details"))
         await viewModel.inFlight?.value
+        await until { !viewModel.isWaiting }
 
         #expect(setProductStockAlert.calls.map(\.isOn) == [true, false])
         #expect(viewModel.isWaiting == false)
     }
 
-    @Test("Removing waits its turn, and still takes it off whatever the bell says")
+    @Test("Removing while a tap is still being answered is ignored")
+    func removingWhileBeingAnsweredIsIgnored() async {
+        let setProductStockAlert = SpySetProductStockAlertUseCaseThatWaits()
+        let viewModel = await makeViewModel(setProductStockAlert: setProductStockAlert)
+
+        viewModel.didTap(in: .screen("product_details"))
+        await setProductStockAlert.asked(1)
+        viewModel.didTapRemove(in: .screen("product_details"))
+        setProductStockAlert.answer(.success(()), toAsk: 1)
+        await viewModel.inFlight?.value
+
+        #expect(setProductStockAlert.calls.map(\.isOn) == [true])
+    }
+
+    @Test("Removing after a tap has been answered still takes it off, whatever the bell says")
     func removeAfterATapStillTurnsItOff() async {
         let observeProductHasStockAlert = StubObserveProductHasStockAlertUseCase(false)
         let setProductStockAlert = SpySetProductStockAlertUseCase()
@@ -99,8 +137,11 @@ struct StockAlertButtonViewModelTests {
         )
 
         viewModel.didTap(in: .screen("product_details"))
+        await viewModel.inFlight?.value
+        await until { viewModel.isWaiting }
         viewModel.didTapRemove(in: .screen("product_details"))
         await viewModel.inFlight?.value
+        await until { !viewModel.isWaiting }
 
         #expect(setProductStockAlert.calls.map(\.isOn) == [true, false])
         #expect(viewModel.isWaiting == false)
