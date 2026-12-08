@@ -98,11 +98,8 @@ public final class DefaultSessionStore: SessionStore {
             return
         }
         expiryTask = Task { [weak self, clock] in
-            do {
-                try await clock.sleep(for: .seconds(interval))
-            } catch {
-                return
-            }
+            try? await clock.sleep(for: .seconds(interval))
+            guard !Task.isCancelled else { return }
             self?.clear()
         }
     }

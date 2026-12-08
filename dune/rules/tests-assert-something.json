@@ -1,16 +1,22 @@
 {
-  "kind": "require",
+  "kind": "syntax",
   "in": [
     "**/Tests/*UnitTests/**/*Tests.swift",
     "**/Tests/*AcceptanceTests/**/*Tests.swift"
   ],
-  "pattern": "#expect|#require|Issue\\.record|XCTAssert|XCTFail|XCTUnwrap",
-  "message": "This file of tests checks nothing: it has no `#expect`, `#require` or `Issue.record`, and no `XCTAssert`. A test that cannot fail says nothing about the code. Assert the outcome the test's name promises.",
+  "find": [
+    "test-without-assertion"
+  ],
+  "message": "The test `{match}` checks nothing: it has no `#expect`, `#require` or `Issue.record`, no `XCTAssert`, and calls nothing in this file that has one, so it passes whatever the code does. Assert the outcome the test's name promises. Where a helper does the asserting, give it a name that begins `expect`, `assert` or `verify`.",
   "bad": [
-    "@Test(\"The user saves a link\") func saves() async throws { try await user.saves(link) }"
+    "@Test(\"The user saves a link\") func saves() async throws {\n    try await user.saves(link)\n}",
+    "@Test(\"The user saves a link\") func saves() async throws {\n    #expect(user.sees(link))\n}\n@Test(\"The user tags a link\") func tags() async throws {\n    try await user.tags(link)\n}",
+    "final class BagTests: XCTestCase {\n    func testTotal() { _ = bag.total }\n}"
   ],
   "good": [
-    "@Test(\"The user saves a link\") func saves() async throws { #expect(user.sees(link)) }",
-    "func testTotal() { XCTAssertEqual(bag.total, 12) }"
+    "@Test(\"The user saves a link\") func saves() async throws {\n    #expect(user.sees(link))\n}",
+    "@Test(\"The user saves a link\") func saves() async throws {\n    try await user.saves(link)\n    try await user.expectsToSee(link)\n}",
+    "@Test(\"The user saves a link\") func saves() async throws {\n    try await saved(link)\n}\nfunc saved(_ link: Link) async throws {\n    #expect(user.sees(link))\n}",
+    "final class BagTests: XCTestCase {\n    func testTotal() { XCTAssertEqual(bag.total, 12) }\n    func helper() {}\n}"
   ]
 }

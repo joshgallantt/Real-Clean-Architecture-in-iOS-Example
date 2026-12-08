@@ -1,0 +1,19 @@
+{
+  "kind": "syntax",
+  "in": [
+    "**/*.swift"
+  ],
+  "find": [
+    "default-parameter"
+  ],
+  "message": "`{match}` has a default value, so a caller can leave it out without deciding, and the choice is made where nobody reading the call can see it. Remove the default and pass the value from every caller. Where most callers want the same value, pass it once where the app is wired, or give that choice a function of its own with a name that says so.",
+  "bad": [
+    "func load(id: Int, fresh: Bool = false) {}",
+    "struct Store {\n    init(limit: Int = 20) {}\n}",
+    "enum Answer {\n    case found(count: Int = 0)\n}"
+  ],
+  "good": [
+    "func load(id: Int, fresh: Bool) {}",
+    "struct Store {\n    var limit = 20\n    init(limit: Int) {}\n}"
+  ]
+}

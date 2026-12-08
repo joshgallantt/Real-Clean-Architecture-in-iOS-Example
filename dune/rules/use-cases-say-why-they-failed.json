@@ -1,5 +1,5 @@
 {
-  "kind": "pattern",
+  "kind": "syntax",
   "in": [
     "**/Sources/Domain/**/*.swift",
     "**/Domain/**/*.swift"
@@ -9,13 +9,18 @@
     "**/TestSupport/**",
     "**/*Tests/**"
   ],
-  "pattern": "\\bfunc\\s+callAsFunction\\s*\\([^)]*\\)\\s*(?:async\\s+)?->\\s*[\\w.<>\\[\\]:, ]+\\?\\s*$",
+  "find": [
+    "optional-result"
+  ],
+  "named": "^callAsFunction\\(",
   "message": "`{match}` answers with an optional, so a caller cannot tell \"there is none\" from \"it failed\". Return a `Result` with a domain error, or throw, and give \"none\" its own case if it is a real answer.",
   "bad": [
-    "    func callAsFunction(id: Link.ID) async -> Link?"
+    "protocol FindLinkUseCase {\n    func callAsFunction(id: Link.ID) async -> Link?\n}",
+    "struct DefaultFindLinkUseCase {\n    func callAsFunction(\n        id: Link.ID\n    ) async -> Link? {\n        nil\n    }\n}"
   ],
   "good": [
-    "    func callAsFunction(id: Link.ID) async -> Result<Link, LinkError>",
-    "    func callAsFunction(id: Link.ID) async throws -> Link"
+    "protocol FindLinkUseCase {\n    func callAsFunction(id: Link.ID) async -> Result<Link, LinkError>\n}",
+    "protocol FindLinkUseCase {\n    func callAsFunction(id: Link.ID) async throws -> Link?\n}",
+    "struct Links {\n    func first() -> Link? { nil }\n}"
   ]
 }

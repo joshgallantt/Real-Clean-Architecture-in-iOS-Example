@@ -418,11 +418,8 @@ That task waits on a clock that the store receives, and not on the clock of the 
 public init(vault: SessionVault, clock: any Clock<Duration>) { ... }
 
 expiryTask = Task { [weak self, clock] in
-    do {
-        try await clock.sleep(for: .seconds(interval))
-    } catch {
-        return
-    }
+    try? await clock.sleep(for: .seconds(interval))
+    guard !Task.isCancelled else { return }
     self?.clear()
 }
 ```
