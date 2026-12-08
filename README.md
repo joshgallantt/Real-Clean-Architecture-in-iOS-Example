@@ -61,16 +61,32 @@ Note where the line at ③ falls. The contract is in the **domain**; the thing t
 public final class WishlistButtonViewModel {
     private(set) var isInWishlist = false
 
+    private let observeProductIsWishlisted: ObserveProductIsWishlistedUseCase
     private let setProductIsWishlisted: SetProductIsWishlistedUseCase
     private let authPresenter: AuthPresenting
     private let snackbarPresenter: SnackbarPresenting
 ```
 
-Read what it holds. Not a repository. Not a network client. Not a database. Three protocols, each one a capability it actually calls — plus the fourth it subscribed to in its initialiser to know whether the heart is filled.
+Read what it holds. Not a repository. Not a network client. Not a database. Four protocols, each one a capability it actually calls. The first is how it knows whether the heart is filled: when the view appears, the button starts following a stream of answers, and `isInWishlist` is whatever that stream last said.
 
-This is the first payoff, and it is worth stating plainly: **to test this button you need no network, no disk and no simulator.** You need four small conforming structs. That is not a testing trick — it falls out of the button never having been given anything bigger than what it uses.
+```swift
+func onAppear() {
+    guard following.isEmpty else { return }
 
-The view above it is thinner still. It binds to `isInWishlist` and calls `didTap()`. There is no branch in it worth testing.
+    let values = observeProductIsWishlisted(productId: product.id)
+    following.append(Task { [weak self] in
+        for await value in values {
+            self?.isInWishlist = value
+        }
+    })
+}
+```
+
+That loop is the only place the heart is filled or emptied. A tap never sets it. The tap asks for the change, and the heart moves when the stream says the wishlist did — so the button cannot show something that was not kept. A second tap while the first is still being answered does nothing, because there is not yet an answer to change your mind about.
+
+This is the first payoff, and it is worth stating plainly: **to test this button you need no network, no disk and no simulator.** You need four small conforming types. That is not a testing trick — it falls out of the button never having been given anything bigger than what it uses.
+
+The view above it is thinner still. It binds to `isInWishlist` and calls `didTap(in:)`. There is no branch in it worth testing.
 
 ### ② The rule lives in the domain, once
 
@@ -132,11 +148,15 @@ The use case calls `repository.save(...)`. That protocol is declared **in the do
 **[`Component/Wishlist/Sources/Domain/Repository/WishlistRepository.swift`](Component/Wishlist/Sources/Domain/Repository/WishlistRepository.swift)**
 ```swift
 public protocol WishlistRepository: Sendable {
-    @MainActor var wishlist: Wishlist { get }
-    @MainActor var wishlistPublisher: AnyPublisher<Wishlist, Never> { get }
+    @MainActor
+    var wishlist: Wishlist { get }
 
-    /// Throws when the list could not be kept, so a caller cannot report a change that did not
-    /// happen. What is published is what was kept.
+    @MainActor
+    func wishlistValues() -> AsyncStream<Wishlist>
+
+    @MainActor
+    func isWishlistedValues(productId: ProductID) -> AsyncStream<Bool>
+
     @MainActor
     func save(_ wishlist: Wishlist) async throws
 }
@@ -144,19 +164,29 @@ public protocol WishlistRepository: Sendable {
 
 **This is the inversion, and this is the sentence to remember: the domain states what it needs, and the data layer is written to fit.** The domain is not a client of storage. Storage is a plugin to the domain.
 
-Read the doc comment on `save`. It is part of the contract, not decoration — it says the method throws rather than failing quietly, *so that a caller cannot report a change that did not happen*. Any implementation that swallowed a write failure would satisfy the compiler and break that promise, and the shopper would be told their wishlist changed when it did not.
+Read the signature of `save`. It throws rather than failing quietly, so that a caller cannot report a change that did not happen. Any implementation that swallowed a write failure would break that promise, and the shopper would be told their wishlist changed when it did not.
+
+The other two methods are how the change gets back out. A value that changes over time is an `AsyncStream`: whoever asks gets the present value first and every later one after it. Nothing in the project imports Combine — the stream is the standard library's, so the domain still depends on nothing.
 
 ### ④ The detail satisfies the contract
 
 **[`Component/Wishlist/Sources/Data/DefaultWishlistRepository.swift`](Component/Wishlist/Sources/Data/DefaultWishlistRepository.swift)**
 ```swift
 public func save(_ wishlist: Wishlist) async throws {
-    try await store.setItems(wishlist.items, for: owner)
-    subject.value = wishlist
+    followOwner()
+    let writtenFor = owner
+    try await store.setItems(wishlist.items, for: writtenFor)
+    followOwner()
+    guard owner == writtenFor else { return }
+    wishlists.send(wishlist)
 }
 ```
 
-Two lines, in this order, deliberately: write first, then publish. Publish first and a failed write would leave every screen showing an item that is not saved.
+In this order, deliberately: write first, then send. Send first and a failed write would leave every screen showing an item that is not saved.
+
+The lines around the write are about who is signed in. A write to disk takes time, and the shopper can sign out while it is under way. `followOwner()` asks again once it has finished, and a wishlist that was written for somebody who has since left is not sent to whoever is on the screen now.
+
+`wishlists` is a `MainBroadcast<Wishlist>`, from `Library/Broadcast`: it holds the present value and hands an `AsyncStream` of it to anyone who asks. `send` is what ① is listening to.
 
 Now the structural claim — and you can check it yourself:
 
@@ -178,17 +208,19 @@ Now the path that shows why all of this was worth it. The shopper was **not sign
 ```swift
 switch await setProductIsWishlisted(productId: productId, isWishlisted: isWishlisted) {
 case .success:
-    snackbarPresenter.show(told(isWishlisted))
+    show(told(isWishlisted), in: context)
+
 case .failure(.unauthenticated):
     guard await authPresenter.show(prompt(isWishlisted), on: context.screen) else { return }
-    await apply(isWishlisted: isWishlisted)   // signed in now — resume what they asked for
+    await apply(isWishlisted: isWishlisted, in: context)   // signed in now — resume what they asked for
+
 case .failure(.unavailable):
-    snackbarPresenter.show(Snackbar(
+    show(Snackbar(
         title: isWishlisted ? "Didn't Save" : "Didn't Change",
         message: "That didn't stick. Try again?",
         icon: "heart.slash",
-        action: .retry { Task { await self.apply(isWishlisted: isWishlisted) } }
-    ))
+        action: .retry { [weak self] in self?.answer(isWishlisted: isWishlisted, in: context) }
+    ), in: context)
 }
 ```
 
@@ -223,26 +255,32 @@ You have now seen every principle the project rests on, working, in one feature.
 
 Because the domain has no framework in it, a whole feature can be assembled and driven in-process — deterministically, in milliseconds, with no simulator and no mocking library. A conforming struct is enough.
 
-Each component has two test tiers. The acceptance tier speaks the shopper's language, through a small testing API:
+Each component has two test tiers. The acceptance tier speaks the language of the person using the app, through a small testing API:
 
 **[`Component/Bag/Tests/BagAcceptanceTests/BeingToldWhatChangedTests.swift`](Component/Bag/Tests/BagAcceptanceTests/BeingToldWhatChangedTests.swift)**
 ```swift
-@Test("A shopper is told a price went up, and the bag they are shown is worth the new price")
+@Test("The user is told a price went up, and the bag they are shown is worth the new price")
 func priceWentUp() async {
-    let shopper = Shopper()
-    shopper.choose(productId: 1, atPrice: 9.99)
+    let user = User()
+    await user.choose(productId: 1, atPrice: 9.99)
 
-    shopper.theShopNowSells(shopSells(1, at: 12.99))
-    await shopper.looks()
+    user.theShopNowSells(shopSells(1, at: 12.99))
+    await user.looks()
 
-    #expect(shopper.shown.changes == [.priceWentUp(productId: pid(1), from: usd(9.99), to: usd(12.99))])
-    #expect(shopper.shown.bag.total == usd(12.99))
+    #expect(user.shown.changes == [.priceWentUp(productId: pid(1), from: usd(9.99), to: usd(12.99))])
+    #expect(user.shown.bag.total == usd(12.99))
 }
 ```
 
-Every verb belongs to the shopper: `choose`, `theShopNowSells`, `comesBack`. No test names a repository, a store or a DTO — so the feature can be rearranged underneath and the tests go on asserting the same thing. That is Martin's own remedy for the Fragile Tests Problem (Ch. 28).
+Every verb belongs to the user: `choose`, `theShopNowSells`, `looks`. No test names a repository, a store or a DTO — so the feature can be rearranged underneath and the tests go on asserting the same thing. That is Martin's own remedy for the Fragile Tests Problem (Ch. 28).
+
+**There is one actor, and it is the user.** Every acceptance test in the repository has a name that begins "The user", and every acceptance target speaks through one driver, `User`, in its `Support/User.swift`. There is no shopper in one suite and buyer in the next: a second name for the same person is a second vocabulary to keep in step, and a test about something other than the user is a test about the system.
 
 The unit tier asserts the same rules in the language of the system, and names the unit that broke.
+
+**No test waits for time.** A delay in the product — a retry, a pause before suggesting, a sign-in running out — takes `any Clock<Duration>` through its initialiser, and the only `ContinuousClock()` is in the composition root. A test hands over a `TestClock` from `Library/TestClock` and moves it forward itself. Nothing sleeps and nothing yields in the hope that something else has run: a test awaits the thing it is waiting for — a task's value, the next element of a stream, or `until { … }` — so it passes for the same reason every time.
+
+[docs/testing.md](docs/testing.md) is the reference for all of this.
 
 ## Test coverage
 
@@ -250,23 +288,24 @@ The unit tier asserts the same rules in the language of the system, and names th
 
 | Layer | Covered | |
 | --- | --- | --- |
-| Domain | 911 / 926 | **98.4%** |
-| Data | 967 / 1031 | **93.8%** |
-| Presentation | 2319 / 5406 | 42.9% |
-| DI and wiring | 185 / 454 | 40.7% |
-| Composition root | 0 / 771 | 0% |
-| **Production total** | **4382 / 8588** | **51.0%** |
+| Domain | 950 / 958 | **99.2%** |
+| Library | 263 / 293 | **89.8%** |
+| Data | 1259 / 1410 | **89.3%** |
+| Presentation | 3663 / 6088 | 60.2% |
+| DI and wiring | 159 / 554 | 28.7% |
+| Composition root | 0 / 830 | 0% |
+| **Production total** | **6294 / 10133** | **62.1%** |
 
 The headline number is the one worth distrusting, and the split is the reason. The
-business rules are covered at 98% and the code that satisfies them at 94% — those
+business rules are covered at 99% and the code that satisfies them at 89% — those
 are the layers where a gap is a missing test. The rest of the number is mostly
 SwiftUI view bodies and the composition root, and neither is a hole to fill.
 
 The composition root sits at 0% by design. It is the Humble Object of Chapter 23:
 it chooses concrete types and connects them, holds no branch worth asserting, and
 covering it would mean testing that a wire is a wire. The DI modules are the same
-shape one layer down. Together they are 1225 of the 8588 lines, and excluding them
-puts the rest at 57%.
+shape one layer down. Together they are 1384 of the 10133 lines, and excluding them
+puts the rest at 70%.
 
 Presentation is lower than it looks because coverage counts the lines of a
 `body` — result builders are largely unreachable by a unit test and a snapshot
@@ -286,7 +325,7 @@ say what it should do.
 ├── Component/     Domain + Data. One package per business concept.
 │   └── Wishlist/  ── the one you just read
 ├── UI/            Presentation. One package per feature, plus shared kits.
-├── Library/       Infrastructure with no domain knowledge (Networking).
+├── Library/       Infrastructure with no domain knowledge (Networking, Broadcast, TestClock).
 └── iPhone/        The composition root: the one place that knows every concrete type.
 ```
 
@@ -317,11 +356,11 @@ graph TD
 
 **Every solid arrow is an `import` somebody wrote.** Inside the package, `Package.swift` decides which of them are allowed to resolve: the three folders drawn here are three separate compiler targets, and `Sources/` holds a fourth, `TestSupport/`, kept off the picture. The dotted arrow is the odd one out — it is not a dependency at all. It is ② calling `save(_:)` at run time, and it runs the other way. Arrows that leave the package are off the page: `Wishlist` itself depends on `Product` and on `Session`, the second of those because ②'s rule needs an account.
 
-That pair between the two boxes is ③ and ④, in one picture. **`WishlistData` imports `Wishlist` because the contract it satisfies is declared there, and `Wishlist` imports nothing back — so the call goes down and the import comes up.** Those two arrows are the inversion. No other pair of boxes here has arrows both ways — ⑤ inverts the same way one ring further out, but both halves of it live in `WishlistData`, so no import crosses a target to draw. `WishlistDI` is where the two halves are introduced: it builds a `DefaultWishlistRepository` over a store and hands it to three use cases. The composition root reaches past it into `WishlistData` too, because naming the concrete store is what `DataAssembler` is for. `WishlistDI` would default to a `FileWishlistStore` if nobody passed one; the app passes one anyway, so that every store it runs on is readable in a single file.
+That pair between the two boxes is ③ and ④, in one picture. **`WishlistData` imports `Wishlist` because the contract it satisfies is declared there, and `Wishlist` imports nothing back — so the call goes down and the import comes up.** Those two arrows are the inversion. No other pair of boxes here has arrows both ways — ⑤ inverts the same way one ring further out, but both halves of it live in `WishlistData`, so no import crosses a target to draw. `WishlistDI` is where the two halves are introduced: it builds a `DefaultWishlistRepository` over a store and hands it to three use cases. The composition root reaches past it into `WishlistData` too, because naming the concrete store is what `DataAssembler` is for. `WishlistDI` chooses no store of its own: the app passes one, so that every store it runs on is readable in a single file.
 
 Now look for an arrow that is not there. Nothing goes from `ProductActionsUI` to `WishlistData`. Build that package on its own and `import WishlistData` does not resolve — its manifest asks for the `Wishlist` product and not the `WishlistData` one, so the module is never put in front of the button. It is not a bad idea somebody talked you out of. It is a module the button was never handed. That is the `(never)` line from the top of this page, at the scale of one real feature.
 
-**Nine of the eleven `Component/` packages are exactly this shape.** `Home` has no `Sources/Data/` — it draws a feed out of the catalog's use cases and stores nothing. `Money` has neither data nor DI, because exact arithmetic has nothing to wire. Each of the eleven ships a test-support target as well — `WishlistTestSupport`, and one like it beside every other component. There are twenty across the repository, and nineteen depend on no `*Data` target: a double stands in for the protocol, so the unit tier never needs a disk. The one that does is `TrackingTestSupport` — the consent source, the destination and the log it doubles are declared in a data target, and a double lives beside the protocol it stands in for. Where a component has a store, the acceptance tier drives the real one: `WishlistAcceptanceTests` links `WishlistData` and runs a genuine `FileWishlistStore` in a temporary directory, through the same `WishlistDI` the composition root builds.
+**Nine of the eleven `Component/` packages are exactly this shape.** `Home` has no `Sources/Data/` — it draws a feed out of the catalog's use cases and stores nothing. `Money` has neither data nor DI, because exact arithmetic has nothing to wire. Each of the eleven ships a test-support target as well — `WishlistTestSupport`, and one like it beside every other component. There are twenty-two across the repository, and twenty-one depend on no `*Data` target: a double stands in for the protocol, so the unit tier never needs a disk. The one that does is `TrackingTestSupport` — the consent source, the destination and the log it doubles are declared in a data target, and a double lives beside the protocol it stands in for. Where a component has a store, the acceptance tier drives the real one: `WishlistAcceptanceTests` links `WishlistData` and runs a genuine `FileWishlistStore` in a temporary directory, through the same `WishlistDI` the composition root builds.
 
 Two things worth knowing before you read further:
 
@@ -333,6 +372,7 @@ Two things worth knowing before you read further:
 ## Read next
 
 - **[docs/architecture.md](docs/architecture.md)** — the full reference: every layer, ports and hosts, the composition root's three phases, navigation, the testing strategy, and the complete module graph.
+- **[docs/testing.md](docs/testing.md)** — the tiers, the doubles, the one actor, the test clock, and the checks that hold all of it in place.
 - **[`Component/Wishlist/`](Component/Wishlist/)** — the feature you just walked through, in full.
 - **[`iPhone/Composition/`](iPhone/Composition/)** — where it is all wired together.
 

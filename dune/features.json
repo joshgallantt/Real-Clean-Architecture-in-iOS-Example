@@ -7,6 +7,13 @@
       "what": "Keeps a shopper signed in until their sign-in runs out",
       "examples": [
         "The user whose sign-in runs out while the app is open becomes a guest there and then"
+      ],
+      "path": [
+        "tap Just Looking",
+        "tap Account"
+      ],
+      "proof": [
+        "see You're just looking right now."
       ]
     },
     {
@@ -14,6 +21,14 @@
       "what": "Keeps each shopper's saved products to themselves",
       "examples": [
         "The user who signs out while a save is still being written leaves nothing on screen for whoever is next"
+      ],
+      "path": [
+        "tap Just Looking",
+        "tap Wishlist"
+      ],
+      "proof": [
+        "see Keep Your Faves",
+        "see Sign In"
       ]
     },
     {
@@ -21,6 +36,14 @@
       "what": "Keeps each shopper's stock alerts to themselves",
       "examples": [
         "The user who signs out while an alert is still being written leaves nobody waiting on it"
+      ],
+      "path": [
+        "tap Just Looking",
+        "tap Wishlist"
+      ],
+      "proof": [
+        "see Keep Your Faves",
+        "gone Stock Alerts"
       ]
     },
     {
@@ -28,6 +51,16 @@
       "what": "Keeps each shopper's settings to themselves",
       "examples": [
         "The user who signs out while a setting is still being written does not hand it to the guest who follows"
+      ],
+      "path": [
+        "tap Just Looking",
+        "tap Account",
+        "tap account.settings"
+      ],
+      "proof": [
+        "see Push Notifications",
+        "see Show Changes Since You Last Viewed",
+        "gone Show Stock Alerts"
       ]
     }
   ],

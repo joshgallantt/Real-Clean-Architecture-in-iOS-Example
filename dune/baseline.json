@@ -144,7 +144,6 @@
     "UI/AccountUI/Sources/DI/AccountUIDI.swift": 9,
     "UI/AccountUI/Sources/Navigation/AccountNavigation.swift": 13,
     "UI/AccountUI/Sources/TestSupport/Spies/SpyAccountNavigation.swift": 9,
-    "UI/AccountUI/Sources/UI/AccountScreen/AccountScreenView.swift": 3,
     "UI/AccountUI/Sources/UI/AccountScreen/AccountTrackingPlan.swift": 4,
     "UI/AuthUI/Sources/AuthUI/AuthPresenting.swift": 3,
     "UI/AuthUI/Sources/AuthUIHost/AuthTrackingPlan.swift": 14,

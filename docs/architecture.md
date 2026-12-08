@@ -95,7 +95,10 @@ Each module in this project has one axis of change. A new screen design changes 
 │   ├── SheetUI/                # Generic sheet presentation primitive
 │   └── SnackbarUI/             # Transient notifications with Undo/Retry/View
 ├── Library/
-│   └── Networking/             # Shared HTTP client, no domain dependencies
+│   ├── Networking/             # Shared HTTP client, no domain dependencies
+│   ├── Broadcast/              # A present value and a stream of the values after it
+│   ├── TestClock/              # A clock that a test moves, and the two waits the tests use
+│   └── SnapshotTestSupport/    # What the snapshot tiers share
 └── iPhone/                     # Application layer — composition root
     ├── Composition/            # CompositionRoot + its three assemblers, Catalog, and the demo's second root
     ├── Navigation/             # Navigator + Destination
@@ -316,7 +319,7 @@ The domain layer declares the repository protocols. The data layer does not. Thi
 **[`Component/Session/Sources/Domain/Repository/SessionRepository.swift`](../Component/Session/Sources/Domain/Repository/SessionRepository.swift)**
 ```swift
 public protocol SessionRepository: Sendable {
-    @MainActor var sessionPublisher: AnyPublisher<Session, Never> { get }
+    @MainActor func sessionValues() -> AsyncStream<Session>
     @MainActor var currentSession: Session { get }
 
     func login(email: Email, password: Password) async -> Result<Void, LoginError>
@@ -324,6 +327,29 @@ public protocol SessionRepository: Sendable {
     func logout() async
 }
 ```
+
+### Values arrive as streams
+
+A value that changes with time leaves a repository as an `AsyncStream`: `sessionValues()`, `wishlistValues()`, `bagValues()`. A caller gets the present value first and then each later value. An observing use case passes the stream on through `callAsFunction`, thus a view model writes `for await session in observeSession()`. No file in the project imports Combine. The stream is a type of the standard library, thus the domain still depends on no framework.
+
+`Library/Broadcast` supplies the other end. A `MainBroadcast` holds the present value and gives a stream of it to each caller that asks:
+
+**[`Component/Wishlist/Sources/Data/DefaultWishlistRepository.swift`](../Component/Wishlist/Sources/Data/DefaultWishlistRepository.swift)**
+```swift
+private let wishlists: MainBroadcast<Wishlist>
+
+public func wishlistValues() -> AsyncStream<Wishlist> {
+    followOwner()
+    return wishlists.values()
+}
+
+public func isWishlistedValues(productId: ProductID) -> AsyncStream<Bool> {
+    followOwner()
+    return wishlists.values { $0.contains(productId: productId) }
+}
+```
+
+`values { part }` sends a part of the value only when that part changes. Thus a heart on one product does not draw again when the shopper saves a different product. `Broadcast` is in `Library/` for the same reason as `Networking`: it holds no domain knowledge.
 
 **Why `SearchHistory` is a different component from `Product`.** The search history and the product catalog change for different reasons, and they have different storage. Recent searches are local to one user and disposable. The catalog is remote and shared. If the two were one component, a concern that `UserDefaults` holds and a concern that the network holds would be behind the same contract. `SearchHistory` depends on `Session`, because the history belongs to one user. It depends on `Product` for `SearchTerm` only. What counts as a search, and when two searches are the same search, is one rule in one location.
 
@@ -361,7 +387,7 @@ On the create-account path, `AuthClientError.emailAlreadyInUse` becomes `CreateA
 
 ### Data sources
 
-The data sources are protocols. To test `DefaultSessionRepository`, give it a fake `AuthClient` and a fake `SessionStore`. The test needs no network, no simulator and no `UserDefaults`.
+The data sources are protocols. To test `DefaultSessionRepository`, give it a fake `AuthClient` and a fake `SessionStore`. The test needs no network, no simulator and no storage of the device.
 
 **[`Component/Session/Sources/Data/Auth/AuthClient.swift`](../Component/Session/Sources/Data/Auth/AuthClient.swift)**
 ```swift
@@ -381,14 +407,28 @@ public protocol AuthClient: Sendable {
 @MainActor
 public protocol SessionStore: AnyObject, Sendable {
     var session: Session { get }
-    var sessionPublisher: AnyPublisher<Session, Never> { get }
-    var authToken: AuthToken? { get }
+    func sessionValues() -> AsyncStream<Session>
     func setUser(_ user: User, token: AuthToken)
     func clear()
 }
 ```
 
-At start-up, `DefaultSessionStore` restores a session that it kept, if the token of that session is still valid. If the token is not valid, it removes the session. It also starts a task that clears the session at the moment that the token becomes invalid. Each observer of `sessionPublisher` then reacts to the expiry: the wishlist repository, the account screen and the root phase of the application. None of them holds expiry logic. The rule is in one location, and all the other behaviour is a result of it.
+At start-up, `DefaultSessionStore` restores a session that it kept, if the token of that session is still valid. If the token is not valid, it removes the session. It also starts a task that clears the session at the moment that the token becomes invalid. Each observer of `sessionValues()` then reacts to the expiry: the wishlist repository and the account screen. None of them holds expiry logic. The rule is in one location, and all the other behaviour is a result of it.
+
+That task waits on a clock that the store receives, and not on the clock of the device:
+
+**[`Component/Session/Sources/Data/Session/DefaultSessionStore.swift`](../Component/Session/Sources/Data/Session/DefaultSessionStore.swift)**
+```swift
+public init(vault: SessionVault, clock: any Clock<Duration>) { ... }
+
+expiryTask = Task { [weak self, clock] in
+    try? await clock.sleep(for: .seconds(interval))
+    guard !Task.isCancelled else { return }
+    self?.clear()
+}
+```
+
+This is the rule for each delay in the product: the retry of a write to disk, the pause before a search suggests, the time a snackbar stays, the splash screen. Each one takes `any Clock<Duration>` through its initialiser, and the only `ContinuousClock()` is in `DataAssembler`. A test gives a `TestClock` and moves it, thus a week of sign-in passes in one line and no test waits for time. See [docs/testing.md](testing.md).
 
 ### Storage for each shopper
 
@@ -396,10 +436,11 @@ At start-up, `DefaultSessionStore` restores a session that it kept, if the token
 
 **[`Component/Bag/Sources/Data/DefaultBagRepository.swift`](../Component/Bag/Sources/Data/DefaultBagRepository.swift)**
 ```swift
-private func switchSession(to session: Session) {
-    guard session.user?.id != self.session.user?.id else { return }
-    self.session = session
-    bagSubject.value = store.getBag(for: session)
+private func followSession() {
+    let present = currentSession()
+    guard present.user?.id != session.user?.id else { return }
+    session = present
+    bags.send(store.getBag(for: present))
 }
 ```
 
@@ -410,6 +451,29 @@ Note the comparison. It is on the id and not on the whole session, because a ses
 Note what the application gives to the repository: an owner, and a stream of owners. It does not give a `Session` or a session use case. The repository must know whose bag is active. It does not have to understand identity. `BagDI` does that translation one time at the wiring boundary. The name that a bag is filed under is the business of the storage layer, and the only code that changes an owner back into a string is the code that selects a filename.
 
 `DefaultWishlistRepository` and `DefaultSearchHistoryRepository` have the same shape for the same reason. The application tells all three who it keeps data for. None of the three can reach a session to ask.
+
+### Apple's storage behind the application's own protocols
+
+`UserDefaults`, the Keychain and the file system belong to Apple. The application does not give them to a repository, and no test replaces them. Each one is behind a protocol that the application owns and that says what the application needs: `UserStore`, `SessionVault`, `SearchHistoryStore`, `LegacyWishlistStore`.
+
+**[`Component/SearchHistory/Sources/Data/UserDefaultsSearchHistoryStore.swift`](../Component/SearchHistory/Sources/Data/UserDefaultsSearchHistoryStore.swift)**
+```swift
+public struct UserDefaultsSearchHistoryStore: SearchHistoryStore {
+    public init() {}
+
+    public func getQueries(for session: Session) -> [String] {
+        UserDefaults.standard.stringArray(forKey: SearchHistoryKey(for: session).name) ?? []
+    }
+
+    public func setQueries(_ queries: [String], for session: Session) {
+        UserDefaults.standard.set(queries, forKey: SearchHistoryKey(for: session).name)
+    }
+}
+```
+
+The adapter is thin deliberately, and it has no unit test. It takes no `UserDefaults` through its initialiser, because the only reason to inject one would be to let a test replace an object of Apple, and a test of that adapter would prove that `UserDefaults` operates. A test uses an in-memory fake of the protocol.
+
+What the application decides itself is not in the adapter. The name that a history is filed under is in `SearchHistoryKey`. The shape of the accounts is in `StoredUsers`. The shape of a wishlist from before wishlists were files is in `FileWishlistStore`. Each one has a small test that states the key or the JSON literally — `SearchHistoryKeyTests`, `StoredUsersTests`, `WishlistKeptBeforeFilesTests` — because a stored key and a stored format are promises to each device that already holds data. A change to one of them must fail a test before it loses the data of a shopper.
 
 ### DTOs
 
@@ -468,27 +532,39 @@ final class AuthViewModel {
     var isLoading = false
     var error: String?
 
-    func submit() async {
+    func submit(in context: TrackingContext) async {
         guard canSubmit else { return }
-        error = nil
+        let submitted = mode
         isLoading = true
         defer { isLoading = false }
 
-        switch mode {
+        switch submitted {
         case .logIn:
             switch await loginUseCase(email: Email(email), password: Password(password)) {
             case .success:
-                confirmationMessage = greeting("Welcome back")
-                onAuthenticated()
+                welcome("Welcome back", as: .signedIn, in: context)
             case .failure(let failure):
-                error = AuthenticationErrorMessages.message(for: failure)
+                refuse(AuthenticationErrorMessages.message(for: failure), on: submitted, in: context)
             }
         case .createAccount:
             { ... }   // the same shape, through createAccountUseCase
         }
     }
+
+    private func refuse(_ message: String, on submitted: AuthMode, in context: TrackingContext) {
+        guard mode == submitted else { return }
+        error = message
+    }
 }
 ```
+
+An answer can arrive after the person moved on. Thus `submit` remembers the form that was submitted, and `refuse` drops a refusal that belongs to the other form. The error of the last attempt stays on the screen while the next attempt is in progress, and it goes only when an answer replaces it.
+
+The view models obey three rules of this type:
+
+- **A toggle shows only what the stream says.** The heart and the stock alert bell do not set their own state after a tap. They ask for the change, and the stream that they follow fills the button when the data changed. A second tap while the first is in progress does nothing.
+- **A late answer does not replace a newer answer.** A view model that can ask two times gives each ask a number, and it uses an answer only if no later ask started. `BagScreenViewModel` does this for the check of the bag against the shop, and `SearchingViewModel` for the suggestions.
+- **A subscription starts when the view appears, and one time only.** No view model follows a stream from its initialiser. `onAppear` starts the task and a second call returns.
 
 The text that a person types becomes an `Email` and a `Password` here, at the edge. This is the only location where a loose string is permitted. The two types are deliberately tolerant, thus a partly typed address is still valid while the person types it. `AuthenticationErrorMessages` is in `AuthUI`: the domain says *what* failed, and the presentation decides *how to say it*. A change to the text never changes `Session`.
 
@@ -624,17 +700,19 @@ The two sections above give the pattern that occurs through the full application
 ```swift
 switch await setProductIsWishlisted(productId: productId, isWishlisted: isWishlisted) {
 case .success:
-    snackbarPresenter.show(told(isWishlisted))
+    show(told(isWishlisted), in: context)
+
 case .failure(.unauthenticated):
     guard await authPresenter.show(prompt(isWishlisted), on: context.screen) else { return }
-    await apply(isWishlisted: isWishlisted)   // authenticated now — resume what they asked for
+    await apply(isWishlisted: isWishlisted, in: context)   // authenticated now — resume what they asked for
+
 case .failure(.unavailable):
-    snackbarPresenter.show(Snackbar(
+    show(Snackbar(
         title: isWishlisted ? "Didn't Save" : "Didn't Change",
         message: "That didn't stick. Try again?",
         icon: "heart.slash",
-        action: .retry { Task { await self.apply(isWishlisted: isWishlisted) } }
-    ))
+        action: .retry { [weak self] in self?.answer(isWishlisted: isWishlisted, in: context) }
+    ), in: context)
 }
 ```
 
@@ -698,7 +776,7 @@ final class CompositionRoot {
 
         self.data = data
         self.domain = domain
-        self.presentation = PresentationAssembler(domain: domain)
+        self.presentation = PresentationAssembler(domain: domain, clock: data.clock)
     }
 }
 ```
@@ -712,6 +790,7 @@ This is still **one** composition root in Seemann's sense: one location where th
 ```swift
 @MainActor
 struct DataAssembler {
+    let clock: any Clock<Duration>
     let sessionStore: SessionStore
     let authClient: AuthClient
     let searchHistoryStore: SearchHistoryStore
@@ -719,10 +798,19 @@ struct DataAssembler {
     let bagStore: BagStore
 
     static let signInLasts: TimeInterval = 60 * 60 * 24 * 7
+
+    init() {
+        let clock = ContinuousClock()
+        self.clock = clock
+        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "io.flixly.iPhone"), clock: clock)
+        authClient = FakeAuthClient(userStore: UserDefaultsUserStore(), tokenLifetime: Self.signInLasts)
+        searchHistoryStore = UserDefaultsSearchHistoryStore()
+        // ...one line for each remaining store and client
+    }
 }
 ```
 
-How long a sign-in stays valid, the selection of `UserDefaults`, the selection of a file on disk — the application decides all of these *here*, and you can read them as one list. Martin states this directly in Chapter 30: the database is a detail. A separate phase for the details is what makes them a list that you can read, in the place of some lines in a longer initialiser.
+How long a sign-in stays valid, the selection of `UserDefaults`, the selection of a file on disk, the clock that each delay waits on — the application decides all of these *here*, and you can read them as one list. Martin states this directly in Chapter 30: the database is a detail. A separate phase for the details is what makes them a list that you can read, in the place of some lines in a longer initialiser.
 
 **[`iPhone/Composition/DomainAssembler.swift`](../iPhone/Composition/DomainAssembler.swift)** — the component containers, built over those stores:
 
@@ -763,7 +851,7 @@ struct PresentationAssembler {
 
     let homeView, searchView, wishlistView, bagView, accountView: AnyView
 
-    init(domain: DomainAssembler) { ... }
+    init(domain: DomainAssembler, clock: any Clock<Duration>) { ... }
 }
 ```
 
@@ -804,9 +892,9 @@ final class MainViewModel {
 
     func onAppear() async {
         guard phase == .splash else { return }
-        try? await Task.sleep(for: splashDuration)
+        try? await clock.sleep(for: splashDuration)
         guard phase == .splash else { return }
-        phase = getSession().isLoggedIn ? .main : .welcome
+        if getSession().isLoggedIn { enterTheShop() } else { phase = .welcome }
     }
 
     func continueAsGuest() { phase = .main }
@@ -910,13 +998,20 @@ final class Navigator {
             push(destination, tab: nil)
             return
         }
-        Task { [weak self] in
-            guard let self, await self.authPresenter.show(.default, on: screen) else { return }
+        guard !isAskingWhoTheyAre else { return }
+        isAskingWhoTheyAre = true
+        Task { [weak self, authPresenter] in
+            let signedIn = await authPresenter.show(.default, on: screen)
+            guard let self else { return }
+            self.isAskingWhoTheyAre = false
+            guard signedIn else { return }
             self.push(destination, tab: nil)
         }
     }
 }
 ```
+
+A second tap while the sign-in sheet is open is ignored. Without that guard, two taps would push the destination two times after the shopper signs in.
 
 A destination that needs an account is opened from a screen, because the sign-in sheet opens over one and reports from it. The `open` without a screen refuses such a destination, thus a new call site cannot go around the gate. This is the same principle as the authentication check in the wishlist use case rather than at each caller. `Account` has no `NavigationPath` of its own, because it is one screen with no push destinations. Thus the `push` and `pop` switches do not include it, and it carries no unused cases.
 
@@ -937,30 +1032,32 @@ A destination that needs an account is opened from a screen, because the sign-in
 > *"The Fragile Tests Problem: ...the system becomes rigid. Developers see that trivial changes to the system can cause massive test failures."*
 > — Robert C. Martin, *Clean Architecture* (2017), Chapter 28
 
-**Each component package has two test targets: a unit tier and an acceptance tier.** There is no separate target for the domain, the use cases or the repositories. A shopper never sees a repository. A shopper sees that the bag holds what they left in it, at the price that the shop quoted. The acceptance tier asserts that. The unit tier asserts the same rules in the language of the system, and names the unit that broke.
+**Each component package has two test targets: a unit tier and an acceptance tier.** There is no separate target for the domain, the use cases or the repositories. A user never sees a repository. A user sees that the bag holds what they left in it, at the price that the shop quoted. The acceptance tier asserts that. The unit tier asserts the same rules in the language of the system, and names the unit that broke.
 
-Each acceptance suite drives its feature through a **testing API**, which is Martin's own remedy for fragile tests. The testing API uses the language of the shopper.
+Each acceptance suite drives its feature through a **testing API**, which is Martin's own remedy for fragile tests. The testing API uses the language of the user.
 
 **[`Component/Bag/Tests/BagAcceptanceTests/BeingToldWhatChangedTests.swift`](../Component/Bag/Tests/BagAcceptanceTests/BeingToldWhatChangedTests.swift)**
 ```swift
-@Test("A shopper is told a price went up, and the bag they are shown is worth the new price")
+@Test("The user is told a price went up, and the bag they are shown is worth the new price")
 func priceWentUp() async {
-    let shopper = Shopper()
-    shopper.choose(productId: 1, atPrice: 9.99)
+    let user = User()
+    await user.choose(productId: 1, atPrice: 9.99)
 
-    shopper.theShopNowSells(shopSells(1, at: 12.99))
-    await shopper.looks()
+    user.theShopNowSells(shopSells(1, at: 12.99))
+    await user.looks()
 
-    #expect(shopper.shown.changes == [.priceWentUp(productId: pid(1), from: usd(9.99), to: usd(12.99))])
-    #expect(shopper.shown.bag.total == usd(12.99))
+    #expect(user.shown.changes == [.priceWentUp(productId: pid(1), from: usd(9.99), to: usd(12.99))])
+    #expect(user.shown.bag.total == usd(12.99))
 }
 ```
 
-Every verb belongs to the shopper: `choose`, `theShopNowSells`, `looks`. The name of the test is the rule that it holds. [`Support/Shopper.swift`](../Component/Bag/Tests/BagAcceptanceTests/Support/Shopper.swift) supplies those verbs, and it is the only file in the suite that knows a repository exists.
+Every verb belongs to the user: `choose`, `theShopNowSells`, `looks`. The name of the test is the rule that it holds. [`Support/User.swift`](../Component/Bag/Tests/BagAcceptanceTests/Support/User.swift) supplies those verbs, and it is the only file in the suite that knows a repository exists.
+
+**There is one actor.** The name of each acceptance test begins "The user", and each acceptance target has one driver, `User`, in its `Support/` folder. A suite does not have a shopper, a buyer and a saver, because those are three names for the same person and three vocabularies that must agree. `dune examples` refuses a test with a different actor.
 
 No acceptance test names a repository, a store, a DTO or a `Default*UseCase`. You can rearrange the feature below these tests, and they continue to assert the same behaviour. That is the purpose of a testing API.
 
-**The suites replace only what the application cannot own.** `Shopper` wires the real `BagDI` over a real `FileBagStore` in a temporary directory: a real repository, real DTOs and real JSON on a real disk. `Shop` fakes the catalog at the `HTTPClient` boundary. Thus the real client, the real decoding, the real repository and the real use cases all operate. `Account` uses the same `FakeAuthClient` that the application contains. Only the session is a stub, and each other component reads the session but never owns it.
+**The suites replace only what the application cannot own.** The `User` of the bag suite wires the real `BagDI` over a real `FileBagStore` in a temporary directory: a real repository, real DTOs and real JSON on a real disk. The `User` of the product suite fakes the catalog at the `HTTPClient` boundary. Thus the real client, the real decoding, the real repository and the real use cases all operate. The `User` of the session suite uses the same `FakeAuthClient` that the application contains, over an in-memory `UserStore` and an in-memory `SessionVault`, because `UserDefaults` and the Keychain belong to Apple. In the other suites only the session is a stub, because each other component reads the session but never owns it. Each driver that has a delay to wait for holds a `TestClock` and moves it.
 
 That is not a preference of style. A bag saved by an older build also holds a list of changes that this build no longer keeps. If that list made the file unreadable, the shopper would lose the full bag, and only a suite that goes through real JSON catches it.
 
@@ -1034,7 +1131,7 @@ The graph obeys these rules:
 - The domain of `Order` *does* reach `Session`, and the difference is the point. A guest can hold a bag and cannot hold an order, thus to refuse an order is a business rule and not a storage detail.
 - `OrderUI ──▶ Bag`, and never the opposite. `BagUIDI` takes `OrderUIDI` and asks it for a finished checkout button; `BagUI`, the screen package beneath it, is where the dependency stops. Thus the payment stack stays out of the dependency list of each screen that draws a bag row or a heart. `ProductActionsUI` is free of checkout for the same reason.
 - One `*UIDI` container can take another. `SearchUIDI` takes `BagUIDI`, thus a search result can carry an add-to-bag button. That is a view-construction dependency between equals and not a reach into the domain wiring of a component.
-- `Networking` has no domain knowledge and is in `Library/`. `Money` was beside it and is not now: exact arithmetic and same-currency addition are the business's rules about prices, thus `Money` is a domain component that each other component can depend on.
+- `Networking` has no domain knowledge and is in `Library/`. `Broadcast` is beside it for the same reason, and each data target that publishes a value depends on it. `Money` was beside it and is not now: exact arithmetic and same-currency addition are the business's rules about prices, thus `Money` is a domain component that each other component can depend on.
 
 Swift Package Manager and the compiler apply all of this. Convention does not.
 

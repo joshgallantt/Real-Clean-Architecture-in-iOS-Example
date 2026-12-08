@@ -6,9 +6,6 @@ import Session
 public struct AccountScreenView: View {
     @Environment(\.trackingContext) private var trackingContext
     let viewModel: AccountScreenViewModel
-    /// `loginButton` stays an `AnyView` because it is a cross-cutting port — another package's
-    /// whole button, presented here. The rows this screen draws and owns go through the view model,
-    /// which knows where they lead.
     private let loginButton: AnyView
 
     public init(
@@ -47,6 +44,7 @@ public struct AccountScreenView: View {
                     Label("Settings", systemImage: "gearshape")
                 }
                 .foregroundStyle(.primary)
+                .accessibilityIdentifier("account.settings")
             }
         }
         .onAppear { viewModel.onAppear() }
