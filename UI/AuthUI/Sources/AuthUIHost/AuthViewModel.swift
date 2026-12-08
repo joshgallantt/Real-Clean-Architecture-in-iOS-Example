@@ -20,7 +20,7 @@ final class AuthViewModel {
     private let prompt: AuthenticationPrompt?
     private let loginUseCase: LoginUseCase
     private let createAccountUseCase: CreateAccountUseCase
-    private let getSession: GetSessionUseCase
+    private let checkSession: CheckSessionUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
@@ -31,7 +31,7 @@ final class AuthViewModel {
         prompt: AuthenticationPrompt?,
         loginUseCase: LoginUseCase,
         createAccountUseCase: CreateAccountUseCase,
-        getSession: GetSessionUseCase,
+        checkSession: CheckSessionUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         trackEvent: TrackEventUseCase,
@@ -42,7 +42,7 @@ final class AuthViewModel {
         self.prompt = prompt
         self.loginUseCase = loginUseCase
         self.createAccountUseCase = createAccountUseCase
-        self.getSession = getSession
+        self.checkSession = checkSession
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
@@ -79,12 +79,12 @@ final class AuthViewModel {
     }
 
     func didAppear(in context: TrackingContext) {
-        trackElementView(AuthTrackingPlan.sheet(for: mode), in: context)
+        trackElementView(AuthTrackingPlan.sheet(for: mode), about: [], in: context)
     }
 
     func switchToPeerMode(in context: TrackingContext) {
-        trackElementInteraction(AuthTrackingPlan.switchMode(to: mode.peer), in: context)
-        defer { trackElementView(AuthTrackingPlan.sheet(for: mode), in: context) }
+        trackElementInteraction(AuthTrackingPlan.switchMode(to: mode.peer), about: [], in: context)
+        defer { trackElementView(AuthTrackingPlan.sheet(for: mode), about: [], in: context) }
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
@@ -96,7 +96,7 @@ final class AuthViewModel {
     func submit(in context: TrackingContext) async {
         guard canSubmit else { return }
         let submitted = mode
-        trackElementInteraction(AuthTrackingPlan.submit(for: submitted), in: context)
+        trackElementInteraction(AuthTrackingPlan.submit(for: submitted), about: [], in: context)
         isLoading = true
         defer { isLoading = false }
 
@@ -132,7 +132,7 @@ final class AuthViewModel {
 
     private func refuse(_ message: String, on submitted: AuthMode, in context: TrackingContext) {
         guard mode == submitted else { return }
-        trackElementView(AuthTrackingPlan.error, in: context)
+        trackElementView(AuthTrackingPlan.error, about: [], in: context)
         error = message
     }
 
@@ -141,7 +141,7 @@ final class AuthViewModel {
     }
 
     private func greeting(_ lead: String) -> String {
-        guard let name = getSession().user?.name.first, !name.isEmpty else {
+        guard let name = checkSession().user?.name.first, !name.isEmpty else {
             return "\(lead)."
         }
         return "\(lead), \(name)."

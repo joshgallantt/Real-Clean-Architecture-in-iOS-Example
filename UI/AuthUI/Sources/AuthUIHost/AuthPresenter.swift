@@ -15,7 +15,7 @@ public final class AuthPresenter: AuthPresenting {
     private let sheetPresenting: SheetPresenting
     private let loginUseCase: LoginUseCase
     private let createAccountUseCase: CreateAccountUseCase
-    private let getSession: GetSessionUseCase
+    private let checkSession: CheckSessionUseCase
     private let trackElementView: TrackElementViewUseCase
     private let trackElementInteraction: TrackElementInteractionUseCase
     private let trackEvent: TrackEventUseCase
@@ -28,7 +28,7 @@ public final class AuthPresenter: AuthPresenting {
         sheetPresenting: SheetPresenting,
         loginUseCase: LoginUseCase,
         createAccountUseCase: CreateAccountUseCase,
-        getSession: GetSessionUseCase,
+        checkSession: CheckSessionUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         trackEvent: TrackEventUseCase,
@@ -38,7 +38,7 @@ public final class AuthPresenter: AuthPresenting {
         self.sheetPresenting = sheetPresenting
         self.loginUseCase = loginUseCase
         self.createAccountUseCase = createAccountUseCase
-        self.getSession = getSession
+        self.checkSession = checkSession
         self.trackElementView = trackElementView
         self.trackElementInteraction = trackElementInteraction
         self.trackEvent = trackEvent
@@ -60,7 +60,7 @@ public final class AuthPresenter: AuthPresenting {
     }
 
     private func authenticate(mode: AuthMode, prompt: AuthenticationPrompt?, on screen: String) async -> Bool {
-        if getSession().isLoggedIn {
+        if checkSession().isLoggedIn {
             return true
         }
         if !waiting.isEmpty {
@@ -75,7 +75,7 @@ public final class AuthPresenter: AuthPresenting {
     private func present(mode: AuthMode, prompt: AuthenticationPrompt?, on screen: String) {
         let loginUseCase = loginUseCase
         let createAccountUseCase = createAccountUseCase
-        let getSession = getSession
+        let checkSession = checkSession
         let trackElementView = trackElementView
         let trackElementInteraction = trackElementInteraction
         let trackEvent = trackEvent
@@ -89,7 +89,7 @@ public final class AuthPresenter: AuthPresenting {
                     prompt: prompt,
                     loginUseCase: loginUseCase,
                     createAccountUseCase: createAccountUseCase,
-                    getSession: getSession,
+                    checkSession: checkSession,
                     trackElementView: trackElementView,
                     trackElementInteraction: trackElementInteraction,
                     trackEvent: trackEvent,

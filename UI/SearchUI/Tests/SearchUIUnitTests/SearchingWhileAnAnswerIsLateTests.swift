@@ -18,7 +18,7 @@ struct SearchingWhileAnAnswerIsLateTests {
 
     private func makeViewModel() -> SearchingViewModel {
         SearchingViewModel(
-            getSearchHistory: StubGetSearchHistoryUseCase(),
+            viewSearchHistory: StubViewSearchHistoryUseCase(),
             clearSearchHistory: SpyClearSearchHistoryUseCase(),
             browseCatalog: browseCatalog,
             trackElementView: SpyTrackElementViewUseCase(),

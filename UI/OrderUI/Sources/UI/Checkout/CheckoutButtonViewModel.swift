@@ -57,7 +57,7 @@ public final class CheckoutButtonViewModel {
     func didTap(in context: TrackingContext) {
         guard !isPlacing else { return }
         isPlacing = true
-        trackElementInteraction(OrderTrackingPlan.checkOut, in: context)
+        trackElementInteraction(OrderTrackingPlan.checkOut, about: [], in: context)
         report(.checkoutStarted, about: whatTheyAreBuying, properties: [:], in: context)
         inFlight = Task {
             defer { isPlacing = false }
@@ -81,7 +81,7 @@ public final class CheckoutButtonViewModel {
     }
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
-        trackElementView(snackbar.trackingName, in: context)
+        trackElementView(snackbar.trackingName, about: [], in: context)
         snackbarPresenter.show(snackbar)
     }
 

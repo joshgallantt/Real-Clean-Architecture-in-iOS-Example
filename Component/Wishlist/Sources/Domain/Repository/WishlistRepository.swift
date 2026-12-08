@@ -11,5 +11,5 @@ public protocol WishlistRepository: Sendable {
     func isWishlistedValues(productId: ProductID) -> AsyncStream<Bool>
 
     @MainActor
-    func save(_ wishlist: Wishlist) throws
+    func save(_ wishlist: Wishlist)
 }

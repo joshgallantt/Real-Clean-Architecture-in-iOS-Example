@@ -6,8 +6,6 @@ public import StockAlert
 public final class FakeStockAlertRepository: StockAlertRepository {
     private let broadcast: MainBroadcast<StockAlerts>
 
-    public var whenItCannotKeep = false
-
     public init(stockAlerts: StockAlerts = StockAlerts()) {
         broadcast = MainBroadcast(stockAlerts)
     }
@@ -20,10 +18,7 @@ public final class FakeStockAlertRepository: StockAlertRepository {
         broadcast.values { $0.contains(productId: productId) }
     }
 
-    public func save(_ stockAlerts: StockAlerts) throws {
-        if whenItCannotKeep { throw CouldNotKeep() }
+    public func save(_ stockAlerts: StockAlerts) {
         broadcast.send(stockAlerts)
     }
-
-    public struct CouldNotKeep: Error {}
 }

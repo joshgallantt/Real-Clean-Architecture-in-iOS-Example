@@ -6,7 +6,6 @@ import Foundation
 final class StubSettingsRepository: SettingsRepository {
     private let broadcast: MainBroadcast<Settings>
 
-    var whenItCannotKeep = false
     private(set) var saves: [Settings] = []
 
     init(_ settings: Settings = Settings()) {
@@ -21,13 +20,10 @@ final class StubSettingsRepository: SettingsRepository {
         broadcast.values { $0.value(for: key) }
     }
 
-    func save(_ settings: Settings) throws {
-        if whenItCannotKeep { throw CouldNotKeep() }
+    func save(_ settings: Settings) {
         saves.append(settings)
         broadcast.send(settings)
     }
 
     func send(_ settings: Settings) { broadcast.send(settings) }
-
-    struct CouldNotKeep: Error {}
 }

@@ -9,75 +9,43 @@ import Product
 import ProductTestSupport
 import Session
 import SessionTestSupport
-import TestClock
 
 @MainActor
 final class User {
     private let sessions: MainBroadcast<Session>
     private let di: OrderDI
-    private let store: FakeReluctantOrderStore
-    private let clock: TestClock
-    private let retryWait: Duration
-    private var retriesToWaitFor: Int
+    private let store: InMemoryOrderStore
 
     private(set) var orders = Orders()
 
     convenience init() {
-        self.init(
-            keepingIn: FakeReluctantOrderStore(refusing: 0),
-            session: Self.session(forUserId: 1),
-            theShopTakesPayment: .succeeds,
-            retriesToWaitFor: 0
-        )
+        self.init(keepingIn: InMemoryOrderStore(), session: Self.session(forUserId: 1), theShopTakesPayment: .succeeds)
     }
 
     convenience init(signedInAs userId: Int?) {
         self.init(
-            keepingIn: FakeReluctantOrderStore(refusing: 0),
+            keepingIn: InMemoryOrderStore(),
             session: Self.session(forUserId: userId),
-            theShopTakesPayment: .succeeds,
-            retriesToWaitFor: 0
+            theShopTakesPayment: .succeeds
         )
     }
 
     convenience init(theShopTakesPayment outcome: FakePaymentService.Outcome) {
-        self.init(
-            keepingIn: FakeReluctantOrderStore(refusing: 0),
-            session: Self.session(forUserId: 1),
-            theShopTakesPayment: outcome,
-            retriesToWaitFor: 0
-        )
-    }
-
-    convenience init(theDiskRefusesTheFirst refusals: Int) {
-        self.init(
-            keepingIn: FakeReluctantOrderStore(refusing: refusals),
-            session: Self.session(forUserId: 1),
-            theShopTakesPayment: .succeeds,
-            retriesToWaitFor: refusals
-        )
+        self.init(keepingIn: InMemoryOrderStore(), session: Self.session(forUserId: 1), theShopTakesPayment: outcome)
     }
 
     private init(
-        keepingIn store: FakeReluctantOrderStore,
+        keepingIn store: InMemoryOrderStore,
         session: Session,
-        theShopTakesPayment outcome: FakePaymentService.Outcome,
-        retriesToWaitFor: Int
+        theShopTakesPayment outcome: FakePaymentService.Outcome
     ) {
-        let retryWait: Duration = .seconds(1)
-        let clock = TestClock()
-        self.clock = clock
-        self.retryWait = retryWait
-        self.retriesToWaitFor = retriesToWaitFor
         self.sessions = MainBroadcast(session)
         self.store = store
         self.di = OrderDI(
-            getSession: StubGetSessionUseCase(sessions: sessions),
+            checkSession: StubCheckSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             store: store,
-            payment: FakePaymentService(outcome),
-            retryWritesAfter: [retryWait, retryWait],
-            clock: clock
+            payment: FakePaymentService(outcome)
         )
     }
 
@@ -104,22 +72,7 @@ final class User {
     }
 
     func leaveAndComeBack() async -> User {
-        await writesToSettle()
-        return await User(
-            keepingIn: store,
-            session: sessions.value,
-            theShopTakesPayment: .succeeds,
-            retriesToWaitFor: 0
-        ).opensTheApp()
-    }
-
-    func writesToSettle() async {
-        while retriesToWaitFor > 0 {
-            await clock.sleepBegins()
-            await clock.advance(by: retryWait)
-            retriesToWaitFor -= 1
-        }
-        await store.untilKept(orders, for: signedInUserId.map(UserID.init(rawValue:)))
+        await User(keepingIn: store, session: sessions.value, theShopTakesPayment: .succeeds).opensTheApp()
     }
 
     private func seesTheOrders() async {
@@ -127,11 +80,6 @@ final class User {
             self.orders = orders
             break
         }
-    }
-
-    private var signedInUserId: Int? {
-        guard case .authenticated(let user) = sessions.value else { return nil }
-        return user.id.rawValue
     }
 
     private static func session(forUserId userId: Int?) -> Session {

@@ -3,11 +3,11 @@ public import Session
 
 public struct DefaultSetProductIsWishlistedUseCase: SetProductIsWishlistedUseCase {
     private let repository: WishlistRepository
-    private let getSession: GetSessionUseCase
+    private let checkSession: CheckSessionUseCase
 
-    public init(repository: WishlistRepository, getSession: GetSessionUseCase) {
+    public init(repository: WishlistRepository, checkSession: CheckSessionUseCase) {
         self.repository = repository
-        self.getSession = getSession
+        self.checkSession = checkSession
     }
 
     @MainActor
@@ -16,7 +16,7 @@ public struct DefaultSetProductIsWishlistedUseCase: SetProductIsWishlistedUseCas
         productId: ProductID,
         isWishlisted: Bool
     ) async -> Result<Void, WishlistError> {
-        guard getSession().isLoggedIn else {
+        guard checkSession().isLoggedIn else {
             return .failure(.unauthenticated)
         }
 
@@ -25,11 +25,7 @@ public struct DefaultSetProductIsWishlistedUseCase: SetProductIsWishlistedUseCas
             ? wishlist.adding(WishlistItem(productId: productId))
             : wishlist.removing(productId: productId)
 
-        do {
-            try repository.save(updated)
-            return .success(())
-        } catch {
-            return .failure(.unavailable)
-        }
+        repository.save(updated)
+        return .success(())
     }
 }

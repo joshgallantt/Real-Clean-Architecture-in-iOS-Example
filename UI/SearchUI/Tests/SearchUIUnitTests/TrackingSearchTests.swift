@@ -39,7 +39,7 @@ struct TrackingSearchTests {
 
     private func searching() -> SearchingViewModel {
         SearchingViewModel(
-            getSearchHistory: StubGetSearchHistoryUseCase(),
+            viewSearchHistory: StubViewSearchHistoryUseCase(),
             clearSearchHistory: SpyClearSearchHistoryUseCase(),
             browseCatalog: SpyBrowseCatalogUseCase(),
             trackElementView: views,

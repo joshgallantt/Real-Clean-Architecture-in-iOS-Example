@@ -18,7 +18,7 @@ struct LoggingInWhileAnsweredLateTests {
             prompt: nil,
             loginUseCase: loginUseCase,
             createAccountUseCase: SpyCreateAccountUseCase(),
-            getSession: StubGetSessionUseCase(),
+            checkSession: StubCheckSessionUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),

@@ -14,7 +14,7 @@ import SnapshotTesting
 func aSignedOutShopperIsOfferedAWayIn() {
     let screen = AccountScreenView(
         viewModel: AccountScreenViewModel(
-            getSession: StubGetSessionUseCase(.guest),
+            checkSession: StubCheckSessionUseCase(.guest),
             observeSession: SpyObserveSessionUseCase(.guest),
             logoutUseCase: SpyLogoutUseCase(),
             navigation: SpyAccountNavigation(),

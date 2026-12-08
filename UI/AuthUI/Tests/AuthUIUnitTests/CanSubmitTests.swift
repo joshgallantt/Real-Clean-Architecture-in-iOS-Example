@@ -13,14 +13,14 @@ struct CanSubmitTests {
         mode: AuthMode = .logIn,
         loginUseCase: SpyLoginUseCase = SpyLoginUseCase(),
         createAccountUseCase: SpyCreateAccountUseCase = SpyCreateAccountUseCase(),
-        getSession: StubGetSessionUseCase = StubGetSessionUseCase(),
+        checkSession: StubCheckSessionUseCase = StubCheckSessionUseCase(),
     ) -> AuthViewModel {
         AuthViewModel(
             mode: mode,
             prompt: nil,
             loginUseCase: loginUseCase,
             createAccountUseCase: createAccountUseCase,
-            getSession: getSession,
+            checkSession: checkSession,
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),

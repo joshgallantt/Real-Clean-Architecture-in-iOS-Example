@@ -4,10 +4,6 @@ import Testing
 import Session
 @testable import Settings
 
-/// Martin, *The Clean Coder* (2011), Ch. 8 — Unit Tests: in the language of the system, over the
-/// record itself. What a shopper is *offered* is `SettingsAcceptanceTests`' subject, and it can only
-/// ever assert what a shopper can see; a setting a guest is refused is not one of those, so what a
-/// refused write left behind is asserted here, where reading the record directly is the point.
 @MainActor
 @Suite("Setting one setting")
 struct SetSettingUseCaseTests {
@@ -15,7 +11,7 @@ struct SetSettingUseCaseTests {
         repository: StubSettingsRepository,
         session: Session = .guest
     ) -> DefaultSetSettingUseCase {
-        DefaultSetSettingUseCase(repository: repository, getSession: StubGetSessionUseCase(session))
+        DefaultSetSettingUseCase(repository: repository, checkSession: StubCheckSessionUseCase(session))
     }
 
     @Test("A setting the shopper is offered is kept", arguments: SettingKey.offered(signedIn: false))
@@ -54,30 +50,5 @@ struct SetSettingUseCaseTests {
 
         #expect(outcome.failure == nil)
         #expect(repository.settings.value(for: .favoritesStockAlertsSection) == false)
-    }
-
-    @Test("A change that could not be kept is not reported as one")
-    func aChangeThatCouldNotBeKeptIsNotReported() async {
-        let before = Settings()
-        let repository = StubSettingsRepository(before)
-        repository.whenItCannotKeep = true
-        let useCase = makeUseCase(repository: repository)
-
-        let outcome = await useCase(.pushNotifications, isOn: true)
-
-        #expect(outcome.failure == .unavailable)
-        #expect(repository.settings == before)
-    }
-
-    @Test("Not being signed in and not being able to keep it are different answers")
-    func differentAnswers() async {
-        let repository = StubSettingsRepository()
-        repository.whenItCannotKeep = true
-
-        let refused = await makeUseCase(repository: repository)(.favoritesStockAlertsSection, isOn: false)
-        let unkept = await makeUseCase(repository: repository)(.pushNotifications, isOn: true)
-
-        #expect(refused.failure == .unauthenticated)
-        #expect(unkept.failure == .unavailable)
     }
 }

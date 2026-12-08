@@ -9,18 +9,18 @@ public struct StockAlertDI {
     public let observeStockAlertsUseCase: ObserveStockAlertsUseCase
     public let observeProductHasStockAlertUseCase: ObserveProductHasStockAlertUseCase
     public let setProductStockAlertUseCase: SetProductStockAlertUseCase
-    public let getStockAlertProductsUseCase: GetStockAlertProductsUseCase
+    public let viewStockAlertProductsUseCase: ViewStockAlertProductsUseCase
 
     @MainActor
     public init(
-        getSession: GetSessionUseCase,
+        checkSession: CheckSessionUseCase,
         observeSession: ObserveSessionUseCase,
         lookUpProducts: LookUpProductsUseCase,
         store: StockAlertStore
     ) {
         let repository = DefaultStockAlertRepository(
             store: store,
-            owner: { Self.owner(for: getSession()) },
+            owner: { Self.owner(for: checkSession()) },
             ownerValues: observeSession().distinct(Self.owner(for:))
         )
 
@@ -28,9 +28,9 @@ public struct StockAlertDI {
         self.observeProductHasStockAlertUseCase = DefaultObserveProductHasStockAlertUseCase(repository: repository)
         self.setProductStockAlertUseCase = DefaultSetProductStockAlertUseCase(
             repository: repository,
-            getSession: getSession
+            checkSession: checkSession
         )
-        self.getStockAlertProductsUseCase = DefaultGetStockAlertProductsUseCase(
+        self.viewStockAlertProductsUseCase = DefaultViewStockAlertProductsUseCase(
             repository: repository,
             lookUpProducts: lookUpProducts
         )

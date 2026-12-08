@@ -1,4 +1,4 @@
-public struct DefaultGetSessionUseCase: GetSessionUseCase {
+public struct DefaultCheckSessionUseCase: CheckSessionUseCase {
     let sessionRepository: SessionRepository
 
     public init(sessionRepository: SessionRepository) {

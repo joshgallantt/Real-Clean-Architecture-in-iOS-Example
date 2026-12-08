@@ -190,7 +190,7 @@ struct SavedProductsViewModelTests {
         await settled(viewModel)
         viewModel.didConfirmClear(in: screen)
         await clearing.asked(1)
-        clearing.answer(.failure(.unavailable), toAsk: 1)
+        clearing.answer(.failure(.unauthenticated), toAsk: 1)
         await viewModel.inFlight?.value
 
         viewModel.didConfirmClear(in: screen)

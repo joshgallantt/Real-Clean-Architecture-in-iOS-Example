@@ -22,12 +22,12 @@ final class User {
         self.sessions = MainBroadcast(Self.session(forUserId: userId))
         self.di = SearchHistoryDI(
             store: store,
-            getSession: StubGetSessionUseCase(sessions: sessions)
+            checkSession: StubCheckSessionUseCase(sessions: sessions)
         )
     }
 
     var recentSearches: [String] {
-        di.getSearchHistoryUseCase().terms.map(\.text)
+        di.viewSearchHistoryUseCase().terms.map(\.text)
     }
 
     func search(for typed: String) {

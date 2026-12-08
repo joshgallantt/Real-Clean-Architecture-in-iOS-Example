@@ -28,7 +28,7 @@ final class AuthEntryButtonViewModel {
     func didTap(in context: TrackingContext) {
         guard !isSigningIn else { return }
         isSigningIn = true
-        trackElementInteraction(element, in: context)
+        trackElementInteraction(element, about: [], in: context)
         inFlight = Task {
             let signedIn = await authenticate(context.screen)
             isSigningIn = false

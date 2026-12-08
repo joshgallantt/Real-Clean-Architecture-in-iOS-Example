@@ -19,7 +19,7 @@ final class User {
     private lazy var lookups = SpyLookUpProductsUseCaseThatSaysWhenAsked(over: shop)
 
     private(set) lazy var list = StockAlertProductsViewModel(
-        getStockAlertProducts: DefaultGetStockAlertProductsUseCase(repository: repository, lookUpProducts: lookups),
+        viewStockAlertProducts: DefaultViewStockAlertProductsUseCase(repository: repository, lookUpProducts: lookups),
         observeStockAlerts: DefaultObserveStockAlertsUseCase(repository: repository),
         setProductStockAlert: clearing,
         navigation: SpyStockAlertNavigation(),
@@ -35,7 +35,7 @@ final class User {
 
     func asksAbout(_ ids: Int...) async throws {
         let askedSoFar = lookups.timesAsked
-        try repository.save(StockAlerts(items: ids.map { StockAlert(productId: pid($0)) }))
+        repository.save(StockAlerts(items: ids.map { StockAlert(productId: pid($0)) }))
         await lookups.asked(times: askedSoFar + 1)
     }
 

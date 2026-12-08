@@ -16,7 +16,7 @@ public final class StockAlertProductsViewModel {
     @ObservationIgnored private var reloads = 0
     @ObservationIgnored private var isClearing = false
 
-    private let getStockAlertProducts: GetStockAlertProductsUseCase
+    private let viewStockAlertProducts: ViewStockAlertProductsUseCase
     private let observeStockAlerts: ObserveStockAlertsUseCase
     private let setProductStockAlert: SetProductStockAlertUseCase
     private let navigation: StockAlertNavigation
@@ -27,7 +27,7 @@ public final class StockAlertProductsViewModel {
     private let cardTracking: ProductCardTracking
 
     public init(
-        getStockAlertProducts: GetStockAlertProductsUseCase,
+        viewStockAlertProducts: ViewStockAlertProductsUseCase,
         observeStockAlerts: ObserveStockAlertsUseCase,
         setProductStockAlert: SetProductStockAlertUseCase,
         navigation: StockAlertNavigation,
@@ -36,7 +36,7 @@ public final class StockAlertProductsViewModel {
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase
     ) {
-        self.getStockAlertProducts = getStockAlertProducts
+        self.viewStockAlertProducts = viewStockAlertProducts
         self.observeStockAlerts = observeStockAlerts
         self.setProductStockAlert = setProductStockAlert
         self.navigation = navigation
@@ -80,7 +80,7 @@ public final class StockAlertProductsViewModel {
         let losing = products.map(\.id)
         guard !losing.isEmpty, !isClearing else { return }
         isClearing = true
-        trackElementInteraction(StockAlertTrackingPlan.clear, about: StockAlertTrackingPlan.listItem, in: context)
+        trackElementInteraction(StockAlertTrackingPlan.clear, about: [StockAlertTrackingPlan.listItem], in: context)
         inFlight = Task { [weak self, setProductStockAlert] in
             for productId in losing {
                 await setProductStockAlert(productId: productId, isOn: false)
@@ -90,7 +90,7 @@ public final class StockAlertProductsViewModel {
     }
 
     func didTapViewAll(in context: TrackingContext) {
-        trackElementInteraction(StockAlertTrackingPlan.viewAll, about: StockAlertTrackingPlan.listItem, in: context)
+        trackElementInteraction(StockAlertTrackingPlan.viewAll, about: [StockAlertTrackingPlan.listItem], in: context)
         navigation.openAllStockAlerts(from: context.screen)
     }
 
@@ -108,7 +108,7 @@ public final class StockAlertProductsViewModel {
     }
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
-        trackElementView(snackbar.trackingName, in: context)
+        trackElementView(snackbar.trackingName, about: [], in: context)
         snackbarPresenter.show(snackbar)
     }
 
@@ -135,7 +135,7 @@ public final class StockAlertProductsViewModel {
         reloads += 1
         let reload = reloads
 
-        let result = await getStockAlertProducts()
+        let result = await viewStockAlertProducts()
         guard reload == reloads, !Task.isCancelled else { return }
 
         switch result {

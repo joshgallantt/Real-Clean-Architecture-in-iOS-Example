@@ -12,7 +12,7 @@ public final class SearchingViewModel {
     private(set) var suggestions: [Product] = []
     private(set) var isSuggesting: Bool = false
 
-    private let getSearchHistory: GetSearchHistoryUseCase
+    private let viewSearchHistory: ViewSearchHistoryUseCase
     private let clearSearchHistory: ClearSearchHistoryUseCase
     private let browseCatalog: BrowseCatalogUseCase
     private let trackElementView: TrackElementViewUseCase
@@ -22,14 +22,14 @@ public final class SearchingViewModel {
     private var latestQuery = 0
 
     public init(
-        getSearchHistory: GetSearchHistoryUseCase,
+        viewSearchHistory: ViewSearchHistoryUseCase,
         clearSearchHistory: ClearSearchHistoryUseCase,
         browseCatalog: BrowseCatalogUseCase,
         trackElementView: TrackElementViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase,
         clock: any Clock<Duration>
     ) {
-        self.getSearchHistory = getSearchHistory
+        self.viewSearchHistory = viewSearchHistory
         self.clearSearchHistory = clearSearchHistory
         self.browseCatalog = browseCatalog
         self.trackElementView = trackElementView
@@ -38,7 +38,7 @@ public final class SearchingViewModel {
     }
 
     func onAppear() async {
-        history = getSearchHistory()
+        history = viewSearchHistory()
     }
 
     func queryChanged(_ typed: String) {
@@ -68,24 +68,24 @@ public final class SearchingViewModel {
     }
 
     func clearHistory(in context: TrackingContext) {
-        trackElementInteraction(SearchTrackingPlan.clearHistory, in: context)
+        trackElementInteraction(SearchTrackingPlan.clearHistory, about: [], in: context)
         clearSearchHistory()
-        history = getSearchHistory()
+        history = viewSearchHistory()
     }
 
     func didSee(_ term: SearchTerm, in context: TrackingContext) {
-        trackElementView(SearchTrackingPlan.recentSearchRow, about: SearchTrackingPlan.item(term), in: context)
+        trackElementView(SearchTrackingPlan.recentSearchRow, about: [SearchTrackingPlan.item(term)], in: context)
     }
 
     func didSelect(_ term: SearchTerm, in context: TrackingContext) {
-        trackElementInteraction(SearchTrackingPlan.recentSearchRow, about: SearchTrackingPlan.item(term), in: context)
+        trackElementInteraction(SearchTrackingPlan.recentSearchRow, about: [SearchTrackingPlan.item(term)], in: context)
     }
 
     func didSee(_ suggestion: Product, in context: TrackingContext) {
-        trackElementView(SearchTrackingPlan.suggestionRow, about: TrackedProduct.item(suggestion), in: context)
+        trackElementView(SearchTrackingPlan.suggestionRow, about: [TrackedProduct.item(suggestion)], in: context)
     }
 
     func didSelect(_ suggestion: Product, in context: TrackingContext) {
-        trackElementInteraction(SearchTrackingPlan.suggestionRow, about: TrackedProduct.item(suggestion), in: context)
+        trackElementInteraction(SearchTrackingPlan.suggestionRow, about: [TrackedProduct.item(suggestion)], in: context)
     }
 }

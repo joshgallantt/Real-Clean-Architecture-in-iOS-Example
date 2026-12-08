@@ -23,14 +23,14 @@ final class User {
 
     private let bagRepository = FakeBagRepository()
     private let stockAlertRepository = FakeStockAlertRepository()
-    private let session: StubGetSessionUseCase
+    private let session: StubCheckSessionUseCase
     private let auth = SpyAuthPresenting()
     private let snackbars = SpySnackbarPresenting()
     private let navigation = SpyProductActionsNavigation()
 
     init(_ product: Product = .fixture(id: 1), signedIn: Bool = true) {
         self.product = product
-        self.session = StubGetSessionUseCase(signedIn ? Self.shopper : .guest)
+        self.session = StubCheckSessionUseCase(signedIn ? Self.shopper : .guest)
     }
 
     var snackbarTitles: [String] { snackbars.shown.map(\.title) }
@@ -60,7 +60,7 @@ final class User {
             observeProductHasStockAlert: DefaultObserveProductHasStockAlertUseCase(repository: stockAlertRepository),
             setProductStockAlert: DefaultSetProductStockAlertUseCase(
                 repository: stockAlertRepository,
-                getSession: session
+                checkSession: session
             ),
             authPresenter: auth,
             snackbarPresenter: snackbars,

@@ -1,10 +1,9 @@
-public import Foundation
+import Foundation
 public import Networking
 public import Product
 
 public struct DummyJSONProductClient: ProductClient {
     private let httpClient: HTTPClient
-    private let baseURL = URL(string: "https://dummyjson.com")!
 
     public init(httpClient: HTTPClient) {
         self.httpClient = httpClient
@@ -27,17 +26,27 @@ public struct DummyJSONProductClient: ProductClient {
             path = "products/category/\(category.id.rawValue)"
         }
 
-        var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
-        components.queryItems = queryItems
-        let response: ProductListResponseDTO = try await httpClient.get(components.url!)
+        let response: ProductListResponseDTO = try await httpClient.get(try url(path, queryItems))
         return response.products
     }
 
     public func fetchProduct(id: ProductID) async throws -> ProductDTO {
-        try await httpClient.get(baseURL.appendingPathComponent("products/\(id.rawValue)"))
+        try await httpClient.get(try url("products/\(id.rawValue)", []))
     }
 
     public func fetchCategories() async throws -> [ProductCategoryDTO] {
-        try await httpClient.get(baseURL.appendingPathComponent("products/categories"))
+        try await httpClient.get(try url("products/categories", []))
+    }
+
+    private func url(_ path: String, _ queryItems: [URLQueryItem]) throws -> URL {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "dummyjson.com"
+        components.path = "/" + path
+        if !queryItems.isEmpty {
+            components.queryItems = queryItems
+        }
+        guard let url = components.url else { throw URLError(.badURL) }
+        return url
     }
 }

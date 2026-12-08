@@ -242,13 +242,13 @@ You can find the full vocabulary of the application when you read the domain alo
 
 | Component | Use cases |
 | --- | --- |
-| `Session` | `LoginUseCase`, `CreateAccountUseCase`, `LogoutUseCase`, `GetSessionUseCase`, `ObserveSessionUseCase` |
+| `Session` | `LoginUseCase`, `CreateAccountUseCase`, `LogoutUseCase`, `CheckSessionUseCase`, `ObserveSessionUseCase` |
 | `Product` | `BrowseCatalogUseCase`, `ViewProductUseCase`, `LookUpProductsUseCase`, `BrowseCategoriesUseCase` |
-| `SearchHistory` | `GetSearchHistoryUseCase`, `RecordSearchUseCase`, `ClearSearchHistoryUseCase` |
+| `SearchHistory` | `ViewSearchHistoryUseCase`, `RecordSearchUseCase`, `ClearSearchHistoryUseCase` |
 | `Wishlist` | `ObserveWishlistUseCase`, `ObserveProductIsWishlistedUseCase`, `SetProductIsWishlistedUseCase` |
 | `Bag` | `ObserveBagUseCase`, `SetBagItemUseCase`, `CheckBagUseCase` |
 | `Order` | `PlaceOrderUseCase`, `ObserveOrdersUseCase` |
-| `StockAlert` | `ObserveStockAlertsUseCase`, `ObserveProductHasStockAlertUseCase`, `SetProductStockAlertUseCase`, `GetStockAlertProductsUseCase` |
+| `StockAlert` | `ObserveStockAlertsUseCase`, `ObserveProductHasStockAlertUseCase`, `SetProductStockAlertUseCase`, `ViewStockAlertProductsUseCase` |
 
 Each name states something that a shopper wants to do. That is the test that a use case name must satisfy. `LookUpProductsUseCase` describes how the application fills in the items on a list that the shopper already has. `getProductsByIds` would describe only the query that it uses. If you name the use case layer after the methods of the repository, the layer that must list the intentions of the application lists its data access instead.
 
@@ -260,26 +260,22 @@ The domain of `Wishlist` depends on the domain of `Session`, and that dependency
 ```swift
 public struct DefaultSetProductIsWishlistedUseCase: SetProductIsWishlistedUseCase {
     private let repository: WishlistRepository
-    private let getSession: GetSessionUseCase
+    private let checkSession: CheckSessionUseCase
 
     @MainActor
     public func callAsFunction(
         productId: ProductID,
         isWishlisted: Bool
     ) async -> Result<Void, WishlistError> {
-        guard getSession().isLoggedIn else { return .failure(.unauthenticated) }
+        guard checkSession().isLoggedIn else { return .failure(.unauthenticated) }
 
         let wishlist = repository.wishlist
         let updated = isWishlisted
             ? wishlist.adding(WishlistItem(productId: productId))
             : wishlist.removing(productId: productId)
 
-        do {
-            try repository.save(updated)
-            return .success(())
-        } catch {
-            return .failure(.unavailable)
-        }
+        repository.save(updated)
+        return .success(())
     }
 }
 ```
@@ -422,13 +418,16 @@ That task waits on a clock that the store receives, and not on the clock of the 
 public init(vault: SessionVault, clock: any Clock<Duration>) { ... }
 
 expiryTask = Task { [weak self, clock] in
-    try? await clock.sleep(for: .seconds(interval))
-    guard !Task.isCancelled else { return }
+    do {
+        try await clock.sleep(for: .seconds(interval))
+    } catch {
+        return
+    }
     self?.clear()
 }
 ```
 
-This is the rule for each delay in the product: the retry of a write that failed, the pause before a search suggests, the time a snackbar stays, the splash screen. Each one takes `any Clock<Duration>` through its initialiser, and the only `ContinuousClock()` is in `DataAssembler`. A test gives a `TestClock` and moves it, thus a week of sign-in passes in one line and no test waits for time. See [docs/testing.md](testing.md).
+This is the rule for each delay in the product: the pause before a search suggests, the time a snackbar stays, the splash screen. Each one takes `any Clock<Duration>` through its initialiser, and the only `ContinuousClock()` is in `DataAssembler`. A test gives a `TestClock` and moves it, thus a week of sign-in passes in one line and no test waits for time. See [docs/testing.md](testing.md).
 
 ### Storage for each shopper
 
@@ -481,7 +480,7 @@ Each repository holds the present value in memory, in a `MainBroadcast`, and eac
 
 No store is `async`. `UserDefaults` answers from memory and the system writes it to disk later, thus a repository has nothing to wait for. This is important for correctness and not only for speed. A use case reads a list, changes it and saves it. If the save suspended, a second change could start from the same old list, and one of the two would be lost. The wishlist, the stock alerts and the settings write and then send in one synchronous step, thus that cannot occur.
 
-The store can still refuse. `setItems` throws, the repository does not send a value that the store did not keep, and the use case gives `.unavailable` to the shopper. The bag and the orders differ in one point: they send first and write after, and they try a refused write again after a delay on the injected clock, because a bag must not wait for anything.
+No store can refuse, and thus no store throws. `UserDefaults` takes what it is given, and the only thing that can fail is the encoding of a value the application made itself; the adapter records that as a fault in the log. For this reason `WishlistError` and `SettingsError` have no case for a change that was not kept, no screen has a message for one, and no repository tries a write again. A failure that cannot occur has no branch.
 
 ### DTOs
 
@@ -714,19 +713,12 @@ case .failure(.unauthenticated):
     guard await authPresenter.show(prompt(isWishlisted), on: context.screen) else { return }
     await apply(isWishlisted: isWishlisted, in: context)   // authenticated now — resume what they asked for
 
-case .failure(.unavailable):
-    show(Snackbar(
-        title: isWishlisted ? "Didn't Save" : "Didn't Change",
-        message: "That didn't stick. Try again?",
-        icon: "heart.slash",
-        action: .retry { [weak self] in self?.answer(isWishlisted: isWishlisted, in: context) }
-    ), in: context)
 }
 ```
 
-`WishlistError` has two cases and no more: the shopper is not signed in, or the application could not keep the change. A disk that refused to write, a request that did not arrive and a payload that the application cannot read all become `.unavailable`. To a shopper these are one fact — the wishlist did not change — and no part of the domain would act differently on the difference. To separate them here would move the vocabulary of the transport inward.
+`WishlistError` has one case and no more: the shopper is not signed in. There is no case for a change that the application could not keep, because memory and `UserDefaults` do not refuse a change.
 
-The switch is exhaustive, which is the purpose. There is no `default:` arm to hide a failure that nobody examined. If a third case is added, the build stops at each screen that must decide what to say about it.
+The switch is exhaustive, which is the purpose. There is no `default:` arm to hide a failure that nobody examined. If a second case is added, the build stops at each screen that must decide what to say about it.
 
 **No part of this path is `@discardableResult`.** An operation that can fail for a reason that the shopper must know about must not be easy to ignore: a caller that drops the answer leaves a shopper believing a change happened when it did not.
 
@@ -875,7 +867,7 @@ public struct SessionDI {
     public let loginUseCase: LoginUseCase
     public let createAccountUseCase: CreateAccountUseCase
     public let logoutUseCase: LogoutUseCase
-    public let getSessionUseCase: GetSessionUseCase
+    public let checkSessionUseCase: CheckSessionUseCase
     public let observeSessionUseCase: ObserveSessionUseCase
 
     @MainActor
@@ -902,7 +894,7 @@ final class MainViewModel {
         guard phase == .splash else { return }
         try? await clock.sleep(for: splashDuration)
         guard phase == .splash else { return }
-        if getSession().isLoggedIn { enterTheShop() } else { phase = .welcome }
+        if checkSession().isLoggedIn { enterTheShop() } else { phase = .welcome }
     }
 
     func continueAsGuest() { phase = .main }
@@ -1065,7 +1057,7 @@ Every verb belongs to the user: `choose`, `theShopNowSells`, `looks`. The name o
 
 No acceptance test names a repository, a store, a DTO or a `Default*UseCase`. You can rearrange the feature below these tests, and they continue to assert the same behaviour. That is the purpose of a testing API.
 
-**The suites replace only what the application cannot own.** The `User` of the bag suite wires the real `BagDI` over an in-memory `BagStore`, because `UserDefaults` belongs to Apple: a real repository over a fake of the one protocol the application owns. A test that starts from what an older build kept gives the driver that JSON, and the driver reads it through the real `StoredBag` and the real DTOs. The `User` of the product suite fakes the catalog at the `HTTPClient` boundary. Thus the real client, the real decoding, the real repository and the real use cases all operate. The `User` of the session suite uses the same `FakeAuthClient` that the application contains, over an in-memory `UserStore` and an in-memory `SessionVault`, because `UserDefaults` and the Keychain belong to Apple. In the other suites only the session is a stub, because each other component reads the session but never owns it. Each driver that has a delay to wait for holds a `TestClock` and moves it.
+**The suites replace only what the application cannot own.** The `User` of the bag suite wires the real `BagDI` over an in-memory `BagStore`, because `UserDefaults` belongs to Apple: a real repository over a fake of the one protocol the application owns. A test that starts from what an older build kept gives the driver that JSON, and the driver reads it through the real `StoredBag` and the real DTOs. The `User` of the product suite fakes the catalog at the `HTTPClient` boundary. Thus the real client, the real decoding, the real repository and the real use cases all operate. The `User` of the session suite uses the same `FakeAuthClient` that the application contains, over an in-memory `UserStore` and an in-memory `SessionVault`, because `UserDefaults` and the Keychain belong to Apple. In the other suites only the session is a stub, because each other component reads the session but never owns it. A driver that has a delay to wait for holds a `TestClock` and moves it.
 
 That is not a preference of style. A bag saved by an older build also holds a list of changes that this build no longer keeps. If that list made the kept bag unreadable, the shopper would lose the full bag, and only a suite that goes through real JSON catches it.
 

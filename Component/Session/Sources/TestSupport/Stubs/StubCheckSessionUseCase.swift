@@ -2,7 +2,7 @@ public import Broadcast
 public import Session
 
 @MainActor
-public final class StubGetSessionUseCase: GetSessionUseCase {
+public final class StubCheckSessionUseCase: CheckSessionUseCase {
     public let sessions: MainBroadcast<Session>
 
     public init(_ session: Session = .guest) {

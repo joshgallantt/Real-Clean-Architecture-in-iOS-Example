@@ -7,7 +7,7 @@ public import Tracking
 public final class AccountScreenViewModel {
     private(set) var session: Session = .guest
 
-    private let getSession: GetSessionUseCase
+    private let checkSession: CheckSessionUseCase
     private let observeSession: ObserveSessionUseCase
     private let logoutUseCase: LogoutUseCase
     private let navigation: any AccountNavigation
@@ -19,14 +19,14 @@ public final class AccountScreenViewModel {
     var currentUser: User? { session.user }
 
     public init(
-        getSession: GetSessionUseCase,
+        checkSession: CheckSessionUseCase,
         observeSession: ObserveSessionUseCase,
         logoutUseCase: LogoutUseCase,
         navigation: any AccountNavigation,
         trackScreenView: TrackScreenViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase
     ) {
-        self.getSession = getSession
+        self.checkSession = checkSession
         self.observeSession = observeSession
         self.logoutUseCase = logoutUseCase
         self.navigation = navigation
@@ -41,7 +41,7 @@ public final class AccountScreenViewModel {
     }
 
     func onAppear() {
-        session = getSession()
+        session = checkSession()
 
         guard following.isEmpty else { return }
         let sessions = observeSession()
@@ -60,17 +60,17 @@ public final class AccountScreenViewModel {
         guard !isLoggingOut else { return }
         isLoggingOut = true
         defer { isLoggingOut = false }
-        trackElementInteraction(AccountTrackingPlan.logOut, in: context)
+        trackElementInteraction(AccountTrackingPlan.logOut, about: [], in: context)
         await logoutUseCase()
     }
 
     func didTapOrders(in context: TrackingContext) {
-        trackElementInteraction(AccountTrackingPlan.orders, in: context)
+        trackElementInteraction(AccountTrackingPlan.orders, about: [], in: context)
         navigation.openOrderHistory(from: context.screen)
     }
 
     func didTapSettings(in context: TrackingContext) {
-        trackElementInteraction(AccountTrackingPlan.settings, in: context)
+        trackElementInteraction(AccountTrackingPlan.settings, about: [], in: context)
         navigation.openSettings()
     }
 }

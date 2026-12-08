@@ -60,20 +60,20 @@ public final class StockAlertButtonViewModel {
     func didTap(in context: TrackingContext) {
         guard !isAnswering else { return }
         let isOn = !isWaiting
-        trackElementInteraction(ProductActionsTrackingPlan.stockAlert(isOn: isOn), about: item, in: context)
+        trackElementInteraction(ProductActionsTrackingPlan.stockAlert(isOn: isOn), about: [item], in: context)
         answer(isOn: isOn, in: context)
     }
 
     func didTapRemove(in context: TrackingContext) {
         guard !isAnswering else { return }
-        trackElementInteraction(ProductActionsTrackingPlan.removeStockAlert, about: item, in: context)
+        trackElementInteraction(ProductActionsTrackingPlan.removeStockAlert, about: [item], in: context)
         answer(isOn: false, in: context)
     }
 
     private var item: TrackedItem { TrackedProduct.item(product) }
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
-        trackElementView(snackbar.trackingName, about: item, in: context)
+        trackElementView(snackbar.trackingName, about: [item], in: context)
         snackbarPresenter.show(snackbar)
     }
 
@@ -94,14 +94,6 @@ public final class StockAlertButtonViewModel {
         case .failure(.unauthenticated):
             guard await authPresenter.show(prompt(isOn), on: context.screen) else { return }
             await apply(isOn: isOn, in: context)
-
-        case .failure(.unavailable):
-            show(Snackbar(
-                title: isOn ? "Couldn't Set a Reminder" : "Couldn't Change That",
-                message: "That didn't stick. Try again?",
-                icon: "bell.slash",
-                action: .retry { [weak self] in self?.answer(isOn: isOn, in: context) }
-            ), in: context)
         }
     }
 

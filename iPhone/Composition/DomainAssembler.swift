@@ -45,39 +45,35 @@ struct DomainAssembler {
 
         searchHistory = SearchHistoryDI(
             store: data.searchHistoryStore,
-            getSession: session.getSessionUseCase
+            checkSession: session.checkSessionUseCase
         )
         wishlist = WishlistDI(
-            getSession: session.getSessionUseCase,
+            checkSession: session.checkSessionUseCase,
             observeSession: session.observeSessionUseCase,
             store: data.wishlistStore
         )
         bag = BagDI(
-            getSession: session.getSessionUseCase,
+            checkSession: session.checkSessionUseCase,
             observeSession: session.observeSessionUseCase,
             lookUpProducts: catalog.lookUpProducts,
-            store: data.bagStore,
-            retryWritesAfter: data.retryWritesAfter,
-            clock: data.clock
+            store: data.bagStore
         )
         settings = SettingsDI(
-            getSession: session.getSessionUseCase,
+            checkSession: session.checkSessionUseCase,
             observeSession: session.observeSessionUseCase,
             store: data.settingsStore
         )
         stockAlerts = StockAlertDI(
-            getSession: session.getSessionUseCase,
+            checkSession: session.checkSessionUseCase,
             observeSession: session.observeSessionUseCase,
             lookUpProducts: catalog.lookUpProducts,
             store: data.stockAlertStore
         )
         orders = OrderDI(
-            getSession: session.getSessionUseCase,
+            checkSession: session.checkSessionUseCase,
             observeSession: session.observeSessionUseCase,
             store: data.orderStore,
-            payment: data.paymentClient,
-            retryWritesAfter: data.retryWritesAfter,
-            clock: data.clock
+            payment: data.paymentClient
         )
     }
 }

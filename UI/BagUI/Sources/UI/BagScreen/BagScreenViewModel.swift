@@ -95,12 +95,12 @@ public final class BagScreenViewModel {
 
     func didSee(_ row: BagRow, in context: TrackingContext) {
         guard let product = row.product, let line = line(row.id) else { return }
-        trackElementView(BagTrackingPlan.line, about: item(line, product: product, quantity: line.quantity), in: context)
+        trackElementView(BagTrackingPlan.line, about: [item(line, product: product, quantity: line.quantity)], in: context)
     }
 
     func didSee(_ row: BagChangeRow, in context: TrackingContext) {
         guard let product = row.product else { return }
-        trackElementView(BagTrackingPlan.changeLine, about: TrackedProduct.item(product), in: context)
+        trackElementView(BagTrackingPlan.changeLine, about: [TrackedProduct.item(product)], in: context)
     }
 
     private func reportBagViewedIfDue() {
@@ -111,10 +111,10 @@ public final class BagScreenViewModel {
 
     private func tapped(_ element: String, on line: BagItem, quantity: Int, in context: TrackingContext) {
         guard let product = catalog[line.productId] else {
-            trackElementInteraction(element, in: context)
+            trackElementInteraction(element, about: [], in: context)
             return
         }
-        trackElementInteraction(element, about: item(line, product: product, quantity: quantity), in: context)
+        trackElementInteraction(element, about: [item(line, product: product, quantity: quantity)], in: context)
     }
 
     private func reportQuantityChange(of line: BagItem, to quantity: Int, in context: TrackingContext) {
@@ -195,19 +195,19 @@ public final class BagScreenViewModel {
     func didTapRow(_ row: BagRow, in context: TrackingContext) {
         guard let product = catalog[row.id] else { return }
         if let line = line(row.id) {
-            trackElementInteraction(BagTrackingPlan.line, about: item(line, product: product, quantity: line.quantity), in: context)
+            trackElementInteraction(BagTrackingPlan.line, about: [item(line, product: product, quantity: line.quantity)], in: context)
         }
         navigation.openProductDetails(product: product)
     }
 
     func didTapRow(_ row: BagChangeRow, in context: TrackingContext) {
         guard let product = row.product else { return }
-        trackElementInteraction(BagTrackingPlan.changeLine, about: TrackedProduct.item(product), in: context)
+        trackElementInteraction(BagTrackingPlan.changeLine, about: [TrackedProduct.item(product)], in: context)
         navigation.openProductDetails(product: product)
     }
 
     func didRemoveEverything(in context: TrackingContext) {
-        trackElementInteraction(BagTrackingPlan.removeAll, in: context)
+        trackElementInteraction(BagTrackingPlan.removeAll, about: [], in: context)
         report(.productRemoved, about: bag.items, in: context)
         for item in bag.items {
             set(item.withQuantity(0))

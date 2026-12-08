@@ -15,6 +15,6 @@ public protocol SetProductStockAlertUseCase: Sendable {
     func callAsFunction(productId: ProductID, isOn: Bool) async -> Result<Void, StockAlertError>
 }
 
-public protocol GetStockAlertProductsUseCase: Sendable {
-    func callAsFunction() async -> Result<[Product], StockAlertError>
+public protocol ViewStockAlertProductsUseCase: Sendable {
+    func callAsFunction() async -> Result<[Product], ProductError>
 }

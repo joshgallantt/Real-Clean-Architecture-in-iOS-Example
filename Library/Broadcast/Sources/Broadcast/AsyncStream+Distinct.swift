@@ -1,18 +1,4 @@
 extension AsyncStream where Element: Sendable {
-    public func mapped<Mapped: Sendable>(
-        _ transform: @escaping @Sendable (Element) -> Mapped
-    ) -> AsyncStream<Mapped> {
-        let (stream, continuation) = AsyncStream<Mapped>.makeStream()
-        let pump = Task {
-            for await element in self {
-                continuation.yield(transform(element))
-            }
-            continuation.finish()
-        }
-        continuation.onTermination = { _ in pump.cancel() }
-        return stream
-    }
-
     public func distinct<Part: Equatable & Sendable>(
         _ part: @escaping @Sendable (Element) -> Part
     ) -> AsyncStream<Part> {

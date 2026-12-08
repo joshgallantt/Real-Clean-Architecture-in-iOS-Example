@@ -18,7 +18,11 @@ public struct UserDefaultsBagStore: BagStore {
         }
     }
 
-    public func setBag(_ bag: Bag, for session: Session) throws {
-        UserDefaults.standard.set(try StoredBag(bag: bag).data(), forKey: BagKey(for: session).name)
+    public func setBag(_ bag: Bag, for session: Session) {
+        do {
+            UserDefaults.standard.set(try StoredBag(bag: bag).data(), forKey: BagKey(for: session).name)
+        } catch {
+            log.fault("The bag could not be kept on this device: \(String(describing: error), privacy: .public)")
+        }
     }
 }

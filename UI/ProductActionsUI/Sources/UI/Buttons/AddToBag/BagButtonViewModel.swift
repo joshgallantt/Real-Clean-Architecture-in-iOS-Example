@@ -60,7 +60,7 @@ public final class BagButtonViewModel {
 
     func didTap(in context: TrackingContext) {
         guard product.availability.isAvailable else { return }
-        trackElementInteraction(ProductActionsTrackingPlan.addToBag, about: item, in: context)
+        trackElementInteraction(ProductActionsTrackingPlan.addToBag, about: [item], in: context)
         addToBag(in: context)
     }
 
@@ -83,11 +83,11 @@ public final class BagButtonViewModel {
             message: "It'll be there when you're ready.",
             icon: "bag.fill",
             action: .view { [navigation, trackElementInteraction] in
-                trackElementInteraction(ProductActionsTrackingPlan.viewBag, in: context)
+                trackElementInteraction(ProductActionsTrackingPlan.viewBag, about: [], in: context)
                 navigation.switchToBagTab()
             }
         )
-        trackElementView(snackbar.trackingName, about: item, in: context)
+        trackElementView(snackbar.trackingName, about: [item], in: context)
         snackbarPresenter.show(snackbar)
     }
 

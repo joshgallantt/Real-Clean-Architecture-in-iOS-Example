@@ -16,12 +16,12 @@ struct SearchingViewModelTests {
     private let pause: Duration = .milliseconds(300)
 
     private func makeViewModel(
-        getSearchHistory: StubGetSearchHistoryUseCase = StubGetSearchHistoryUseCase(),
+        viewSearchHistory: StubViewSearchHistoryUseCase = StubViewSearchHistoryUseCase(),
         clearSearchHistory: SpyClearSearchHistoryUseCase = SpyClearSearchHistoryUseCase(),
         browseCatalog: SpyBrowseCatalogUseCase = SpyBrowseCatalogUseCase()
     ) -> SearchingViewModel {
         SearchingViewModel(
-            getSearchHistory: getSearchHistory,
+            viewSearchHistory: viewSearchHistory,
             clearSearchHistory: clearSearchHistory,
             browseCatalog: browseCatalog,
             trackElementView: SpyTrackElementViewUseCase(),
@@ -32,9 +32,9 @@ struct SearchingViewModelTests {
 
     @Test("Appearing shows whatever history is already there")
     func appearingShowsHistory() async {
-        let getSearchHistory = StubGetSearchHistoryUseCase()
-        getSearchHistory.history = SearchHistory(terms: [SearchTerm("lipstick")!])
-        let viewModel = makeViewModel(getSearchHistory: getSearchHistory)
+        let viewSearchHistory = StubViewSearchHistoryUseCase()
+        viewSearchHistory.history = SearchHistory(terms: [SearchTerm("lipstick")!])
+        let viewModel = makeViewModel(viewSearchHistory: viewSearchHistory)
 
         await viewModel.onAppear()
 
@@ -86,12 +86,12 @@ struct SearchingViewModelTests {
 
     @Test("Clearing history empties it, both what is stored and what is shown")
     func clearingHistoryEmptiesIt() {
-        let getSearchHistory = StubGetSearchHistoryUseCase()
-        getSearchHistory.history = SearchHistory(terms: [SearchTerm("lipstick")!])
+        let viewSearchHistory = StubViewSearchHistoryUseCase()
+        viewSearchHistory.history = SearchHistory(terms: [SearchTerm("lipstick")!])
         let clearSearchHistory = SpyClearSearchHistoryUseCase()
-        let viewModel = makeViewModel(getSearchHistory: getSearchHistory, clearSearchHistory: clearSearchHistory)
+        let viewModel = makeViewModel(viewSearchHistory: viewSearchHistory, clearSearchHistory: clearSearchHistory)
 
-        getSearchHistory.history = SearchHistory()
+        viewSearchHistory.history = SearchHistory()
         viewModel.clearHistory(in: TrackingContext.screen(SearchTrackingPlan.screen))
 
         #expect(clearSearchHistory.callCount == 1)

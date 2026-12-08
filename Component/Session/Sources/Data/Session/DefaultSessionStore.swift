@@ -10,13 +10,15 @@ public final class DefaultSessionStore: SessionStore {
     private let sessions: MainBroadcast<Session>
     private let vault: SessionVault
     private let clock: any Clock<Duration>
-    private let log = Logger(subsystem: "Session", category: "Store")
+    private let log: Logger
 
     public init(vault: SessionVault, clock: any Clock<Duration>) {
+        let log = Logger(subsystem: "Session", category: "Store")
         self.vault = vault
         self.clock = clock
+        self.log = log
 
-        if let restored = Self.loadSnapshot(from: vault), !restored.token.isExpired {
+        if let restored = Self.loadSnapshot(from: vault, log: log), !restored.token.isExpired {
             self.authToken = restored.token
             self.sessions = MainBroadcast(.authenticated(restored.user))
         } else {
@@ -70,11 +72,13 @@ public final class DefaultSessionStore: SessionStore {
         }
     }
 
-    private static func loadSnapshot(from vault: SessionVault) -> (user: User, token: AuthToken)? {
-        guard
-            let data = vault.read(),
-            let snapshot = try? JSONDecoder().decode(SessionSnapshotDTO.self, from: data)
-        else {
+    private static func loadSnapshot(from vault: SessionVault, log: Logger) -> (user: User, token: AuthToken)? {
+        guard let data = vault.read() else { return nil }
+        let snapshot: SessionSnapshotDTO
+        do {
+            snapshot = try JSONDecoder().decode(SessionSnapshotDTO.self, from: data)
+        } catch {
+            log.fault("The session on this device could not be read: \(String(describing: error), privacy: .public)")
             return nil
         }
         let user = User(
@@ -94,8 +98,11 @@ public final class DefaultSessionStore: SessionStore {
             return
         }
         expiryTask = Task { [weak self, clock] in
-            try? await clock.sleep(for: .seconds(interval))
-            guard !Task.isCancelled else { return }
+            do {
+                try await clock.sleep(for: .seconds(interval))
+            } catch {
+                return
+            }
             self?.clear()
         }
     }

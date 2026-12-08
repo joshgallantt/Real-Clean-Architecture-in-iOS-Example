@@ -19,7 +19,7 @@ func theWelcomeScreenOffersBothWaysIn() {
                 sheetPresenting: SpySheetPresenting(),
                 loginUseCase: SpyLoginUseCase(),
                 createAccountUseCase: SpyCreateAccountUseCase(),
-                getSession: StubGetSessionUseCase(.guest),
+                checkSession: StubCheckSessionUseCase(.guest),
                 trackElementView: SpyTrackElementViewUseCase(),
                 trackElementInteraction: SpyTrackElementInteractionUseCase(),
                 trackEvent: SpyTrackEventUseCase(),

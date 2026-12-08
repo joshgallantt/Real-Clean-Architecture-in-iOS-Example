@@ -2,24 +2,20 @@ public import Session
 
 public struct DefaultSetSettingUseCase: SetSettingUseCase {
     private let repository: SettingsRepository
-    private let getSession: GetSessionUseCase
+    private let checkSession: CheckSessionUseCase
 
-    public init(repository: SettingsRepository, getSession: GetSessionUseCase) {
+    public init(repository: SettingsRepository, checkSession: CheckSessionUseCase) {
         self.repository = repository
-        self.getSession = getSession
+        self.checkSession = checkSession
     }
 
     @MainActor
     public func callAsFunction(_ key: SettingKey, isOn: Bool) async -> Result<Void, SettingsError> {
-        guard SettingKey.offered(signedIn: getSession().isLoggedIn).contains(key) else {
+        guard SettingKey.offered(signedIn: checkSession().isLoggedIn).contains(key) else {
             return .failure(.unauthenticated)
         }
 
-        do {
-            try repository.save(repository.settings.setting(key, to: isOn))
-            return .success(())
-        } catch {
-            return .failure(.unavailable)
-        }
+        repository.save(repository.settings.setting(key, to: isOn))
+        return .success(())
     }
 }

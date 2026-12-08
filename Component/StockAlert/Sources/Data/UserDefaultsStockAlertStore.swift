@@ -18,8 +18,12 @@ public struct UserDefaultsStockAlertStore: StockAlertStore {
         }
     }
 
-    public func setItems(_ items: [StockAlert], for owner: UserID?) throws {
+    public func setItems(_ items: [StockAlert], for owner: UserID?) {
         guard let owner else { return }
-        UserDefaults.standard.set(try StoredStockAlerts(items: items).data(), forKey: StockAlertKey(for: owner).name)
+        do {
+            UserDefaults.standard.set(try StoredStockAlerts(items: items).data(), forKey: StockAlertKey(for: owner).name)
+        } catch {
+            log.fault("The stock alerts could not be kept on this device: \(String(describing: error), privacy: .public)")
+        }
     }
 }

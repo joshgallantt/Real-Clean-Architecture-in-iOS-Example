@@ -63,7 +63,7 @@ struct PresentationAssembler {
         let auth = AuthUIDI(
             loginUseCase: session.loginUseCase,
             createAccountUseCase: session.createAccountUseCase,
-            getSessionUseCase: session.getSessionUseCase,
+            checkSessionUseCase: session.checkSessionUseCase,
             sheetPresenting: sheet.presenter,
             trackScreenView: tracking.trackScreenViewUseCase,
             trackElementView: tracking.trackElementViewUseCase,
@@ -123,7 +123,7 @@ struct PresentationAssembler {
 
         let stockAlert = StockAlertUIDI(
             navigation: navigator,
-            getStockAlertProducts: domain.stockAlerts.getStockAlertProductsUseCase,
+            viewStockAlertProducts: domain.stockAlerts.viewStockAlertProductsUseCase,
             observeStockAlerts: domain.stockAlerts.observeStockAlertsUseCase,
             setProductStockAlert: domain.stockAlerts.setProductStockAlertUseCase,
             snackbarPresenter: snackbar.presenter,
@@ -170,7 +170,7 @@ struct PresentationAssembler {
             navigation: navigator,
             browseCatalog: catalog.browseCatalog,
             browseCategories: catalog.browseCategories,
-            getSearchHistory: domain.searchHistory.getSearchHistoryUseCase,
+            viewSearchHistory: domain.searchHistory.viewSearchHistoryUseCase,
             recordSearch: domain.searchHistory.recordSearchUseCase,
             clearSearchHistory: domain.searchHistory.clearSearchHistoryUseCase,
             snackbarPresenter: snackbar.presenter,
@@ -193,7 +193,7 @@ struct PresentationAssembler {
         self.settings = settings
 
         let account = AccountUIDI(
-            getSession: session.getSessionUseCase,
+            checkSession: session.checkSessionUseCase,
             observeSession: session.observeSessionUseCase,
             logoutUseCase: session.logoutUseCase,
             authUIDI: auth,

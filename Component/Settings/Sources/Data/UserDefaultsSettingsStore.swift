@@ -18,7 +18,11 @@ public struct UserDefaultsSettingsStore: SettingsStore {
         }
     }
 
-    public func setSettings(_ settings: Settings, for session: Session) throws {
-        UserDefaults.standard.set(try StoredSettings(settings: settings).data(), forKey: SettingsKey(for: session).name)
+    public func setSettings(_ settings: Settings, for session: Session) {
+        do {
+            UserDefaults.standard.set(try StoredSettings(settings: settings).data(), forKey: SettingsKey(for: session).name)
+        } catch {
+            log.fault("The settings could not be kept on this device: \(String(describing: error), privacy: .public)")
+        }
     }
 }

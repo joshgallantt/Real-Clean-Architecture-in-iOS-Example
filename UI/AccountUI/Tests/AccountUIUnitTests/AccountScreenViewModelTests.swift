@@ -12,7 +12,7 @@ import Session
 @Suite("Account screen")
 struct AccountScreenViewModelTests {
     private func makeViewModel(
-        getSession: StubGetSessionUseCase = StubGetSessionUseCase(),
+        checkSession: StubCheckSessionUseCase = StubCheckSessionUseCase(),
         observeSession: SpyObserveSessionUseCase = SpyObserveSessionUseCase(),
         logoutUseCase: SpyLogoutUseCase = SpyLogoutUseCase(),
         navigation: SpyAccountNavigation = SpyAccountNavigation(),
@@ -20,7 +20,7 @@ struct AccountScreenViewModelTests {
         trackElementInteraction: SpyTrackElementInteractionUseCase = SpyTrackElementInteractionUseCase()
     ) -> AccountScreenViewModel {
         AccountScreenViewModel(
-            getSession: getSession,
+            checkSession: checkSession,
             observeSession: observeSession,
             logoutUseCase: logoutUseCase,
             navigation: navigation,
@@ -31,10 +31,10 @@ struct AccountScreenViewModelTests {
 
     @Test("Appearing reads who is currently signed in")
     func loadsTheCurrentSession() {
-        let getSession = StubGetSessionUseCase()
-        getSession.session = .authenticated(.fixture())
+        let checkSession = StubCheckSessionUseCase()
+        checkSession.session = .authenticated(.fixture())
         let viewModel = makeViewModel(
-            getSession: getSession,
+            checkSession: checkSession,
             observeSession: SpyObserveSessionUseCase(initial: .authenticated(.fixture()))
         )
 
@@ -90,7 +90,7 @@ struct AccountScreenViewModelTests {
     func ignoresASecondLogOutTap() async {
         let logoutUseCase = SpyLogoutUseCaseThatWaits()
         let viewModel = AccountScreenViewModel(
-            getSession: StubGetSessionUseCase(),
+            checkSession: StubCheckSessionUseCase(),
             observeSession: SpyObserveSessionUseCase(),
             logoutUseCase: logoutUseCase,
             navigation: SpyAccountNavigation(),
@@ -111,7 +111,7 @@ struct AccountScreenViewModelTests {
     func logsOutAgainOnceAnswered() async {
         let logoutUseCase = SpyLogoutUseCaseThatWaits()
         let viewModel = AccountScreenViewModel(
-            getSession: StubGetSessionUseCase(),
+            checkSession: StubCheckSessionUseCase(),
             observeSession: SpyObserveSessionUseCase(),
             logoutUseCase: logoutUseCase,
             navigation: SpyAccountNavigation(),

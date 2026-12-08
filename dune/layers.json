@@ -1,8 +1,3 @@
 {
-  "known": [
-    "Component/Tracking/Sources/Domain/UseCases/Impl/DefaultTrackElementInteractionUseCase.swift: `DefaultTrackElementInteractionUseCase` has 2 functions named `callAsFunction`. Two ways to ask are two use cases: keep one here and give the other a use case of its own.",
-    "Component/Tracking/Sources/Domain/UseCases/Impl/DefaultTrackElementViewUseCase.swift: `DefaultTrackElementViewUseCase` has 2 functions named `callAsFunction`. Two ways to ask are two use cases: keep one here and give the other a use case of its own.",
-    "Component/Tracking/Sources/Domain/UseCases/TrackingUseCases.swift: `TrackElementInteractionUseCase` has 2 functions named `callAsFunction`. Two ways to ask are two use cases: keep one here and give the other a use case of its own.",
-    "Component/Tracking/Sources/Domain/UseCases/TrackingUseCases.swift: `TrackElementViewUseCase` has 2 functions named `callAsFunction`. Two ways to ask are two use cases: keep one here and give the other a use case of its own."
-  ]
+  "known": []
 }

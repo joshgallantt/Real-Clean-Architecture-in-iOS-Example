@@ -2,7 +2,7 @@ import Product
 public import SearchHistory
 
 @MainActor
-public final class StubGetSearchHistoryUseCase: GetSearchHistoryUseCase {
+public final class StubViewSearchHistoryUseCase: ViewSearchHistoryUseCase {
     public init() {}
 
     public var history = SearchHistory()

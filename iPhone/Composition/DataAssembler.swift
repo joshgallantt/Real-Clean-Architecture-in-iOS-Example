@@ -23,8 +23,6 @@ struct DataAssembler {
 
     let paymentClient: PaymentService
 
-    let retryWritesAfter: [Duration]
-
     let firebaseClient: FirebaseClient
     let mParticleClient: MParticleClient
     let trackingLogger: LoggerClient
@@ -47,7 +45,6 @@ struct DataAssembler {
         stockAlertStore = UserDefaultsStockAlertStore()
         orderStore = UserDefaultsOrderStore()
         paymentClient = FakePaymentService()
-        retryWritesAfter = [.milliseconds(200), .seconds(1)]
         firebaseClient = NoOpFirebaseClient()
         mParticleClient = NoOpMParticleClient()
         trackingLogger = OSLogLoggerClient(subsystem: Self.trackingSubsystem, category: "Tracking")

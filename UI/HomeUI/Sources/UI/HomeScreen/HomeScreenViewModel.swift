@@ -42,7 +42,7 @@ public final class HomeScreenViewModel {
 
     func didTapRetry(in context: TrackingContext) {
         guard !isDrawing else { return }
-        trackElementInteraction(HomeTrackingPlan.retry, in: context)
+        trackElementInteraction(HomeTrackingPlan.retry, about: [], in: context)
         inFlight = Task { await load() }
     }
 
@@ -69,7 +69,7 @@ public final class HomeScreenViewModel {
     }
 
     func didTapViewAll(for carousel: HomeCarousel, in context: TrackingContext) {
-        trackElementInteraction(HomeTrackingPlan.viewAll, about: HomeTrackingPlan.item(carousel.category), in: context)
+        trackElementInteraction(HomeTrackingPlan.viewAll, about: [HomeTrackingPlan.item(carousel.category)], in: context)
         navigation.openCatalog(filter: .category(carousel.category))
     }
 }

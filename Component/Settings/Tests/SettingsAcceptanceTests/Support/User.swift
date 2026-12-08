@@ -13,28 +13,20 @@ final class User {
     private let store: InMemorySettingsStore
 
     convenience init() {
-        self.init(keepingIn: InMemorySettingsStore(on: .thatKeepsWhatItIsGiven), session: .guest)
+        self.init(keepingIn: InMemorySettingsStore(), session: .guest)
     }
 
     convenience init(signedInAs userId: Int) {
         self.init(
-            keepingIn: InMemorySettingsStore(on: .thatKeepsWhatItIsGiven),
+            keepingIn: InMemorySettingsStore(),
             session: Self.session(forUserId: userId)
         )
     }
 
-    convenience init(on device: Device) {
-        self.init(keepingIn: InMemorySettingsStore(on: device), session: .guest)
-    }
-
-    convenience init(on device: Device, signedInAs userId: Int) {
-        self.init(keepingIn: InMemorySettingsStore(on: device), session: Self.session(forUserId: userId))
-    }
-
     convenience init(keptByAnOlderBuild json: String, signedInAs userId: Int) throws {
-        let store = InMemorySettingsStore(on: .thatKeepsWhatItIsGiven)
+        let store = InMemorySettingsStore()
         let session = Self.session(forUserId: userId)
-        try store.setSettings(try StoredSettings(data: Data(json.utf8)).settings, for: session)
+        store.setSettings(try StoredSettings(data: Data(json.utf8)).settings, for: session)
         self.init(keepingIn: store, session: session)
     }
 
@@ -42,7 +34,7 @@ final class User {
         self.sessions = MainBroadcast(session)
         self.store = store
         self.di = SettingsDI(
-            getSession: StubGetSessionUseCase(sessions: sessions),
+            checkSession: StubCheckSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             store: store
         )

@@ -12,7 +12,7 @@ public struct SearchUIDI {
     private let navigation: SearchNavigation
     private let browseCatalog: BrowseCatalogUseCase
     private let browseCategories: BrowseCategoriesUseCase
-    private let getSearchHistory: GetSearchHistoryUseCase
+    private let viewSearchHistory: ViewSearchHistoryUseCase
     private let recordSearch: RecordSearchUseCase
     private let clearSearchHistory: ClearSearchHistoryUseCase
     private let snackbarPresenter: SnackbarPresenting
@@ -28,7 +28,7 @@ public struct SearchUIDI {
         navigation: SearchNavigation,
         browseCatalog: BrowseCatalogUseCase,
         browseCategories: BrowseCategoriesUseCase,
-        getSearchHistory: GetSearchHistoryUseCase,
+        viewSearchHistory: ViewSearchHistoryUseCase,
         recordSearch: RecordSearchUseCase,
         clearSearchHistory: ClearSearchHistoryUseCase,
         snackbarPresenter: SnackbarPresenting,
@@ -43,7 +43,7 @@ public struct SearchUIDI {
         self.navigation = navigation
         self.browseCatalog = browseCatalog
         self.browseCategories = browseCategories
-        self.getSearchHistory = getSearchHistory
+        self.viewSearchHistory = viewSearchHistory
         self.recordSearch = recordSearch
         self.clearSearchHistory = clearSearchHistory
         self.snackbarPresenter = snackbarPresenter
@@ -69,7 +69,7 @@ public struct SearchUIDI {
                 trackEvent: trackEvent
             ),
             searchingViewModel: SearchingViewModel(
-                getSearchHistory: getSearchHistory,
+                viewSearchHistory: viewSearchHistory,
                 clearSearchHistory: clearSearchHistory,
                 browseCatalog: browseCatalog,
                 trackElementView: trackElementView,

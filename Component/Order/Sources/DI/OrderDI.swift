@@ -1,5 +1,4 @@
 import Broadcast
-import Foundation
 public import Order
 public import OrderData
 public import Session
@@ -12,26 +11,22 @@ public struct OrderDI {
 
     @MainActor
     public init(
-        getSession: GetSessionUseCase,
+        checkSession: CheckSessionUseCase,
         observeSession: ObserveSessionUseCase,
         store: OrderStore,
-        payment: PaymentService,
-        retryWritesAfter: [Duration],
-        clock: any Clock<Duration>
+        payment: PaymentService
     ) {
         let repository = DefaultOrderRepository(
             store: store,
-            owner: { Self.owner(for: getSession()) },
-            ownerValues: observeSession().distinct(Self.owner(for:)),
-            retryAfter: retryWritesAfter,
-            clock: clock
+            owner: { Self.owner(for: checkSession()) },
+            ownerValues: observeSession().distinct(Self.owner(for:))
         )
         self.repository = repository
 
         self.placeOrderUseCase = DefaultPlaceOrderUseCase(
             repository: repository,
             payment: payment,
-            getSession: getSession
+            checkSession: checkSession
         )
         self.observeOrdersUseCase = DefaultObserveOrdersUseCase(repository: repository)
     }

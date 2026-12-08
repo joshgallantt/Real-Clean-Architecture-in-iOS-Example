@@ -3,11 +3,11 @@ public import Session
 
 public struct DefaultSetProductStockAlertUseCase: SetProductStockAlertUseCase {
     private let repository: StockAlertRepository
-    private let getSession: GetSessionUseCase
+    private let checkSession: CheckSessionUseCase
 
-    public init(repository: StockAlertRepository, getSession: GetSessionUseCase) {
+    public init(repository: StockAlertRepository, checkSession: CheckSessionUseCase) {
         self.repository = repository
-        self.getSession = getSession
+        self.checkSession = checkSession
     }
 
     @MainActor
@@ -16,7 +16,7 @@ public struct DefaultSetProductStockAlertUseCase: SetProductStockAlertUseCase {
         productId: ProductID,
         isOn: Bool
     ) async -> Result<Void, StockAlertError> {
-        guard getSession().isLoggedIn else {
+        guard checkSession().isLoggedIn else {
             return .failure(.unauthenticated)
         }
 
@@ -27,11 +27,7 @@ public struct DefaultSetProductStockAlertUseCase: SetProductStockAlertUseCase {
 
         guard updated != stockAlerts else { return .success(()) }
 
-        do {
-            try repository.save(updated)
-            return .success(())
-        } catch {
-            return .failure(.unavailable)
-        }
+        repository.save(updated)
+        return .success(())
     }
 }

@@ -33,7 +33,6 @@ struct ComingBackToYourOrdersTests {
     func ordersAreOwned() async {
         let user = User(signedInAs: 1)
         await user.buy(item(1, at: 9.99))
-        await user.writesToSettle()
 
         await user.signOut()
         #expect(user.orders.isEmpty)
@@ -46,7 +45,6 @@ struct ComingBackToYourOrdersTests {
     func signingBackInRestoresThem() async {
         let user = User(signedInAs: 1)
         await user.buy(item(1, at: 9.99))
-        await user.writesToSettle()
 
         await user.signOut()
         await user.signIn(asUserId: 1)
@@ -61,15 +59,5 @@ struct ComingBackToYourOrdersTests {
 
         #expect(user.orders.isEmpty)
         #expect(user.orders.mostRecent == nil)
-    }
-
-    @Test("The user keeps an order that could not be written at first, once the disk allows it")
-    func aFailedWriteIsTriedAgain() async {
-        let user = User(theDiskRefusesTheFirst: 2)
-
-        await user.buy(item(1, at: 9.99))
-        let returning = await user.leaveAndComeBack()
-
-        #expect(returning.orders.count == 1)
     }
 }

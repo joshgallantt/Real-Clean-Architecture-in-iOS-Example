@@ -13,14 +13,11 @@ import StockAlert
 
 @MainActor
 @Suite("What the stock alerts list tells the shop")
-/// Where each event happened arrives as the context the view read — the tab the row is drawn on,
-/// the list's own screen, or a card's position in the list — so these say what the list reports,
-/// given where.
 struct TrackingStockAlertsTests {
     private let screens = SpyTrackScreenViewUseCase()
     private let views = SpyTrackElementViewUseCase()
     private let taps = SpyTrackElementInteractionUseCase()
-    private let getStockAlertProducts = SpyGetStockAlertProductsUseCase()
+    private let viewStockAlertProducts = SpyViewStockAlertProductsUseCase()
     private let navigation = SpyStockAlertNavigation()
 
     private let tab = TrackingContext.screen("wishlist")
@@ -28,7 +25,7 @@ struct TrackingStockAlertsTests {
 
     private func makeViewModel() -> StockAlertProductsViewModel {
         StockAlertProductsViewModel(
-            getStockAlertProducts: getStockAlertProducts,
+            viewStockAlertProducts: viewStockAlertProducts,
             observeStockAlerts: StubObserveStockAlertsUseCase(),
             setProductStockAlert: SpySetProductStockAlertUseCase(),
             navigation: navigation,
@@ -79,7 +76,7 @@ struct TrackingStockAlertsTests {
 
     @Test("Confirming Clear is a tap about the list being emptied")
     func clearConfirmed() async {
-        getStockAlertProducts.result = .success([.fixture(id: 1, availability: .outOfStock)])
+        viewStockAlertProducts.result = .success([.fixture(id: 1, availability: .outOfStock)])
         let viewModel = makeViewModel()
         await viewModel.onAppear(in: tab)
 
@@ -97,7 +94,7 @@ struct TrackingStockAlertsTests {
 
     @Test("A list that will not load says so, and the snackbar saying it is seen where the list was")
     func snackbarSeen() async {
-        getStockAlertProducts.result = .failure(.unavailable)
+        viewStockAlertProducts.result = .failure(.unavailable)
 
         await makeViewModel().onAppear(in: tab)
 

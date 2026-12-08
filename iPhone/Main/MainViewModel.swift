@@ -14,7 +14,7 @@ final class MainViewModel {
 
     private(set) var phase: Phase = .splash
 
-    private let getSession: GetSessionUseCase
+    private let checkSession: CheckSessionUseCase
     private let requestTrackingConsent: RequestTrackingConsentUseCase
     private let clock: any Clock<Duration>
 
@@ -23,11 +23,11 @@ final class MainViewModel {
     private let settleAfterAuthentication: Duration = .milliseconds(500)
 
     init(
-        getSession: GetSessionUseCase,
+        checkSession: CheckSessionUseCase,
         requestTrackingConsent: RequestTrackingConsentUseCase,
         clock: any Clock<Duration>
     ) {
-        self.getSession = getSession
+        self.checkSession = checkSession
         self.requestTrackingConsent = requestTrackingConsent
         self.clock = clock
     }
@@ -36,7 +36,7 @@ final class MainViewModel {
         guard phase == .splash else { return }
         try? await clock.sleep(for: splashDuration)
         guard phase == .splash else { return }
-        if getSession().isLoggedIn { enterTheShop() } else { phase = .welcome }
+        if checkSession().isLoggedIn { enterTheShop() } else { phase = .welcome }
     }
 
     func continueAsGuest() {

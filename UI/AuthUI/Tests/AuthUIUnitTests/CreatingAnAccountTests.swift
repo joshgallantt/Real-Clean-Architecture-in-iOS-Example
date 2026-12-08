@@ -18,7 +18,7 @@ struct CreatingAnAccountTests {
             prompt: nil,
             loginUseCase: SpyLoginUseCase(),
             createAccountUseCase: createAccountUseCase,
-            getSession: StubGetSessionUseCase(),
+            checkSession: StubCheckSessionUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),

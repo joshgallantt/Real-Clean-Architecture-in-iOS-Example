@@ -36,7 +36,7 @@ final class User {
         set { sessions.session = newValue ? User.signedIn : .guest }
     }
 
-    private let sessions = StubGetSessionUseCase(User.signedIn)
+    private let sessions = StubCheckSessionUseCase(User.signedIn)
 
     private static let signedIn = Session.authenticated(
         .init(
@@ -50,7 +50,7 @@ final class User {
         DefaultPlaceOrderUseCase(
             repository: orders,
             payment: till,
-            getSession: sessions
+            checkSession: sessions
         )
     }
 

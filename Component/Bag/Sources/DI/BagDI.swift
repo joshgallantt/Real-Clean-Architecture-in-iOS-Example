@@ -1,4 +1,3 @@
-import Foundation
 public import Bag
 public import BagData
 public import Product
@@ -13,19 +12,15 @@ public struct BagDI {
 
     @MainActor
     public init(
-        getSession: GetSessionUseCase,
+        checkSession: CheckSessionUseCase,
         observeSession: ObserveSessionUseCase,
         lookUpProducts: LookUpProductsUseCase,
-        store: BagStore,
-        retryWritesAfter: [Duration],
-        clock: any Clock<Duration>
+        store: BagStore
     ) {
         let repository = DefaultBagRepository(
             store: store,
-            session: { getSession() },
-            sessionValues: observeSession(),
-            retryAfter: retryWritesAfter,
-            clock: clock
+            session: { checkSession() },
+            sessionValues: observeSession()
         )
         self.repository = repository
 

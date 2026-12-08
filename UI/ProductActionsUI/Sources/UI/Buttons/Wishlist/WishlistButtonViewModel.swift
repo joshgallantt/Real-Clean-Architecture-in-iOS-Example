@@ -63,7 +63,7 @@ public final class WishlistButtonViewModel {
     func didTap(in context: TrackingContext) {
         guard !isAnswering else { return }
         let isWishlisted = !isInWishlist
-        trackElementInteraction(ProductActionsTrackingPlan.wishlist(isOn: isWishlisted), about: item, in: context)
+        trackElementInteraction(ProductActionsTrackingPlan.wishlist(isOn: isWishlisted), about: [item], in: context)
         answer(isWishlisted: isWishlisted, in: context)
     }
 
@@ -74,7 +74,7 @@ public final class WishlistButtonViewModel {
     }
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
-        trackElementView(snackbar.trackingName, about: item, in: context)
+        trackElementView(snackbar.trackingName, about: [item], in: context)
         snackbarPresenter.show(snackbar)
     }
 
@@ -96,14 +96,6 @@ public final class WishlistButtonViewModel {
         case .failure(.unauthenticated):
             guard await authPresenter.show(prompt(isWishlisted), on: context.screen) else { return }
             await apply(isWishlisted: isWishlisted, in: context)
-
-        case .failure(.unavailable):
-            show(Snackbar(
-                title: isWishlisted ? "Didn't Save" : "Didn't Change",
-                message: "That didn't stick. Try again?",
-                icon: "heart.slash",
-                action: .retry { [weak self] in self?.answer(isWishlisted: isWishlisted, in: context) }
-            ), in: context)
         }
     }
 

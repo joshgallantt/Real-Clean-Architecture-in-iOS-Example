@@ -16,7 +16,7 @@ struct TrackingTheAccountScreenTests {
 
     private func makeViewModel() -> AccountScreenViewModel {
         AccountScreenViewModel(
-            getSession: StubGetSessionUseCase(),
+            checkSession: StubCheckSessionUseCase(),
             observeSession: SpyObserveSessionUseCase(),
             logoutUseCase: SpyLogoutUseCase(),
             navigation: navigation,

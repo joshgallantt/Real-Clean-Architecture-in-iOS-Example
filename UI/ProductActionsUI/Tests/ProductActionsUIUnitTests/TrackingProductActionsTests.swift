@@ -97,18 +97,6 @@ struct TrackingProductActionsTests {
         #expect(reported.events.isEmpty)
     }
 
-    @Test("A save that did not stick is a tap, not a product saved")
-    func failedSave() async {
-        let set = SpySetProductIsWishlistedUseCase()
-        set.result = .failure(.unavailable)
-        let viewModel = await heart(.fixture(id: 3), isSaved: false, set: set, auth: SpyAuthPresenting())
-
-        viewModel.didTap(in: onAPage)
-        await viewModel.inFlight?.value
-
-        #expect(reported.events.isEmpty)
-    }
-
     @Test("Signing in part-way through is one tap and one save, and the sheet is opened over the screen the heart is on")
     func signingIn() async {
         let set = SpySetProductIsWishlistedUseCase()

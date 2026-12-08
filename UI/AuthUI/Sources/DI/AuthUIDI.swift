@@ -13,7 +13,7 @@ public struct AuthUIDI {
     public init(
         loginUseCase: LoginUseCase,
         createAccountUseCase: CreateAccountUseCase,
-        getSessionUseCase: GetSessionUseCase,
+        checkSessionUseCase: CheckSessionUseCase,
         sheetPresenting: SheetPresenting,
         trackScreenView: TrackScreenViewUseCase,
         trackElementView: TrackElementViewUseCase,
@@ -25,7 +25,7 @@ public struct AuthUIDI {
             sheetPresenting: sheetPresenting,
             loginUseCase: loginUseCase,
             createAccountUseCase: createAccountUseCase,
-            getSession: getSessionUseCase,
+            checkSession: checkSessionUseCase,
             trackElementView: trackElementView,
             trackElementInteraction: trackElementInteraction,
             trackEvent: trackEvent,

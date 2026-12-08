@@ -63,11 +63,9 @@ struct ComingBackToTheBagTests {
     func signingOutRestoresTheGuestBag() async {
         let user = User()
         await user.choose(productId: 1, atPrice: 9.99)
-        await user.writesToSettle()
 
         await user.signIn(asUserId: 42)
         await user.choose(productId: 9, atPrice: 5)
-        await user.writesToSettle()
         await user.signOut()
 
         #expect(user.bag.items.map(\.id) == [pid(1)])
@@ -78,11 +76,9 @@ struct ComingBackToTheBagTests {
     func bagsAreKeptApart() async {
         let first = User(signedInAs: 1)
         await first.choose(productId: 1, atPrice: 1)
-        await first.writesToSettle()
 
         await first.signIn(asUserId: 2)
         await first.choose(productId: 2, atPrice: 2)
-        await first.writesToSettle()
 
         await first.signIn(asUserId: 1)
         #expect(first.bag.items.map(\.id) == [pid(1)])
@@ -133,15 +129,5 @@ struct ComingBackToTheBagTests {
 
         #expect(user.bag.items.map(\.id) == [pid(1)])
         #expect(user.bag.total == usd(19.98))
-    }
-
-    @Test("The user keeps a bag that could not be written at first, once the disk allows it")
-    func aFailedWriteIsTriedAgain() async {
-        let user = User(theDiskRefusesTheFirst: 2)
-
-        await user.choose(productId: 1, atPrice: 9.99)
-        let returning = await user.leaveAndComeBack()
-
-        #expect(returning.bag.items.map(\.id) == [pid(1)])
     }
 }

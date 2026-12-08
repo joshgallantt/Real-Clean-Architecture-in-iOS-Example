@@ -17,26 +17,18 @@ final class User {
     private(set) var heartIsFilled: [ProductID: Bool] = [:]
 
     convenience init() {
-        self.init(keepingIn: InMemoryWishlistStore(on: .thatKeepsWhatItIsGiven), session: .guest)
+        self.init(keepingIn: InMemoryWishlistStore(), session: .guest)
     }
 
     convenience init(signedInAs userId: Int) {
-        self.init(keepingIn: InMemoryWishlistStore(on: .thatKeepsWhatItIsGiven), session: Self.session(forUserId: userId))
-    }
-
-    convenience init(on device: Device) {
-        self.init(keepingIn: InMemoryWishlistStore(on: device), session: .guest)
-    }
-
-    convenience init(on device: Device, signedInAs userId: Int) {
-        self.init(keepingIn: InMemoryWishlistStore(on: device), session: Self.session(forUserId: userId))
+        self.init(keepingIn: InMemoryWishlistStore(), session: Self.session(forUserId: userId))
     }
 
     private init(keepingIn store: InMemoryWishlistStore, session: Session) {
         self.sessions = MainBroadcast(session)
         self.store = store
         self.di = WishlistDI(
-            getSession: StubGetSessionUseCase(sessions: sessions),
+            checkSession: StubCheckSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             store: store
         )

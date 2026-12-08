@@ -1,4 +1,4 @@
-public struct DefaultGetSearchHistoryUseCase: GetSearchHistoryUseCase {
+public struct DefaultViewSearchHistoryUseCase: ViewSearchHistoryUseCase {
     private let repository: SearchHistoryRepository
 
     public init(repository: SearchHistoryRepository) {

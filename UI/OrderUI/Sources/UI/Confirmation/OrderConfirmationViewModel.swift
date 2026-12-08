@@ -3,9 +3,6 @@ public import Tracking
 
 @MainActor
 @Observable
-/// Martin, *Clean Architecture* (2017), Ch. 23 — Presenters and Humble Objects: the confirmation
-/// has nothing to load and nothing that can fail, but it has being seen to report and a Done to
-/// count. Those are behaviour, so they live here rather than in the view.
 public final class OrderConfirmationViewModel {
     let order: OrderSummary
 
@@ -23,10 +20,10 @@ public final class OrderConfirmationViewModel {
     }
 
     func didAppear(in context: TrackingContext) {
-        trackElementView(OrderTrackingPlan.confirmation, in: context)
+        trackElementView(OrderTrackingPlan.confirmation, about: [], in: context)
     }
 
     func didTapDone(in context: TrackingContext) {
-        trackElementInteraction(OrderTrackingPlan.done, in: context)
+        trackElementInteraction(OrderTrackingPlan.done, about: [], in: context)
     }
 }

@@ -31,14 +31,14 @@ public final class WelcomeScreenViewModel {
     }
 
     func didContinueAsGuest(in context: TrackingContext) {
-        trackElementInteraction(AuthTrackingPlan.continueAsGuest, in: context)
+        trackElementInteraction(AuthTrackingPlan.continueAsGuest, about: [], in: context)
         onContinueAsGuest()
     }
 
     func didTapLogIn(in context: TrackingContext) {
         guard !isSigningIn else { return }
         isSigningIn = true
-        trackElementInteraction(AuthTrackingPlan.logIn, in: context)
+        trackElementInteraction(AuthTrackingPlan.logIn, about: [], in: context)
         inFlight = Task {
             let signedIn = await presenter.logIn(on: context.screen)
             isSigningIn = false
@@ -49,7 +49,7 @@ public final class WelcomeScreenViewModel {
     func didTapCreateAccount(in context: TrackingContext) {
         guard !isSigningIn else { return }
         isSigningIn = true
-        trackElementInteraction(AuthTrackingPlan.createAccount, in: context)
+        trackElementInteraction(AuthTrackingPlan.createAccount, about: [], in: context)
         inFlight = Task {
             let signedIn = await presenter.createAccount(on: context.screen)
             isSigningIn = false

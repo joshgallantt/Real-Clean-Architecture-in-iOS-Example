@@ -5,15 +5,8 @@ public import AuthUIDI
 public import Tracking
 import TrackingUI
 
-/// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view
-/// hierarchy and holds its collaborators.
-///
-/// Martin, Ch. 10 — Interface Segregation Principle: handed individual use cases, never a whole
-/// component container. Injecting the container would be a Service Locator (Fowler, *Inversion of
-/// Control Containers and the Dependency Injection Pattern* (2004)) and would blur the boundary the
-/// layering exists to enforce.
 public struct AccountUIDI {
-    private let getSession: GetSessionUseCase
+    private let checkSession: CheckSessionUseCase
     private let observeSession: ObserveSessionUseCase
     private let logoutUseCase: LogoutUseCase
     private let authUIDI: AuthUIDI
@@ -22,7 +15,7 @@ public struct AccountUIDI {
     private let trackElementInteraction: TrackElementInteractionUseCase
 
     public init(
-        getSession: GetSessionUseCase,
+        checkSession: CheckSessionUseCase,
         observeSession: ObserveSessionUseCase,
         logoutUseCase: LogoutUseCase,
         authUIDI: AuthUIDI,
@@ -30,7 +23,7 @@ public struct AccountUIDI {
         trackScreenView: TrackScreenViewUseCase,
         trackElementInteraction: TrackElementInteractionUseCase
     ) {
-        self.getSession = getSession
+        self.checkSession = checkSession
         self.observeSession = observeSession
         self.logoutUseCase = logoutUseCase
         self.authUIDI = authUIDI
@@ -39,13 +32,11 @@ public struct AccountUIDI {
         self.trackElementInteraction = trackElementInteraction
     }
 
-    /// The tab declares its screen here, above the screen itself, so everything drawn on it — the
-    /// Log In button that belongs to AuthUI included — reports it without being told.
     @MainActor
     public func mainView() -> some View {
         AccountScreenView(
             viewModel: AccountScreenViewModel(
-                getSession: getSession,
+                checkSession: checkSession,
                 observeSession: observeSession,
                 logoutUseCase: logoutUseCase,
                 navigation: navigation,

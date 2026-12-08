@@ -43,11 +43,11 @@ public final class WishlistScreenViewModel {
     }
 
     func didTapViewAllFaves(in context: TrackingContext) {
-        trackElementInteraction(WishlistTrackingPlan.viewAll, about: WishlistTrackingPlan.item(WishlistTrackingPlan.faves), in: context)
+        trackElementInteraction(WishlistTrackingPlan.viewAll, about: [WishlistTrackingPlan.item(WishlistTrackingPlan.faves)], in: context)
     }
 
     func didTapSignIn(in context: TrackingContext) {
-        trackElementInteraction(WishlistTrackingPlan.signIn, in: context)
+        trackElementInteraction(WishlistTrackingPlan.signIn, about: [], in: context)
         inFlight = Task {
             await authPresenter.show(AuthenticationPrompt(
                 title: "Keep Your Faves",

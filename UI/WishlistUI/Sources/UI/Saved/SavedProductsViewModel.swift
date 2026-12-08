@@ -69,7 +69,7 @@ public final class SavedProductsViewModel {
         let losing = products.map(\.id)
         guard !losing.isEmpty, !isClearing else { return }
         isClearing = true
-        trackElementInteraction(WishlistTrackingPlan.clear, about: WishlistTrackingPlan.item(WishlistTrackingPlan.faves), in: context)
+        trackElementInteraction(WishlistTrackingPlan.clear, about: [WishlistTrackingPlan.item(WishlistTrackingPlan.faves)], in: context)
         inFlight = Task { [weak self, setProductIsWishlisted] in
             for productId in losing {
                 await setProductIsWishlisted(productId: productId, isWishlisted: false)
@@ -92,7 +92,7 @@ public final class SavedProductsViewModel {
     }
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
-        trackElementView(snackbar.trackingName, in: context)
+        trackElementView(snackbar.trackingName, about: [], in: context)
         snackbarPresenter.show(snackbar)
     }
 

@@ -96,14 +96,14 @@ The tap becomes a call to a use case. Here is the whole of it:
 ```swift
 public struct DefaultSetProductIsWishlistedUseCase: SetProductIsWishlistedUseCase {
     private let repository: WishlistRepository
-    private let getSession: GetSessionUseCase
+    private let checkSession: CheckSessionUseCase
 
     @MainActor
     public func callAsFunction(
         productId: ProductID,
         isWishlisted: Bool
     ) async -> Result<Void, WishlistError> {
-        guard getSession().isLoggedIn else {
+        guard checkSession().isLoggedIn else {
             return .failure(.unauthenticated)
         }
 
@@ -112,34 +112,29 @@ public struct DefaultSetProductIsWishlistedUseCase: SetProductIsWishlistedUseCas
             ? wishlist.adding(WishlistItem(productId: productId))
             : wishlist.removing(productId: productId)
 
-        do {
-            try repository.save(updated)
-            return .success(())
-        } catch {
-            return .failure(.unavailable)
-        }
+        repository.save(updated)
+        return .success(())
     }
 }
 ```
 
 Four things are happening, and each one is a decision you could have made differently.
 
-**One use case with a state, not one for saving and another for unsaving.** Saving and unsaving differ in a single side-effect-free call on the aggregate; everything around it — who may do it, what a refused write means — is the same rule written twice. Split in two, the button would have to hold both and work out which of them its own current state implied, which is a toggle re-derived from the thing it is toggling. `ObserveProductIsWishlistedUseCase` reports it and this sets it, and the pair reads as one fact about a product.
+**One use case with a state, not one for saving and another for unsaving.** Saving and unsaving differ in a single side-effect-free call on the aggregate; everything around it — who may do it — is the same rule written twice. Split in two, the button would have to hold both and work out which of them its own current state implied, which is a toggle re-derived from the thing it is toggling. `ObserveProductIsWishlistedUseCase` reports it and this sets it, and the pair reads as one fact about a product.
 
 **"You must be signed in to save something" is a business rule, so it is in the domain.** It is not in the button. A second screen that saves a product cannot forget it, because forgetting it is not available to them — they call this, and this checks. Put that guard in the button instead and the rule is now in as many places as there are buttons, which is how a rule quietly becomes untrue.
 
 **The rule needs the session, so `Wishlist` depends on `Session`.** A domain component depending on another domain component is allowed and is the point: requiring an account is business, not plumbing.
 
-**The failure is in the shopper's vocabulary, not the store's.** `WishlistError` has exactly two cases:
+**The failure is in the shopper's vocabulary, not the store's.** `WishlistError` has exactly one case:
 
 ```swift
 public enum WishlistError: Error, Equatable, Sendable {
     case unauthenticated
-    case unavailable
 }
 ```
 
-A store that would not keep it, a request that never arrived and a payload that came back unreadable all become `.unavailable` — because to a shopper they are one fact: *the wishlist did not change*. Nothing in the domain would act differently on the difference, so preserving it would only carry the transport's vocabulary inward.
+It says what a shopper can do something about: sign in. There is no case for a save that could not be kept, because here there is no such thing — the wishlist is held in memory and kept in `UserDefaults`, and neither can refuse. A case that can never happen would be a branch on every screen that nothing can reach, so it is not there. The day a wishlist is kept on a server, that case comes back, and the compiler stops at every screen that has to say something about it.
 
 ### ③ The contract belongs to the domain
 
@@ -158,13 +153,13 @@ public protocol WishlistRepository: Sendable {
     func isWishlistedValues(productId: ProductID) -> AsyncStream<Bool>
 
     @MainActor
-    func save(_ wishlist: Wishlist) throws
+    func save(_ wishlist: Wishlist)
 }
 ```
 
 **This is the inversion, and this is the sentence to remember: the domain states what it needs, and the data layer is written to fit.** The domain is not a client of storage. Storage is a plugin to the domain.
 
-Read the signature of `save`. It throws rather than failing quietly, so that a caller cannot report a change that did not happen. Any implementation that swallowed a write failure would break that promise, and the shopper would be told their wishlist changed when it did not.
+Read the signature of `save`. It is not `async` and it does not throw: the contract says a save happens now and happens whole. That is a promise the domain can lean on, and it is the data layer's job to keep it.
 
 The other two methods are how the change gets back out. A value that changes over time is an `AsyncStream`: whoever asks gets the present value first and every later one after it. Nothing in the project imports Combine — the stream is the standard library's, so the domain still depends on nothing.
 
@@ -172,14 +167,12 @@ The other two methods are how the change gets back out. A value that changes ove
 
 **[`Component/Wishlist/Sources/Data/DefaultWishlistRepository.swift`](Component/Wishlist/Sources/Data/DefaultWishlistRepository.swift)**
 ```swift
-public func save(_ wishlist: Wishlist) throws {
+public func save(_ wishlist: Wishlist) {
     followOwner()
-    try store.setItems(wishlist.items, for: owner)
+    store.setItems(wishlist.items, for: owner)
     wishlists.send(wishlist)
 }
 ```
-
-In this order, deliberately: write first, then send. Send first and a failed write would leave every screen showing an item that is not saved.
 
 **The repository holds the wishlist in memory, and the store is where it is kept.** `wishlists` is the present value, and every screen reads that. `WishlistStore` is the data source behind it: on the device it is `UserDefaults`, behind a protocol the app owns, read once for each owner and written on each change. Nothing inward of the repository knows which.
 
@@ -213,13 +206,6 @@ case .failure(.unauthenticated):
     guard await authPresenter.show(prompt(isWishlisted), on: context.screen) else { return }
     await apply(isWishlisted: isWishlisted, in: context)   // signed in now — resume what they asked for
 
-case .failure(.unavailable):
-    show(Snackbar(
-        title: isWishlisted ? "Didn't Save" : "Didn't Change",
-        message: "That didn't stick. Try again?",
-        icon: "heart.slash",
-        action: .retry { [weak self] in self?.answer(isWishlisted: isWishlisted, in: context) }
-    ), in: context)
 }
 ```
 
@@ -277,7 +263,7 @@ Every verb belongs to the user: `choose`, `theShopNowSells`, `looks`. No test na
 
 The unit tier asserts the same rules in the language of the system, and names the unit that broke.
 
-**No test waits for time.** A delay in the product — a retry, a pause before suggesting, a sign-in running out — takes `any Clock<Duration>` through its initialiser, and the only `ContinuousClock()` is in the composition root. A test hands over a `TestClock` from `Library/TestClock` and moves it forward itself. Nothing sleeps and nothing yields in the hope that something else has run: a test awaits the thing it is waiting for — a task's value, the next element of a stream, or `until { … }` — so it passes for the same reason every time.
+**No test waits for time.** A delay in the product — a pause before suggesting, a sign-in running out — takes `any Clock<Duration>` through its initialiser, and the only `ContinuousClock()` is in the composition root. A test hands over a `TestClock` from `Library/TestClock` and moves it forward itself. Nothing sleeps and nothing yields in the hope that something else has run: a test awaits the thing it is waiting for — a task's value, the next element of a stream, or `until { … }` — so it passes for the same reason every time.
 
 [docs/testing.md](docs/testing.md) is the reference for all of this.
 

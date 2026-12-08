@@ -12,13 +12,13 @@ public struct SettingsDI {
 
     @MainActor
     public init(
-        getSession: GetSessionUseCase,
+        checkSession: CheckSessionUseCase,
         observeSession: ObserveSessionUseCase,
         store: SettingsStore
     ) {
         let repository = DefaultSettingsRepository(
             store: store,
-            session: { getSession() },
+            session: { checkSession() },
             sessionValues: observeSession()
         )
         self.repository = repository
@@ -28,6 +28,6 @@ public struct SettingsDI {
             observeSession: observeSession
         )
         self.observeSettingUseCase = DefaultObserveSettingUseCase(repository: repository)
-        self.setSettingUseCase = DefaultSetSettingUseCase(repository: repository, getSession: getSession)
+        self.setSettingUseCase = DefaultSetSettingUseCase(repository: repository, checkSession: checkSession)
     }
 }

@@ -51,7 +51,7 @@ public final class SettingsScreenViewModel {
     func didToggle(_ key: SettingKey, to isOn: Bool, in context: TrackingContext) {
         guard !answering.contains(key) else { return }
         answering.insert(key)
-        trackElementInteraction(SettingsTrackingPlan.toggle(key, isOn: isOn), in: context)
+        trackElementInteraction(SettingsTrackingPlan.toggle(key, isOn: isOn), about: [], in: context)
         inFlight = Task { [weak self, setSetting] in
             _ = await setSetting(key, isOn: isOn)
             self?.answering.remove(key)

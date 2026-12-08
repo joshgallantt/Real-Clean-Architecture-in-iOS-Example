@@ -26,7 +26,7 @@ final class User {
             sessionStore: DefaultSessionStore(vault: vault, clock: clock),
             authClient: FakeAuthClient(userStore: accounts, tokenLifetime: tokenLifetime)
         )
-        self.session = di.getSessionUseCase()
+        self.session = di.checkSessionUseCase()
     }
 
     var isSignedIn: Bool { session.isLoggedIn }

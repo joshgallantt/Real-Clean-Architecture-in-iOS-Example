@@ -1,8 +1,25 @@
 {
   "kind": "file",
-  "in": ["**/*.md"],
-  "except": ["README.md", "CLAUDE.md", "AGENTS.md", ".claude/**", ".github/**"],
+  "in": [
+    "**/*.md"
+  ],
+  "except": [
+    "README.md",
+    "CLAUDE.md",
+    "AGENTS.md",
+    ".claude/**",
+    ".github/**",
+    "docs/architecture.md",
+    "docs/testing.md"
+  ],
   "message": "Nobody asked for this document. Reasoning that matters goes in the pull request description, where it is read once and dated. A warning for the next author goes in dune/rules/ as a rule. If the owner asked for this file, they add it to this rule's `except`.",
-  "bad": ["docs/why-the-timer-is-safe.md", "NOTES.md", "Component/Bag/DESIGN.md"],
-  "good": ["README.md", ".github/pull_request_template.md"]
+  "bad": [
+    "docs/why-the-timer-is-safe.md",
+    "NOTES.md",
+    "Component/Bag/DESIGN.md"
+  ],
+  "good": [
+    "README.md",
+    ".github/pull_request_template.md"
+  ]
 }

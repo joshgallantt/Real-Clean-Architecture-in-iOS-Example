@@ -105,7 +105,7 @@ public final class CatalogResultsViewModel {
                     self?.inFlight = Task { await self?.load(reset: reset, in: context) }
                 }
             )
-            trackElementView(snackbar.trackingName, in: context)
+            trackElementView(snackbar.trackingName, about: [], in: context)
             snackbarPresenter.show(snackbar)
         }
     }

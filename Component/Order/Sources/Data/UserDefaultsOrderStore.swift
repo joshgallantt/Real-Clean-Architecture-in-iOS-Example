@@ -18,8 +18,12 @@ public struct UserDefaultsOrderStore: OrderStore {
         }
     }
 
-    public func setOrders(_ orders: Orders, for owner: UserID?) throws {
+    public func setOrders(_ orders: Orders, for owner: UserID?) {
         guard let owner else { return }
-        UserDefaults.standard.set(try StoredOrders(orders: orders).data(), forKey: OrdersKey(for: owner).name)
+        do {
+            UserDefaults.standard.set(try StoredOrders(orders: orders).data(), forKey: OrdersKey(for: owner).name)
+        } catch {
+            log.fault("The orders could not be kept on this device: \(String(describing: error), privacy: .public)")
+        }
     }
 }

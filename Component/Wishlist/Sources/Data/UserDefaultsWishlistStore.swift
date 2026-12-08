@@ -18,8 +18,12 @@ public struct UserDefaultsWishlistStore: WishlistStore {
         }
     }
 
-    public func setItems(_ items: [WishlistItem], for owner: UserID?) throws {
+    public func setItems(_ items: [WishlistItem], for owner: UserID?) {
         guard let owner else { return }
-        UserDefaults.standard.set(try StoredWishlist(items: items).data(), forKey: WishlistKey(for: owner).name)
+        do {
+            UserDefaults.standard.set(try StoredWishlist(items: items).data(), forKey: WishlistKey(for: owner).name)
+        } catch {
+            log.fault("The wishlist could not be kept on this device: \(String(describing: error), privacy: .public)")
+        }
     }
 }

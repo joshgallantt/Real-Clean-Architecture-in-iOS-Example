@@ -23,15 +23,15 @@ final class User {
     }
 
     func sees(card id: Int, at index: Int, in list: TrackingContext.List, on screen: String) {
-        di.trackElementViewUseCase("product", about: anItem(id, price: 9.99, quantity: 1), in: .list(screen, list, index: index))
+        di.trackElementViewUseCase("product", about: [anItem(id, price: 9.99, quantity: 1)], in: .list(screen, list, index: index))
     }
 
     func taps(card id: Int, at index: Int, in list: TrackingContext.List, on screen: String) {
-        di.trackElementInteractionUseCase("product", about: anItem(id, price: 9.99, quantity: 1), in: .list(screen, list, index: index))
+        di.trackElementInteractionUseCase("product", about: [anItem(id, price: 9.99, quantity: 1)], in: .list(screen, list, index: index))
     }
 
     func taps(_ name: String, on screen: String) {
-        di.trackElementInteractionUseCase(name, in: .screen(screen))
+        di.trackElementInteractionUseCase(name, about: [], in: .screen(screen))
     }
 
     func isAskedAboutTracking() async {

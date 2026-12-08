@@ -15,22 +15,22 @@ import SnackbarUI
 @MainActor
 @Suite("A list built from what the shop says about a shopper's stock alerts")
 struct StockAlertProductsViewModelTests {
-    private let getStockAlertProducts = SpyGetStockAlertProductsUseCase()
+    private let viewStockAlertProducts = SpyViewStockAlertProductsUseCase()
     private let observeStockAlerts = StubObserveStockAlertsUseCase()
     private let setProductStockAlert = SpySetProductStockAlertUseCase()
     private let snackbar = SpySnackbarPresenting()
     private let tab = TrackingContext.screen("wishlist")
 
     private func makeViewModel() -> StockAlertProductsViewModel {
-        makeViewModel(loadingWith: getStockAlertProducts, clearingWith: setProductStockAlert)
+        makeViewModel(loadingWith: viewStockAlertProducts, clearingWith: setProductStockAlert)
     }
 
     private func makeViewModel(
-        loadingWith getStockAlertProducts: GetStockAlertProductsUseCase,
+        loadingWith viewStockAlertProducts: ViewStockAlertProductsUseCase,
         clearingWith setProductStockAlert: SetProductStockAlertUseCase
     ) -> StockAlertProductsViewModel {
         StockAlertProductsViewModel(
-            getStockAlertProducts: getStockAlertProducts,
+            viewStockAlertProducts: viewStockAlertProducts,
             observeStockAlerts: observeStockAlerts,
             setProductStockAlert: setProductStockAlert,
             navigation: SpyStockAlertNavigation(),
@@ -43,7 +43,7 @@ struct StockAlertProductsViewModelTests {
 
     @Test("Appearing shows whatever the load returns, in the order it returns it")
     func appearingShowsWhatLoadReturns() async {
-        getStockAlertProducts.result = .success([.fixture(id: 2), .fixture(id: 1, availability: .outOfStock)])
+        viewStockAlertProducts.result = .success([.fixture(id: 2), .fixture(id: 1, availability: .outOfStock)])
         let viewModel = makeViewModel()
 
         await viewModel.onAppear(in: tab)
@@ -55,16 +55,16 @@ struct StockAlertProductsViewModelTests {
 
     @Test("A change in what was asked reloads the list")
     func aChangeReloadsTheList() async {
-        getStockAlertProducts.result = .success([])
+        viewStockAlertProducts.result = .success([])
         let viewModel = makeViewModel()
         await viewModel.onAppear(in: tab)
-        let loadsSoFar = getStockAlertProducts.callCount
+        let loadsSoFar = viewStockAlertProducts.callCount
 
-        getStockAlertProducts.result = .success([.fixture(id: 1)])
+        viewStockAlertProducts.result = .success([.fixture(id: 1)])
         observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(1))]))
         await until { viewModel.products.map(\.id) == [pid(1)] }
 
-        #expect(getStockAlertProducts.callCount > loadsSoFar)
+        #expect(viewStockAlertProducts.callCount > loadsSoFar)
     }
 
     @Test("The same alerts reported twice reload only once")
@@ -72,26 +72,26 @@ struct StockAlertProductsViewModelTests {
         let viewModel = makeViewModel()
         await viewModel.onAppear(in: tab)
         let same = StockAlerts(items: [StockAlert(productId: pid(1))])
-        getStockAlertProducts.result = .success([.fixture(id: 1)])
+        viewStockAlertProducts.result = .success([.fixture(id: 1)])
         observeStockAlerts.send(same)
         await until { viewModel.products.map(\.id) == [pid(1)] }
-        let loadsSoFar = getStockAlertProducts.callCount
+        let loadsSoFar = viewStockAlertProducts.callCount
 
         observeStockAlerts.send(same)
-        getStockAlertProducts.result = .success([.fixture(id: 2)])
+        viewStockAlertProducts.result = .success([.fixture(id: 2)])
         observeStockAlerts.send(StockAlerts(items: [StockAlert(productId: pid(2))]))
         await until { viewModel.products.map(\.id) == [pid(2)] }
 
-        #expect(getStockAlertProducts.callCount == loadsSoFar + 1)
+        #expect(viewStockAlertProducts.callCount == loadsSoFar + 1)
     }
 
     @Test("A dropped connection leaves the list exactly as it was, rather than emptying it")
     func aDroppedConnectionLeavesTheListAsItWas() async {
-        getStockAlertProducts.result = .success([.fixture(id: 1)])
+        viewStockAlertProducts.result = .success([.fixture(id: 1)])
         let viewModel = makeViewModel()
         await viewModel.onAppear(in: tab)
 
-        getStockAlertProducts.result = .failure(.unavailable)
+        viewStockAlertProducts.result = .failure(.unavailable)
         await viewModel.onAppear(in: tab)
 
         #expect(viewModel.products.map(\.id) == [pid(1)])
@@ -99,7 +99,7 @@ struct StockAlertProductsViewModelTests {
 
     @Test("A dropped connection is reported as the stock alerts not loading")
     func aDroppedConnectionIsReportedWithItsOwnTitle() async {
-        getStockAlertProducts.result = .failure(.unavailable)
+        viewStockAlertProducts.result = .failure(.unavailable)
         let viewModel = makeViewModel()
 
         await viewModel.onAppear(in: tab)
@@ -109,7 +109,7 @@ struct StockAlertProductsViewModelTests {
 
     @Test("Clearing turns off every alert currently on the list, back or not")
     func clearingTakesEverythingOnTheList() async {
-        getStockAlertProducts.result = .success([.fixture(id: 2), .fixture(id: 1, availability: .outOfStock)])
+        viewStockAlertProducts.result = .success([.fixture(id: 2), .fixture(id: 1, availability: .outOfStock)])
         let viewModel = makeViewModel()
         await viewModel.onAppear(in: tab)
 
@@ -122,9 +122,9 @@ struct StockAlertProductsViewModelTests {
 
     @Test("Clearing again while the first clear is still being answered asks nothing more")
     func clearingTwiceClearsOnce() async {
-        getStockAlertProducts.result = .success([.fixture(id: 1)])
+        viewStockAlertProducts.result = .success([.fixture(id: 1)])
         let clearing = SpySetProductStockAlertUseCaseThatWaits()
-        let viewModel = makeViewModel(loadingWith: getStockAlertProducts, clearingWith: clearing)
+        let viewModel = makeViewModel(loadingWith: viewStockAlertProducts, clearingWith: clearing)
         await viewModel.onAppear(in: tab)
 
         viewModel.didConfirmClear(in: tab)
@@ -138,13 +138,13 @@ struct StockAlertProductsViewModelTests {
 
     @Test("Once a clear has been answered, the list can be cleared again")
     func clearingAgainAfterTheAnswer() async {
-        getStockAlertProducts.result = .success([.fixture(id: 1)])
+        viewStockAlertProducts.result = .success([.fixture(id: 1)])
         let clearing = SpySetProductStockAlertUseCaseThatWaits()
-        let viewModel = makeViewModel(loadingWith: getStockAlertProducts, clearingWith: clearing)
+        let viewModel = makeViewModel(loadingWith: viewStockAlertProducts, clearingWith: clearing)
         await viewModel.onAppear(in: tab)
         viewModel.didConfirmClear(in: tab)
         await clearing.asked(1)
-        clearing.answer(.failure(.unavailable), toAsk: 1)
+        clearing.answer(.failure(.unauthenticated), toAsk: 1)
         await viewModel.inFlight?.value
 
         viewModel.didConfirmClear(in: tab)
@@ -157,7 +157,7 @@ struct StockAlertProductsViewModelTests {
 
     @Test("A load that answers late does not replace what a newer load already showed")
     func aLateAnswerDoesNotReplaceANewerOne() async {
-        let loading = SpyGetStockAlertProductsUseCaseThatWaits()
+        let loading = SpyViewStockAlertProductsUseCaseThatWaits()
         let viewModel = makeViewModel(loadingWith: loading, clearingWith: setProductStockAlert)
         let tab = tab
         let appearing = Task { await viewModel.onAppear(in: tab) }

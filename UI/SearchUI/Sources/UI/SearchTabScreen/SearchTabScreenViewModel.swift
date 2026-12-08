@@ -74,23 +74,23 @@ public final class SearchTabScreenViewModel {
     }
 
     func didSeeAllProducts(in context: TrackingContext) {
-        trackElementView(SearchTrackingPlan.categoryRow, about: SearchTrackingPlan.allProducts, in: context)
+        trackElementView(SearchTrackingPlan.categoryRow, about: [SearchTrackingPlan.allProducts], in: context)
     }
 
     func didSelectAllProducts(in context: TrackingContext) {
-        trackElementInteraction(SearchTrackingPlan.categoryRow, about: SearchTrackingPlan.allProducts, in: context)
+        trackElementInteraction(SearchTrackingPlan.categoryRow, about: [SearchTrackingPlan.allProducts], in: context)
     }
 
     func didSee(_ category: ProductCategory, in context: TrackingContext) {
-        trackElementView(SearchTrackingPlan.categoryRow, about: SearchTrackingPlan.item(category), in: context)
+        trackElementView(SearchTrackingPlan.categoryRow, about: [SearchTrackingPlan.item(category)], in: context)
     }
 
     func didSelectCategory(_ category: ProductCategory, in context: TrackingContext) {
-        trackElementInteraction(SearchTrackingPlan.categoryRow, about: SearchTrackingPlan.item(category), in: context)
+        trackElementInteraction(SearchTrackingPlan.categoryRow, about: [SearchTrackingPlan.item(category)], in: context)
     }
 
     private func show(_ snackbar: Snackbar, in context: TrackingContext) {
-        trackElementView(snackbar.trackingName, in: context)
+        trackElementView(snackbar.trackingName, about: [], in: context)
         snackbarPresenter.show(snackbar)
     }
 }

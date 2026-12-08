@@ -23,7 +23,7 @@ final class CompositionRoot {
 
     func makeMainViewModel() -> MainViewModel {
         MainViewModel(
-            getSession: domain.session.getSessionUseCase,
+            checkSession: domain.session.checkSessionUseCase,
             requestTrackingConsent: domain.tracking.requestTrackingConsentUseCase,
             clock: data.clock
         )

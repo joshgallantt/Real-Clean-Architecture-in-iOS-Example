@@ -1,8 +1,8 @@
 import Broadcast
 import Testing
 
-@Suite("AsyncStream mapped and distinct", .timeLimit(.minutes(1)))
-struct AsyncStreamMappedTests {
+@Suite("AsyncStream distinct", .timeLimit(.minutes(1)))
+struct AsyncStreamDistinctTests {
     private func all<Value: Sendable>(_ stream: AsyncStream<Value>) async -> [Value] {
         var values: [Value] = []
         for await value in stream {
@@ -18,11 +18,6 @@ struct AsyncStreamMappedTests {
             }
             continuation.finish()
         }
-    }
-
-    @Test("mapped changes every value, keeps their order, and ends when the source ends")
-    func mapped() async {
-        #expect(await all(numbers([1, 2, 2, 3]).mapped { $0 * 10 }) == [10, 20, 20, 30])
     }
 
     @Test("distinct says the first value, then only a value different from the one before")
@@ -43,11 +38,11 @@ struct AsyncStreamMappedTests {
             endedContinuation.yield()
             endedContinuation.finish()
         }
-        let mapped = source.mapped { $0 + 1 }
+        let distinct = source.distinct { $0 }
         continuation.yield(1)
 
         let listening = Task {
-            for await _ in mapped {}
+            for await _ in distinct {}
         }
         listening.cancel()
         await listening.value

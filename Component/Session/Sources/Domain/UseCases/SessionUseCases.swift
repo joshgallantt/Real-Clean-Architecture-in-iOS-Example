@@ -6,7 +6,7 @@ public protocol CreateAccountUseCase: Sendable {
     ) async -> Result<Void, CreateAccountError>
 }
 
-public protocol GetSessionUseCase: Sendable {
+public protocol CheckSessionUseCase: Sendable {
     @MainActor
     func callAsFunction() -> Session
 }

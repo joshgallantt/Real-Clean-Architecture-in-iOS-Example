@@ -28,10 +28,10 @@ struct TrackingRulesTests {
 
     @Test("Seeing and touching, about an item or not, are four different events")
     func fourEvents() {
-        view("saved", in: .screen(home))
-        view(card, about: item(1), in: .screen(home))
-        tap("retry", in: .screen(home))
-        tap(card, about: item(1), in: .screen(home))
+        view("saved", about: [], in: .screen(home))
+        view(card, about: [item(1)], in: .screen(home))
+        tap("retry", about: [], in: .screen(home))
+        tap(card, about: [item(1)], in: .screen(home))
 
         #expect(repository.events == [
             TrackingEvent(name: .elementViewed, context: .screen(home), items: [], properties: ["element": "saved"]),
@@ -43,24 +43,24 @@ struct TrackingRulesTests {
 
     @Test("A card scrolled away from and back to is seen twice, because it was")
     func everySighting() {
-        view(card, about: item(1), in: .list(home, beauty, index: 0))
-        view(card, about: item(1), in: .list(home, beauty, index: 0))
+        view(card, about: [item(1)], in: .list(home, beauty, index: 0))
+        view(card, about: [item(1)], in: .list(home, beauty, index: 0))
 
         #expect(sightings == 2)
     }
 
     @Test("Every tap counts, even on the same card")
     func everyTap() {
-        tap(card, about: item(1), in: .list(home, beauty, index: 0))
-        tap(card, about: item(1), in: .list(home, beauty, index: 0))
+        tap(card, about: [item(1)], in: .list(home, beauty, index: 0))
+        tap(card, about: [item(1)], in: .list(home, beauty, index: 0))
 
         #expect(repository.events.count == 2)
     }
 
     @Test("A position before the start of a list is not reported, seen or tapped")
     func negativePosition() {
-        view(card, about: item(1), in: .list(home, beauty, index: -1))
-        tap(card, in: .list(home, beauty, index: -1))
+        view(card, about: [item(1)], in: .list(home, beauty, index: -1))
+        tap(card, about: [], in: .list(home, beauty, index: -1))
 
         #expect(repository.events.isEmpty)
     }

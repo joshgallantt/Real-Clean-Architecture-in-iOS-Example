@@ -12,7 +12,7 @@ import Session
 struct LoggingInTests {
     private func makeViewModel(
         loginUseCase: SpyLoginUseCase,
-        getSession: StubGetSessionUseCase = StubGetSessionUseCase(),
+        checkSession: StubCheckSessionUseCase = StubCheckSessionUseCase(),
         onAuthenticated: @escaping () -> Void = {}
     ) -> AuthViewModel {
         let viewModel = AuthViewModel(
@@ -20,7 +20,7 @@ struct LoggingInTests {
             prompt: nil,
             loginUseCase: loginUseCase,
             createAccountUseCase: SpyCreateAccountUseCase(),
-            getSession: getSession,
+            checkSession: checkSession,
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),
@@ -56,9 +56,9 @@ struct LoggingInTests {
 
     @Test("The welcome uses the name that came back on the session")
     func successGreetsByName() async {
-        let getSession = StubGetSessionUseCase()
-        getSession.session = .authenticated(.fixture(first: "Ada"))
-        let viewModel = makeViewModel(loginUseCase: SpyLoginUseCase(), getSession: getSession)
+        let checkSession = StubCheckSessionUseCase()
+        checkSession.session = .authenticated(.fixture(first: "Ada"))
+        let viewModel = makeViewModel(loginUseCase: SpyLoginUseCase(), checkSession: checkSession)
 
         await viewModel.submit(in: .screen("home"))
 

@@ -43,9 +43,9 @@ public final class DefaultSettingsRepository: SettingsRepository {
         return broadcast.values { $0.value(for: key) }
     }
 
-    public func save(_ settings: Settings) throws {
+    public func save(_ settings: Settings) {
         followSession()
-        try store.setSettings(settings, for: session)
+        store.setSettings(settings, for: session)
         broadcast.send(settings)
     }
 

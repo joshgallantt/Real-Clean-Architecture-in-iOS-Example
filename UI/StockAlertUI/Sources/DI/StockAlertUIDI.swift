@@ -7,16 +7,9 @@ public import ProductActionsUIDI
 public import Tracking
 import TrackingUI
 
-/// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: builds this feature's view
-/// hierarchy and holds its collaborators.
-///
-/// Martin, Ch. 10 — Interface Segregation Principle: handed individual use cases, never a whole
-/// component container. Injecting the container would be a Service Locator (Fowler, *Inversion of
-/// Control Containers and the Dependency Injection Pattern* (2004)) and would blur the boundary the
-/// layering exists to enforce.
 public struct StockAlertUIDI {
     private let navigation: StockAlertNavigation
-    private let getStockAlertProducts: GetStockAlertProductsUseCase
+    private let viewStockAlertProducts: ViewStockAlertProductsUseCase
     private let observeStockAlerts: ObserveStockAlertsUseCase
     private let setProductStockAlert: SetProductStockAlertUseCase
     private let snackbarPresenter: SnackbarPresenting
@@ -27,7 +20,7 @@ public struct StockAlertUIDI {
 
     public init(
         navigation: StockAlertNavigation,
-        getStockAlertProducts: GetStockAlertProductsUseCase,
+        viewStockAlertProducts: ViewStockAlertProductsUseCase,
         observeStockAlerts: ObserveStockAlertsUseCase,
         setProductStockAlert: SetProductStockAlertUseCase,
         snackbarPresenter: SnackbarPresenting,
@@ -37,7 +30,7 @@ public struct StockAlertUIDI {
         trackElementInteraction: TrackElementInteractionUseCase
     ) {
         self.navigation = navigation
-        self.getStockAlertProducts = getStockAlertProducts
+        self.viewStockAlertProducts = viewStockAlertProducts
         self.observeStockAlerts = observeStockAlerts
         self.setProductStockAlert = setProductStockAlert
         self.snackbarPresenter = snackbarPresenter
@@ -47,8 +40,6 @@ public struct StockAlertUIDI {
         self.trackElementInteraction = trackElementInteraction
     }
 
-    /// The alerts as a row, for the screen that hosts it. It has no screen of its own, so it is
-    /// reported on whichever screen it is drawn into.
     @MainActor
     public func sectionView() -> some View {
         StockAlertSectionView(
@@ -71,18 +62,11 @@ public struct StockAlertUIDI {
         .trackingScreen(StockAlertTrackingPlan.screen)
     }
 
-    // MARK: -
-
-    /// The minus, on every card: clearing the alert means the same thing whether the product is
-    /// back or not.
     @MainActor
     private func removeButton(product: Product) -> AnyView {
         AnyView(productActionsUIDI.removeStockAlertButton(product: product))
     }
 
-    /// A way to buy, on the cards of products that are back. One still sold out gets nothing here:
-    /// the peer container would hand back its bell, and the minus beside it already says the alert
-    /// is on.
     @MainActor
     private func buyButton(product: Product) -> AnyView {
         product.availability.isAvailable
@@ -93,7 +77,7 @@ public struct StockAlertUIDI {
     @MainActor
     private func viewModel() -> StockAlertProductsViewModel {
         StockAlertProductsViewModel(
-            getStockAlertProducts: getStockAlertProducts,
+            viewStockAlertProducts: viewStockAlertProducts,
             observeStockAlerts: observeStockAlerts,
             setProductStockAlert: setProductStockAlert,
             navigation: navigation,

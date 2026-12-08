@@ -19,22 +19,14 @@ final class User {
     let shop: FakeLookUpProductsUseCase
 
     convenience init() {
-        self.init(keepingIn: InMemoryStockAlertStore(on: .thatKeepsWhatItIsGiven), session: .guest)
+        self.init(keepingIn: InMemoryStockAlertStore(), session: .guest)
     }
 
     convenience init(signedInAs userId: Int) {
         self.init(
-            keepingIn: InMemoryStockAlertStore(on: .thatKeepsWhatItIsGiven),
+            keepingIn: InMemoryStockAlertStore(),
             session: Self.session(forUserId: userId)
         )
-    }
-
-    convenience init(on device: Device) {
-        self.init(keepingIn: InMemoryStockAlertStore(on: device), session: .guest)
-    }
-
-    convenience init(on device: Device, signedInAs userId: Int) {
-        self.init(keepingIn: InMemoryStockAlertStore(on: device), session: Self.session(forUserId: userId))
     }
 
     private init(keepingIn store: InMemoryStockAlertStore, session: Session) {
@@ -43,7 +35,7 @@ final class User {
         self.sessions = MainBroadcast(session)
         self.store = store
         self.di = StockAlertDI(
-            getSession: StubGetSessionUseCase(sessions: sessions),
+            checkSession: StubCheckSessionUseCase(sessions: sessions),
             observeSession: SpyObserveSessionUseCase(sessions: sessions),
             lookUpProducts: shop,
             store: store
@@ -54,8 +46,8 @@ final class User {
         shop.stock = shelf
     }
 
-    func alertedProducts() async -> Result<[Product], StockAlertError> {
-        await di.getStockAlertProductsUseCase()
+    func alertedProducts() async -> Result<[Product], ProductError> {
+        await di.viewStockAlertProductsUseCase()
     }
 
     func shown() async -> [ProductID] {

@@ -12,13 +12,13 @@ public struct WishlistDI {
 
     @MainActor
     public init(
-        getSession: GetSessionUseCase,
+        checkSession: CheckSessionUseCase,
         observeSession: ObserveSessionUseCase,
         store: WishlistStore
     ) {
         let repository = DefaultWishlistRepository(
             store: store,
-            owner: { Self.owner(for: getSession()) },
+            owner: { Self.owner(for: checkSession()) },
             ownerValues: observeSession().distinct(Self.owner(for:))
         )
         self.repository = repository
@@ -27,7 +27,7 @@ public struct WishlistDI {
         self.observeProductIsWishlistedUseCase = DefaultObserveProductIsWishlistedUseCase(repository: repository)
         self.setProductIsWishlistedUseCase = DefaultSetProductIsWishlistedUseCase(
             repository: repository,
-            getSession: getSession
+            checkSession: checkSession
         )
     }
 

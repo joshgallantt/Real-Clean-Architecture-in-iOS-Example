@@ -15,7 +15,7 @@ struct HasUnsavedInputTests {
             prompt: nil,
             loginUseCase: SpyLoginUseCase(),
             createAccountUseCase: SpyCreateAccountUseCase(),
-            getSession: StubGetSessionUseCase(),
+            checkSession: StubCheckSessionUseCase(),
             trackElementView: SpyTrackElementViewUseCase(),
             trackElementInteraction: SpyTrackElementInteractionUseCase(),
             trackEvent: SpyTrackEventUseCase(),

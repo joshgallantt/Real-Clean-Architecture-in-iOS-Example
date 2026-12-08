@@ -44,9 +44,9 @@ public final class DefaultStockAlertRepository: StockAlertRepository {
         return broadcast.values { $0.contains(productId: productId) }
     }
 
-    public func save(_ stockAlerts: StockAlerts) throws {
+    public func save(_ stockAlerts: StockAlerts) {
         followOwner()
-        try store.setItems(stockAlerts.items, for: owner)
+        store.setItems(stockAlerts.items, for: owner)
         broadcast.send(stockAlerts)
     }
 

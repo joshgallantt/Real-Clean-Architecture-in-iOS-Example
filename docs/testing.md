@@ -213,7 +213,7 @@ is about the system, and it reads the same whether or not anybody would notice.
 "The user" is dull on purpose. What is left to vary in the sentence is the
 behaviour.
 
-The driver may name concrete types — a `FakeReluctantBagStore`, a `FakeCatalog`, a
+The driver may name concrete types — an `InMemoryBagStore`, a `FakeCatalog`, a
 `TestClock`. The tests may not, and other role objects are folded into it: the
 product suite's `User` owns the fake catalogue, so a test writes
 `user.losesSignal()` and never constructs a shop.
@@ -230,8 +230,7 @@ is guessing how many turns it takes. Both pass on the machine they were written
 on. Neither appears anywhere in this repository; the lint rules `no-delays`,
 `no-yields-as-waits` and `tests-do-not-wait-for-time` refuse them.
 
-**Time is a parameter.** Every delay in the product — the retry after a failed
-write, the pause before search suggests, how long a snackbar stays, the moment
+**Time is a parameter.** Every delay in the product — the pause before search suggests, how long a snackbar stays, the moment
 a sign-in runs out — takes `any Clock<Duration>` through its initialiser. The
 one `ContinuousClock()` is in `DataAssembler`. A test passes a `TestClock` from
 `Library/TestClock` and moves it:
@@ -331,9 +330,11 @@ checks what a lock and an annotation would only ask you to believe. There is
 no `Mutex`, no `NSLock`, no `nonisolated(unsafe)` and no `@preconcurrency` in
 the repository, and `no-silenced-concurrency` keeps it so.
 
-**One sleep remains.** `ReportingAJourneyTests` in `TrackingUI` hosts real
-SwiftUI views and waits for a real push animation, which no clock of ours
-drives. It is the exception, and it is one test.
+**No sleep remains.** `ReportingAJourneyTests` in `TrackingUI` hosts real
+SwiftUI views and a real push animation, which no clock of ours drives. It
+waits for the screen to report that it arrived and for UIKit to say the
+transition is over, and it gives the views the time they read through the
+environment, so the test moves that time itself.
 
 **Evans** is absent from this page and present in the code: DDD does not discuss
 doubles, but it supplies the language the drivers speak, and the Repository

@@ -43,9 +43,9 @@ public final class DefaultWishlistRepository: WishlistRepository {
         return wishlists.values { $0.contains(productId: productId) }
     }
 
-    public func save(_ wishlist: Wishlist) throws {
+    public func save(_ wishlist: Wishlist) {
         followOwner()
-        try store.setItems(wishlist.items, for: owner)
+        store.setItems(wishlist.items, for: owner)
         wishlists.send(wishlist)
     }
 
