@@ -3,7 +3,7 @@
 # Scripts/test.sh (or --build) first if you have changed code since.
 project: CleanArchitecture.xcodeproj
 schemes:
-  - iPhone
+  - CleanShop
 skip_build: true
 index_store_path:
   - .build/dd/Index.noindex/DataStore

@@ -99,7 +99,7 @@ Each module in this project has one axis of change. A new screen design changes 
 │   ├── Broadcast/              # A present value and a stream of the values after it
 │   ├── TestClock/              # A clock that a test moves, and the two waits the tests use
 │   └── SnapshotTestSupport/    # What the snapshot tiers share
-└── iPhone/                     # Application layer — composition root
+└── App/                        # Application layer — composition root
     ├── Composition/            # CompositionRoot + its three assemblers, Catalog, and the demo's second root
     ├── Navigation/             # Navigator + Destination
     └── Main/                   # App entry point, phases, tab screen
@@ -118,7 +118,7 @@ The application has five tabs. **Home** and **Search** show the real [DummyJSON]
 ```
 ┌──────────────────────────────────────────┐
 │          Application Layer               │  Composition root, in three
-│  iPhone/ CompositionRoot — Data, Domain  │  phases. Wires all dependencies
+│  App/ CompositionRoot    — Data, Domain  │  phases. Wires all dependencies
 │  and Presentation assemblers, Navigator  │  and chooses every concrete
 │                                          │  type. Pure wiring.
 ├──────────────────────────────────────────┤
@@ -756,7 +756,7 @@ Nothing below the application layer knows that a demo is possible. `Component/Ba
 
 The application builds the composition root in three phases. The phases have the names of the three layers that the architecture already has.
 
-**[`iPhone/Composition/CompositionRoot.swift`](../iPhone/Composition/CompositionRoot.swift)**
+**[`App/Composition/CompositionRoot.swift`](../App/Composition/CompositionRoot.swift)**
 ```swift
 @MainActor
 final class CompositionRoot {
@@ -782,7 +782,7 @@ Each phase receives only the phase before it. `DomainAssembler` cannot reach the
 
 This is still **one** composition root in Seemann's sense: one location where the application composes the modules. Three assemblers constructed here, in one sequence, are one root with named phases. They are not three locations where composition occurs. No other part of the application can build any of them.
 
-**[`iPhone/Composition/DataAssembler.swift`](../iPhone/Composition/DataAssembler.swift)** — each concrete store and client, and nothing more:
+**[`App/Composition/DataAssembler.swift`](../App/Composition/DataAssembler.swift)** — each concrete store and client, and nothing more:
 
 ```swift
 @MainActor
@@ -799,7 +799,7 @@ struct DataAssembler {
     init() {
         let clock = ContinuousClock()
         self.clock = clock
-        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "io.flixly.iPhone"), clock: clock)
+        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "com.example.CleanShop"), clock: clock)
         authClient = FakeAuthClient(userStore: UserDefaultsUserStore(), tokenLifetime: Self.signInLasts)
         searchHistoryStore = UserDefaultsSearchHistoryStore()
         // ...one line for each remaining store and client
@@ -809,7 +809,7 @@ struct DataAssembler {
 
 How long a sign-in stays valid, the selection of `UserDefaults` for each store, the clock that each delay waits on — the application decides all of these *here*, and you can read them as one list. Martin states this directly in Chapter 30: the database is a detail. A separate phase for the details is what makes them a list that you can read, in the place of some lines in a longer initialiser.
 
-**[`iPhone/Composition/DomainAssembler.swift`](../iPhone/Composition/DomainAssembler.swift)** — the component containers, built over those stores:
+**[`App/Composition/DomainAssembler.swift`](../App/Composition/DomainAssembler.swift)** — the component containers, built over those stores:
 
 ```swift
 @MainActor
@@ -826,7 +826,7 @@ struct DomainAssembler {
 
 The application gives `Catalog` to this phase and does not build it from `DataAssembler`, because a demo replaces a full catalog of decorated use cases. That is a substitution at the *domain* level and not a selection of a backend, thus it does not belong to the data phase. It comes from outside for the same reason that it always did.
 
-**[`iPhone/Composition/PresentationAssembler.swift`](../iPhone/Composition/PresentationAssembler.swift)** — the feature containers and the tab views, from use cases only:
+**[`App/Composition/PresentationAssembler.swift`](../App/Composition/PresentationAssembler.swift)** — the feature containers and the tab views, from use cases only:
 
 ```swift
 @MainActor
@@ -878,7 +878,7 @@ The container takes the data sources that it cannot make itself. It then constru
 
 There is no login gate at start-up. `MainViewModel` operates a small phase machine: a splash screen, then a welcome screen for a guest, or the tabs directly for a session that the application restored.
 
-**[`iPhone/Main/MainViewModel.swift`](../iPhone/Main/MainViewModel.swift)**
+**[`App/Main/MainViewModel.swift`](../App/Main/MainViewModel.swift)**
 ```swift
 @MainActor
 @Observable
@@ -901,7 +901,7 @@ final class MainViewModel {
 
 The two guards state the same rule two times. Whatever the splash screen waited for, a shopper who authenticated in that time has already moved the application forward, and the timer must not move it back.
 
-**[`iPhone/Main/Main.swift`](../iPhone/Main/Main.swift)** switches on the phase, and attaches the two hosts at the root:
+**[`App/Main/Main.swift`](../App/Main/Main.swift)** switches on the phase, and attaches the two hosts at the root:
 
 ```swift
 TabScreen(navigator: ..., snackbarPresenter: ..., homeView: ..., /* ... */)
@@ -934,7 +934,7 @@ public protocol SearchNavigation: AnyObject {
 
 `Destination` is a `Hashable` enumeration that holds all the route types. It also declares navigation *policy*: which destinations need an account.
 
-**[`iPhone/Navigation/Destination.swift`](../iPhone/Navigation/Destination.swift)**
+**[`App/Navigation/Destination.swift`](../App/Navigation/Destination.swift)**
 ```swift
 public enum Destination: Hashable {
     case catalog(CatalogFilter)
@@ -977,7 +977,7 @@ The policy is in the enumeration and not in the screens. A guest can open the ca
 
 `makeView()` sends the construction to the UIDI container that owns the view. Thus view creation stays in the DI layer. Note that `ProductUIDI` supplies `.productDetails`, and not the feature that pushed it.
 
-**[`iPhone/Navigation/Navigator.swift`](../iPhone/Navigation/Navigator.swift)**
+**[`App/Navigation/Navigator.swift`](../App/Navigation/Navigator.swift)**
 ```swift
 @MainActor
 @Observable
@@ -1081,7 +1081,7 @@ The UI packages other than `BagUI`, `HomeUI`, `OrderUI`, `ProductActionsUI`, `Se
 ## Module dependencies
 
 ```
-iPhone (App)
+CleanShop (App)
 ├── SessionDI    ──▶  Session ◀── SessionData
 ├── ProductDI    ──▶  Product ──▶ Money
 │                ◀──  ProductData  ──▶  Networking
@@ -1150,7 +1150,7 @@ Swift Package Manager and the compiler apply all of this. Convention does not.
 You need Xcode with the iOS 26 SDK. The packages target `.iOS(.v26)` and swift-tools 6.2.
 
 1. Open `CleanArchitecture.xcodeproj`.
-2. Build the `iPhone` scheme and run it.
+2. Build the `CleanShop` scheme and run it.
 3. Tap **Continue as Guest** to browse Home and Search immediately, against the real [DummyJSON](https://dummyjson.com) catalog.
 4. Authentication occurs fully on the device. Create an account with any email address and password, then log in with the same data. If you tap the heart on a product while you are signed out, the application asks for an account and then completes the action.
 5. A session stays valid for seven days and then expires. To log out before that, use the Account tab.

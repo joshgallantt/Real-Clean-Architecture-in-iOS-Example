@@ -46,7 +46,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		1418DD6E2E3E53DC00191417 /* iPhone.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1418DD6E2E3E53DC00191417 /* CleanShop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CleanShop.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DEE0ED487702398FA9D4EA67 /* AcceptanceTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = "AcceptanceTests.xctestplan"; sourceTree = "<group>"; };
 		99136CEF5462F7A8AE2249C0 /* AllTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = "AllTests.xctestplan"; sourceTree = "<group>"; };
 		85E5FA72B5DCE36CD10136F9 /* SnapshotTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = "SnapshotTests.xctestplan"; sourceTree = "<group>"; };
@@ -54,9 +54,9 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		1418DD6F2E3E53DC00191417 /* iPhone */ = {
+		1418DD6F2E3E53DC00191417 /* App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = iPhone;
+			path = App;
 			sourceTree = "<group>";
 		};
 		1FC89AB1CC3D2995BE6DE363 /* Component */ = {
@@ -129,7 +129,7 @@
 				1FC89AB1CC3D2995BE6DE363 /* Component */,
 				457FDC33EFC0F3BE9DAEC6B6 /* UI */,
 				31A26CEA486B92EE7335392A /* Library */,
-				1418DD6F2E3E53DC00191417 /* iPhone */,
+				1418DD6F2E3E53DC00191417 /* App */,
 				3540EFE36F266C1CB89F3346 /* TestPlans */,
 				1485C9A92E29746D0006933B /* Products */,
 			);
@@ -138,7 +138,7 @@
 		1485C9A92E29746D0006933B /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				1418DD6E2E3E53DC00191417 /* iPhone.app */,
+				1418DD6E2E3E53DC00191417 /* CleanShop.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -157,9 +157,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		1418DD6D2E3E53DC00191417 /* iPhone */ = {
+		1418DD6D2E3E53DC00191417 /* CleanShop */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 1418DD8C2E3E53DE00191417 /* Build configuration list for PBXNativeTarget "iPhone" */;
+			buildConfigurationList = 1418DD8C2E3E53DE00191417 /* Build configuration list for PBXNativeTarget "CleanShop" */;
 			buildPhases = (
 				1418DD6A2E3E53DC00191417 /* Sources */,
 				1418DD6B2E3E53DC00191417 /* Frameworks */,
@@ -170,9 +170,9 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				1418DD6F2E3E53DC00191417 /* iPhone */,
+				1418DD6F2E3E53DC00191417 /* App */,
 			);
-			name = iPhone;
+			name = CleanShop;
 			packageProductDependencies = (
 				1418DDB82E3E542300191417 /* BagUIDI */,
 				1418DDBA2E3E542300191417 /* HomeUIDI */,
@@ -211,8 +211,8 @@
 				C68D82F55C1C2508109B344C /* SettingsDI */,
 				15C9A5888A5B8EE7D759C93E /* SettingsUIDI */,
 			);
-			productName = iPhone;
-			productReference = 1418DD6E2E3E53DC00191417 /* iPhone.app */;
+			productName = CleanShop;
+			productReference = 1418DD6E2E3E53DC00191417 /* CleanShop.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -244,7 +244,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				1418DD6D2E3E53DC00191417 /* iPhone */,
+				1418DD6D2E3E53DC00191417 /* CleanShop */,
 			);
 		};
 /* End PBXProject section */
@@ -281,7 +281,7 @@
 				DEVELOPMENT_TEAM = 9B2U3UUSPX;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Example;
+				INFOPLIST_KEY_CFBundleDisplayName = "Clean Shop";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "We use what you look at and buy in the app to see what is working and make the shop better. We never sell it.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -295,7 +295,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = io.flixly.iPhone;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.CleanShop;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
@@ -320,7 +320,7 @@
 				DEVELOPMENT_TEAM = 9B2U3UUSPX;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Example;
+				INFOPLIST_KEY_CFBundleDisplayName = "Clean Shop";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "We use what you look at and buy in the app to see what is working and make the shop better. We never sell it.";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -334,7 +334,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = io.flixly.iPhone;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.CleanShop;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
@@ -470,7 +470,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		1418DD8C2E3E53DE00191417 /* Build configuration list for PBXNativeTarget "iPhone" */ = {
+		1418DD8C2E3E53DE00191417 /* Build configuration list for PBXNativeTarget "CleanShop" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				1418DD8D2E3E53DE00191417 /* Debug */,

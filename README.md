@@ -311,7 +311,7 @@ say what it should do.
 │   └── Wishlist/  ── the one you just read
 ├── UI/            Presentation. One package per feature, plus shared kits.
 ├── Library/       Infrastructure with no domain knowledge (Networking, Broadcast, TestClock).
-└── iPhone/        The composition root: the one place that knows every concrete type.
+└── App/           The composition root: the one place that knows every concrete type.
 ```
 
 Every folder under `Component/`, `UI/` and `Library/` is a separate Swift package, so the folder tree *is* the dependency graph. Here is the one you just read, with the arrows drawn on:
@@ -320,7 +320,7 @@ Every folder under `Component/`, `UI/` and `Library/` is a separate Swift packag
 %%{init: {"flowchart": {"wrappingWidth": 300}}}%%
 graph TD
     UI["target ProductActionsUI<br/>UI/ProductActionsUI/<br/>① WishlistButtonViewModel"]
-    APP["iPhone/ — the composition root"]
+    APP["App/ — the composition root"]
 
     subgraph PKG["Component/Wishlist/"]
         DI["target WishlistDI — Sources/DI/"]
@@ -349,7 +349,7 @@ Now look for an arrow that is not there. Nothing goes from `ProductActionsUI` to
 
 Two things worth knowing before you read further:
 
-- **`iPhone/` is the only place concrete types are chosen.** Everything else receives protocols. That is why swapping the on-device auth for a real backend is one new `AuthClient` conformance and one changed line.
+- **`App/` is the only place concrete types are chosen.** Everything else receives protocols. That is why swapping the on-device auth for a real backend is one new `AuthClient` conformance and one changed line.
 - **`Money` is a domain component, not a library.** Exact arithmetic and same-currency addition are the business's rules about prices, not a utility's guarantee about numbers.
 
 ---
@@ -359,7 +359,7 @@ Two things worth knowing before you read further:
 - **[docs/architecture.md](docs/architecture.md)** — the full reference: every layer, ports and hosts, the composition root's three phases, navigation, the testing strategy, and the complete module graph.
 - **[docs/testing.md](docs/testing.md)** — the tiers, the doubles, the one actor, the test clock, and the checks that hold all of it in place.
 - **[`Component/Wishlist/`](Component/Wishlist/)** — the feature you just walked through, in full.
-- **[`iPhone/Composition/`](iPhone/Composition/)** — where it is all wired together.
+- **[`App/Composition/`](App/Composition/)** — where it is all wired together.
 
 ---
 
@@ -368,7 +368,7 @@ Two things worth knowing before you read further:
 You need Xcode with the iOS 26 SDK. The packages target `.iOS(.v26)` and swift-tools 6.2.
 
 1. Open `CleanArchitecture.xcodeproj`.
-2. Build the `iPhone` scheme and run it.
+2. Build the `CleanShop` scheme and run it.
 3. Tap **Continue as Guest** to browse Home and Search against the real [DummyJSON](https://dummyjson.com) catalog.
 4. Tap the heart on a product while signed out. That is the walkthrough above, running.
 5. Sessions last seven days. Log out from the Account tab.

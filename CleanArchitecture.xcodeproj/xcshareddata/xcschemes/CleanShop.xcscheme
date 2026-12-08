@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "1418DD6D2E3E53DC00191417"
-               BuildableName = "iPhone.app"
-               BlueprintName = "iPhone"
+               BuildableName = "CleanShop.app"
+               BlueprintName = "CleanShop"
                ReferencedContainer = "container:CleanArchitecture.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -134,8 +134,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "1418DD6D2E3E53DC00191417"
-            BuildableName = "iPhone.app"
-            BlueprintName = "iPhone"
+            BuildableName = "CleanShop.app"
+            BlueprintName = "CleanShop"
             ReferencedContainer = "container:CleanArchitecture.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -151,8 +151,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "1418DD6D2E3E53DC00191417"
-            BuildableName = "iPhone.app"
-            BlueprintName = "iPhone"
+            BuildableName = "CleanShop.app"
+            BlueprintName = "CleanShop"
             ReferencedContainer = "container:CleanArchitecture.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

@@ -11,6 +11,9 @@
 # A number may rise for one reason only: Dune itself now finds more. A rule added or edited in
 # dune/rules/ in the same commit is seen and allowed for that rule. An update to Dune's own
 # checks is not something this script can see, so that commit says so with DUNE_FINDS_MORE=1.
+#
+# A file moved in the commit carries its count with it: the same findings under a new path
+# are not more findings.
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
@@ -33,7 +36,15 @@ def staged_rules():
     return {os.path.basename(name).removesuffix(".json") for name in names}
 
 
+def staged_moves():
+    lines = subprocess.run(
+        ["git", "diff", "--cached", "-M", "--name-status", "--diff-filter=R"], capture_output=True, text=True
+    ).stdout.splitlines()
+    return {new: old for _, old, new in (line.split("\t") for line in lines)}
+
+
 grew = []
+moved = staged_moves()
 
 before, after = at("HEAD", "dune/baseline.json"), at("", "dune/baseline.json")
 changed = staged_rules()
@@ -41,7 +52,7 @@ for rule, files in after.items():
     if rule in changed:
         continue
     for path, count in files.items():
-        allowed = before.get(rule, {}).get(path, 0)
+        allowed = before.get(rule, {}).get(moved.get(path, path), 0)
         if count > allowed:
             grew.append(f"dune/baseline.json: {rule} in {path} goes from {allowed} to {count}")
 

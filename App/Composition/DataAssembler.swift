@@ -29,14 +29,14 @@ struct DataAssembler {
 
     let trackingConsent: TrackingConsentSource
 
-    static let trackingSubsystem = "io.flixly.iPhone"
+    static let trackingSubsystem = "com.example.CleanShop"
 
     static let signInLasts: TimeInterval = 60 * 60 * 24 * 7
 
     init() {
         let clock = ContinuousClock()
         self.clock = clock
-        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "io.flixly.iPhone"), clock: clock)
+        sessionStore = DefaultSessionStore(vault: KeychainSessionVault(service: "com.example.CleanShop"), clock: clock)
         authClient = FakeAuthClient(userStore: UserDefaultsUserStore(), tokenLifetime: Self.signInLasts)
         searchHistoryStore = UserDefaultsSearchHistoryStore()
         wishlistStore = UserDefaultsWishlistStore()

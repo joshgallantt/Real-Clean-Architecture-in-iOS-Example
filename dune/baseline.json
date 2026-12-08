@@ -207,10 +207,10 @@
     "UI/WishlistUI/Sources/UI/Saved/SavedProductsListView.swift": 5,
     "UI/WishlistUI/Sources/UI/WishlistScreen/WishlistScreenView.swift": 7,
     "UI/WishlistUI/Sources/UI/WishlistTrackingPlan.swift": 10,
-    "iPhone/Composition/Demo/Catalog.swift": 7,
-    "iPhone/Composition/Demo/Demo.swift": 34,
-    "iPhone/Composition/Demo/DemoShop.swift": 49,
-    "iPhone/Navigation/Destination.swift": 8
+    "App/Composition/Demo/Catalog.swift": 7,
+    "App/Composition/Demo/Demo.swift": 34,
+    "App/Composition/Demo/DemoShop.swift": 49,
+    "App/Navigation/Destination.swift": 8
   },
   "no-default-parameters": {
     "Component/Bag/Sources/Domain/Model/Bag.swift": 1,
@@ -283,8 +283,8 @@
     "UI/SettingsUI/Tests/SettingsUIUnitTests/SettingsScreenViewModelTests.swift": 2,
     "UI/SnackbarUI/Sources/SnackbarUI/Snackbar.swift": 2,
     "UI/SnackbarUI/Sources/SnackbarUIHost/SnackbarHostModifier.swift": 1,
-    "iPhone/Composition/CompositionRoot.swift": 1,
-    "iPhone/Composition/Demo/DemoShop.swift": 2,
-    "iPhone/Navigation/Navigator.swift": 1
+    "App/Composition/CompositionRoot.swift": 1,
+    "App/Composition/Demo/DemoShop.swift": 2,
+    "App/Navigation/Navigator.swift": 1
   }
 }

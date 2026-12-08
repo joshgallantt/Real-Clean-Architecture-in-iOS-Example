@@ -20,8 +20,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 PROJECT="CleanArchitecture.xcodeproj"
-SCHEME="${SCHEME:-iPhone}"
-ARCHIVE="${ARCHIVE:-.build/verify/iPhone.xcarchive}"
+SCHEME="${SCHEME:-CleanShop}"
+ARCHIVE="${ARCHIVE:-.build/verify/CleanShop.xcarchive}"
 
 bold=$'\033[1m'; red=$'\033[31m'; green=$'\033[32m'; dim=$'\033[2m'; off=$'\033[0m'
 [ -t 1 ] || { bold=""; red=""; green=""; dim=""; off=""; }
@@ -94,7 +94,7 @@ if ! xcodebuild archive \
     exit 1
 fi
 
-binary=$(find "$ARCHIVE/Products/Applications" -type f -perm +111 -name 'iPhone' | head -1)
+binary=$(find "$ARCHIVE/Products/Applications" -type f -perm +111 -name 'CleanShop' | head -1)
 [ -z "$binary" ] && { fail "no binary in the archive"; exit 1; }
 pass "archived $(du -h "$binary" | cut -f1) binary"
 

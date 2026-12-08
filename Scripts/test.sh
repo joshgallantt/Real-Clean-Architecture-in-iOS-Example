@@ -22,7 +22,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 PROJECT="CleanArchitecture.xcodeproj"
-SCHEME="${SCHEME:-iPhone}"
+SCHEME="${SCHEME:-CleanShop}"
 SIMULATOR="${SIMULATOR:-iPhone 17}"
 DERIVED="${DERIVED:-.build/dd}"
 LOGS=".test-logs"

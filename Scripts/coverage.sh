@@ -60,7 +60,7 @@ def area(path):
     if "/Tests/" in path or "/TestSupport/" in path or "/.build/" in path:
         return None
     if re.search(r"/Sources/\w*DI/", path):  return "DI and wiring"
-    if "/iPhone/" in path:                   return "composition root"
+    if "/App/" in path:                   return "composition root"
     if "/Sources/Domain/" in path:           return "domain"
     if "/Sources/Data/" in path:             return "data"
     if "/Library/" in path:                  return "library"
