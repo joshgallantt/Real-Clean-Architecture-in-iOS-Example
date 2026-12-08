@@ -6,15 +6,15 @@ import Settings
 @Suite("Settings belong to whoever is signed in")
 struct SettingsBelongToWhoeverIsSignedInTests {
     @Test(
-        "A shopper's settings are still there when they come back",
+        "The user still has their settings when they come back",
         arguments: SettingKey.allCases
     )
     func settingsSurviveLeaving(_ key: SettingKey) async {
         let defaults = Settings()
-        let shopper = Shopper(signedInAs: 42)
-        await shopper.turn(key, !defaults.value(for: key))
+        let user = User(signedInAs: 42)
+        await user.turn(key, !defaults.value(for: key))
 
-        let returning = shopper.leaveAndComeBack()
+        let returning = user.leaveAndComeBack()
 
         #expect(await returning.isOn(key) == !defaults.value(for: key))
         for other in SettingKey.allCases where other != key {
@@ -24,40 +24,40 @@ struct SettingsBelongToWhoeverIsSignedInTests {
 
     @Test("The user who signs out while a setting is still being written does not hand it to the guest who follows")
     func signingOutWhileASettingIsBeingWritten() async {
-        let asAGuest = await Shopper().sees(.pushNotifications)
-        let shopper = Shopper(signedInAs: 1)
-        let turning = await shopper.startsTurningWhileTheDiskIsSlow(.pushNotifications, !asAGuest)
+        let asAGuest = await User().sees(.pushNotifications)
+        let user = User(signedInAs: 1)
+        let turning = await user.startsTurningWhileTheDiskIsSlow(.pushNotifications, !asAGuest)
 
-        shopper.signOut()
-        await shopper.theDiskFinishes(turning)
+        user.signOut()
+        await user.theDiskFinishes(turning)
 
-        #expect(await shopper.sees(.pushNotifications) == asAGuest)
+        #expect(await user.sees(.pushNotifications) == asAGuest)
     }
 
-    @Test("Two shoppers do not see each other's settings")
+    @Test("The user does not see another user's settings")
     func settingsAreNotShared() async {
-        let shopper = Shopper(signedInAs: 1)
-        await shopper.turn(.pushNotifications, true)
+        let user = User(signedInAs: 1)
+        await user.turn(.pushNotifications, true)
 
-        shopper.signIn(asUserId: 2)
-        #expect(await shopper.isOn(.pushNotifications) == false)
+        user.signIn(asUserId: 2)
+        #expect(await user.isOn(.pushNotifications) == false)
 
-        shopper.signIn(asUserId: 1)
-        #expect(await shopper.isOn(.pushNotifications) == true)
+        user.signIn(asUserId: 1)
+        #expect(await user.isOn(.pushNotifications) == true)
     }
 
-    @Test("Signing in and back out again does not carry settings between the guest and the account")
+    @Test("The user who signs in and back out again carries no settings between the guest and the account")
     func guestAndAccountSettingsAreKeptApart() async {
-        let shopper = Shopper()
-        await shopper.turn(.pushNotifications, true)
+        let user = User()
+        await user.turn(.pushNotifications, true)
 
-        shopper.signIn(asUserId: 42)
-        #expect(await shopper.isOn(.pushNotifications) == false)
+        user.signIn(asUserId: 42)
+        #expect(await user.isOn(.pushNotifications) == false)
 
-        await shopper.turn(.bagChangesSection, false)
-        shopper.signOut()
+        await user.turn(.bagChangesSection, false)
+        user.signOut()
 
-        #expect(await shopper.isOn(.pushNotifications) == true)
-        #expect(await shopper.isOn(.bagChangesSection) == true)
+        #expect(await user.isOn(.pushNotifications) == true)
+        #expect(await user.isOn(.bagChangesSection) == true)
     }
 }

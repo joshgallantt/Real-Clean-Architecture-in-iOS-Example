@@ -2,16 +2,31 @@ import Product
 import ProductData
 import ProductDI
 
-/// Martin, *Clean Architecture* (2017), Ch. 26 — The Main Component: the feature wired exactly as
-/// the composition root wires it. Nothing here reaches past a use case into a repository, a client
-/// or a DTO.
-struct Shop {
-    let catalog: FakeCatalog
+struct User {
+    typealias Trouble = FakeCatalog.Trouble
+
+    private let catalog: FakeCatalog
     private let di: ProductDI
 
-    init(catalog: FakeCatalog = FakeCatalog()) {
+    init() {
+        self.init(catalog: FakeCatalog())
+    }
+
+    init(shopSells items: [CatalogItem]) {
+        self.init(catalog: FakeCatalog(items: items))
+    }
+
+    private init(catalog: FakeCatalog) {
         self.catalog = catalog
         self.di = ProductDI(client: DummyJSONProductClient(httpClient: catalog))
+    }
+
+    func losesSignal() async {
+        await catalog.goOffline()
+    }
+
+    func runsInto(_ trouble: Trouble) async {
+        await catalog.runInto(trouble)
     }
 
     func browse(page: Int = 0, pageSize: Int = 30) async -> Result<[Product], ProductError> {

@@ -5,30 +5,28 @@ import Settings
 @MainActor
 @Suite("Turning a toggle")
 struct TurningAToggleTests {
-    // SettingsMenu-17: Turning a toggle writes through immediately — no separate save step.
-    @Test("Turning a toggle writes through immediately — no separate save step")
+    @Test("The user who turns a toggle has it written through immediately — no separate save step")
     func togglingWritesThroughImmediately() async {
-        let shopper = Shopper()
-        await shopper.opensScreen()
+        let user = User()
+        await user.opensScreen()
 
-        shopper.toggles(.pushNotifications, to: true)
-        await shopper.settle()
+        user.toggles(.pushNotifications, to: true)
+        await user.settle()
 
-        #expect(shopper.isOn(.pushNotifications) == true)
+        #expect(user.isOn(.pushNotifications) == true)
     }
 
-    // SettingsMenu-18: Turning one toggle leaves every other row exactly as it was.
-    @Test("Turning one toggle leaves every other row exactly as it was")
+    @Test("The user who turns one toggle leaves every other row exactly as it was")
     func togglingOneLeavesTheRest() async {
-        let shopper = Shopper(signedIn: true)
-        await shopper.opensScreen()
+        let user = User(signedIn: true)
+        await user.opensScreen()
         let others = SettingKey.allCases.filter { $0 != .bagChangesSection }
-        let before = others.map { shopper.isOn($0) }
+        let before = others.map { user.isOn($0) }
 
-        shopper.toggles(.bagChangesSection, to: false)
-        await shopper.settle()
+        user.toggles(.bagChangesSection, to: false)
+        await user.settle()
 
-        #expect(others.map { shopper.isOn($0) } == before)
-        #expect(shopper.isOn(.bagChangesSection) == false)
+        #expect(others.map { user.isOn($0) } == before)
+        #expect(user.isOn(.bagChangesSection) == false)
     }
 }

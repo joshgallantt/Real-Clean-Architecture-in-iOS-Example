@@ -6,57 +6,54 @@ import StockAlert
 
 @MainActor
 @Suite("Keeping a stock alert")
-/// The modelling decision, asserted rather than assumed. An alert is wanting to be told; whether
-/// the shop has any is a fact about the shop. So no alert is cleared on the shopper's behalf, and
-/// something that sells out again is waited on again without their asking twice.
 struct KeepingAStockAlertTests {
-    @Test("Something that comes back keeps its alert — it is only shown as back")
+    @Test("The user keeps their alert on something that comes back — it is only shown as back")
     func keepsItsAlertWhenBack() async {
-        let shopper = Shopper(signedInAs: 1)
-        await shopper.setAlert(productId: 1)
+        let user = User(signedInAs: 1)
+        await user.setAlert(productId: 1)
 
-        shopper.theShopSells(inStock(1))
+        user.theShopSells(inStock(1))
 
-        #expect(await shopper.shownAsBack() == [pid(1)])
-        #expect(shopper.stockAlerts.contains(productId: pid(1)))
+        #expect(await user.shownAsBack() == [pid(1)])
+        #expect(user.stockAlerts.contains(productId: pid(1)))
     }
 
-    @Test("Something that sells out again is waited on again, with nobody asked to set the alert twice")
+    @Test("The user is waiting again on something that sells out again, without being asked to set the alert twice")
     func sellsOutAgain() async {
-        let shopper = Shopper(signedInAs: 1)
-        await shopper.setAlert(productId: 1)
-        shopper.theShopSells(inStock(1))
-        #expect(await shopper.shownAsBack() == [pid(1)])
+        let user = User(signedInAs: 1)
+        await user.setAlert(productId: 1)
+        user.theShopSells(inStock(1))
+        #expect(await user.shownAsBack() == [pid(1)])
 
-        shopper.theShopSells(soldOut(1))
+        user.theShopSells(soldOut(1))
 
-        #expect(await shopper.shownAsSoldOut() == [pid(1)])
-        #expect(await shopper.shownAsBack() == [])
+        #expect(await user.shownAsSoldOut() == [pid(1)])
+        #expect(await user.shownAsBack() == [])
     }
 
-    @Test("Turning the alert off stops it being shown, back or not")
+    @Test("The user who turns the alert off stops being shown it, back or not")
     func turningItOff() async {
-        let shopper = Shopper(signedInAs: 1)
-        await shopper.setAlert(productId: 1)
-        shopper.theShopSells(inStock(1))
+        let user = User(signedInAs: 1)
+        await user.setAlert(productId: 1)
+        user.theShopSells(inStock(1))
 
-        await shopper.clearAlert(productId: 1)
+        await user.clearAlert(productId: 1)
 
-        #expect(await shopper.shownAsSoldOut() == [])
-        #expect(await shopper.shownAsBack() == [])
-        #expect(shopper.stockAlerts.isEmpty)
+        #expect(await user.shownAsSoldOut() == [])
+        #expect(await user.shownAsBack() == [])
+        #expect(user.stockAlerts.isEmpty)
     }
 
-    @Test("The bell follows the alert, not the shelf")
+    @Test("The user sees the bell follow the alert, not the shelf")
     func theBellFollowsTheAlert() async {
-        let shopper = Shopper(signedInAs: 1)
-        await shopper.watchTheBell(onProductId: 1)
-        shopper.theShopSells(inStock(1))
+        let user = User(signedInAs: 1)
+        await user.watchTheBell(onProductId: 1)
+        user.theShopSells(inStock(1))
 
-        await shopper.setAlert(productId: 1)
-        #expect(shopper.bellIsOn[pid(1)] == true)
+        await user.setAlert(productId: 1)
+        #expect(user.bellIsOn[pid(1)] == true)
 
-        await shopper.clearAlert(productId: 1)
-        #expect(shopper.bellIsOn[pid(1)] == false)
+        await user.clearAlert(productId: 1)
+        #expect(user.bellIsOn[pid(1)] == false)
     }
 }

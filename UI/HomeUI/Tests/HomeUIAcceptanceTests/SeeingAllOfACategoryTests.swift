@@ -5,53 +5,43 @@ import Product
 
 @MainActor
 @Suite("Seeing all of a category", .serialized)
-/// The user's own words: a "View All" button, not "See All". It reuses the category results the
-/// shop already offers elsewhere (`Component/Product`'s `BrowseCatalogUseCase`, filtered by
-/// category) rather than a second, Home-only category screen — which module supplies that screen is
-/// the architect's call, not this suite's. `HomeNavigation` gains the same shape of route
-/// `SearchNavigation` already has for it.
 struct SeeingAllOfACategoryTests {
-    // HomeFeedCarousels-13: View All opens that category's results, not another's.
-    @Test("View All opens that category's results, not another's")
+    @Test("The user who taps View All opens that category's results, not another's")
     func viewAllOpensItsOwnCategory() async {
-        let shopper = Shopper()
-        shopper.sells(.beauty, products(1...5, category: "beauty"))
-        shopper.sells(.fragrances, products(101...105, category: "fragrances"))
-        await shopper.opensHome()
+        let user = User()
+        user.sells(.beauty, products(1...5, category: "beauty"))
+        user.sells(.fragrances, products(101...105, category: "fragrances"))
+        await user.opensHome()
 
-        shopper.tapsViewAll(for: .fragrances)
+        user.tapsViewAll(for: .fragrances)
 
-        #expect(shopper.navigation.openedCatalogs == [.category(.fragrances)])
+        #expect(user.navigation.openedCatalogs == [.category(.fragrances)])
     }
 
-    // HomeFeedCarousels-14: Every carousel shown offers its own working View All button — not
-    // only the first one, and not only the one a shopper happens to tap.
-    @Test("Every carousel shown offers its own working View All button")
+    @Test("The user is offered a working View All button by every carousel shown")
     func everyCarouselOffersViewAll() async {
-        let shopper = Shopper()
-        shopper.sells(.beauty, products(1...5, category: "beauty"))
-        shopper.sells(.fragrances, products(101...105, category: "fragrances"))
-        shopper.sells(.furniture, products(201...206, category: "furniture"))
-        await shopper.opensHome()
+        let user = User()
+        user.sells(.beauty, products(1...5, category: "beauty"))
+        user.sells(.fragrances, products(101...105, category: "fragrances"))
+        user.sells(.furniture, products(201...206, category: "furniture"))
+        await user.opensHome()
 
         for category in [ProductCategory.beauty, .fragrances, .furniture] {
-            shopper.tapsViewAll(for: category)
+            user.tapsViewAll(for: category)
         }
 
-        #expect(shopper.navigation.openedCatalogs == [.category(.beauty), .category(.fragrances), .category(.furniture)])
+        #expect(user.navigation.openedCatalogs == [.category(.beauty), .category(.fragrances), .category(.furniture)])
     }
 
-    // HomeFeedCarousels-15: Tapping View All does not change what Home itself is showing, so
-    // coming back to it shows exactly what was left — same categories, same products, same order.
-    @Test("Tapping View All does not change what Home itself is showing")
+    @Test("The user who taps View All does not change what Home itself is showing")
     func viewAllDoesNotChangeHome() async {
-        let shopper = Shopper()
-        shopper.sells(.beauty, products(1...5, category: "beauty"))
-        await shopper.opensHome()
-        let before = shopper.carouselsShown
+        let user = User()
+        user.sells(.beauty, products(1...5, category: "beauty"))
+        await user.opensHome()
+        let before = user.carouselsShown
 
-        shopper.tapsViewAll(for: .beauty)
+        user.tapsViewAll(for: .beauty)
 
-        #expect(shopper.carouselsShown == before)
+        #expect(user.carouselsShown == before)
     }
 }

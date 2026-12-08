@@ -5,82 +5,82 @@ import Session
 @MainActor
 @Suite("Staying signed in")
 struct StayingSignedInTests {
-    @Test("A shopper who has never signed in is a guest")
+    @Test("The user who has never signed in is a guest")
     func neverSignedIn() {
-        #expect(!Account().isSignedIn)
+        #expect(!User().isSignedIn)
     }
 
-    @Test("A shopper who signed in is still signed in the next time they open the app")
+    @Test("The user who signed in is still signed in the next time they open the app")
     func survivesRelaunch() async {
-        let shopper = Account()
-        await shopper.createAccount()
+        let user = User()
+        await user.createAccount()
 
-        let returning = shopper.leaveAndComeBack()
+        let returning = user.leaveAndComeBack()
 
         #expect(returning.isSignedIn)
         #expect(returning.nameOnScreen == "Ada Lovelace")
     }
 
-    @Test("A shopper away longer than they stay signed in comes back a guest")
+    @Test("The user away longer than they stay signed in comes back a guest")
     func signInExpires() async {
-        let shopper = Account(staysSignedInFor: .alreadyOver)
-        await shopper.createAccount()
+        let user = User(staysSignedInFor: .alreadyOver)
+        await user.createAccount()
 
-        let returning = shopper.leaveAndComeBack()
+        let returning = user.leaveAndComeBack()
 
         #expect(!returning.isSignedIn)
     }
 
     @Test("The user whose sign-in runs out while the app is open becomes a guest there and then")
     func signInRunsOutWhileOpen() async {
-        let shopper = Account()
-        await shopper.createAccount()
+        let user = User()
+        await user.createAccount()
 
-        await shopper.staysUntilTheSignInRunsOut()
+        await user.staysUntilTheSignInRunsOut()
 
-        #expect(!shopper.isSignedIn)
+        #expect(!user.isSignedIn)
     }
 
-    @Test("An expired sign-in is forgotten, not left on the device to be tried again")
+    @Test("The user whose sign-in expired has it forgotten, not left on the device to be tried again")
     func expiredSignInIsForgotten() async {
-        let shopper = Account(staysSignedInFor: .alreadyOver)
-        await shopper.createAccount()
+        let user = User(staysSignedInFor: .alreadyOver)
+        await user.createAccount()
 
-        _ = shopper.leaveAndComeBack()
+        _ = user.leaveAndComeBack()
 
-        #expect(!shopper.leaveAndComeBack().isSignedIn)
+        #expect(!user.leaveAndComeBack().isSignedIn)
     }
 
-    @Test("Signing out makes them a guest at once, and still a guest next launch")
+    @Test("The user who signs out is a guest at once, and still a guest next launch")
     func signingOut() async {
-        let shopper = Account()
-        await shopper.createAccount()
+        let user = User()
+        await user.createAccount()
 
-        await shopper.logOut()
+        await user.logOut()
 
-        #expect(!shopper.isSignedIn)
-        #expect(!shopper.leaveAndComeBack().isSignedIn)
+        #expect(!user.isSignedIn)
+        #expect(!user.leaveAndComeBack().isSignedIn)
     }
 
-    @Test("Signing in as somebody else replaces the shopper rather than adding one")
+    @Test("The user who signs in as somebody else replaces who was signed in rather than adding one")
     func signingInAsSomebodyElse() async {
-        let shopper = Account()
-        await shopper.createAccount(firstName: "Ada", email: "ada@example.com", password: "hunter2")
-        await shopper.logOut()
-        await shopper.createAccount(firstName: "Grace", email: "grace@example.com", password: "hunter2")
+        let user = User()
+        await user.createAccount(firstName: "Ada", email: "ada@example.com", password: "hunter2")
+        await user.logOut()
+        await user.createAccount(firstName: "Grace", email: "grace@example.com", password: "hunter2")
 
-        await shopper.logOut()
-        await shopper.logIn(email: "ada@example.com", password: "hunter2")
+        await user.logOut()
+        await user.logIn(email: "ada@example.com", password: "hunter2")
 
-        #expect(shopper.nameOnScreen == "Ada Lovelace")
+        #expect(user.nameOnScreen == "Ada Lovelace")
 
-        await shopper.logIn(email: "grace@example.com", password: "hunter2")
-        #expect(shopper.nameOnScreen == "Grace Lovelace")
+        await user.logIn(email: "grace@example.com", password: "hunter2")
+        #expect(user.nameOnScreen == "Grace Lovelace")
     }
 
-    @Test("The same shopper is the same shopper on every device they sign in on")
+    @Test("The user is the same user on every device they sign in on")
     func sameShopperEveryTime() async {
-        let firstDevice = Account()
+        let firstDevice = User()
         await firstDevice.createAccount(email: "ada@example.com")
         let idHere = firstDevice.session.user?.id
 

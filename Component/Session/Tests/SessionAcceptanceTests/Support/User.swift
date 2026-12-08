@@ -5,7 +5,7 @@ import SessionDI
 import TestClock
 
 @MainActor
-final class Account {
+final class User {
     private let defaults: UserDefaults
     private let tokenLifetime: TimeInterval
     private let di: SessionDI
@@ -58,8 +58,8 @@ final class Account {
         await looksAtWhoIsSignedIn()
     }
 
-    func leaveAndComeBack(staysSignedInFor tokenLifetime: TimeInterval? = nil) -> Account {
-        Account(sharing: defaults, staysSignedInFor: tokenLifetime ?? self.tokenLifetime)
+    func leaveAndComeBack(staysSignedInFor tokenLifetime: TimeInterval? = nil) -> User {
+        User(sharing: defaults, staysSignedInFor: tokenLifetime ?? self.tokenLifetime)
     }
 
     func staysUntilTheSignInRunsOut() async {

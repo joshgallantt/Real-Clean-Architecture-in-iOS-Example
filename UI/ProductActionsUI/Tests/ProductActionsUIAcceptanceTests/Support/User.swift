@@ -18,7 +18,7 @@ import TestClock
 @testable import ProductActionsUI
 
 @MainActor
-final class AProduct {
+final class User {
     let product: Product
 
     private let bagRepository = FakeBagRepository()
@@ -73,6 +73,6 @@ final class AProduct {
     }
 
     private static let shopper = Session.authenticated(
-        User(id: UserID(rawValue: 42), email: Email("shopper@example.com"), name: PersonName(first: "Ada", last: nil))
+        .init(id: UserID(rawValue: 42), email: Email("shopper@example.com"), name: PersonName(first: "Ada", last: nil))
     )
 }

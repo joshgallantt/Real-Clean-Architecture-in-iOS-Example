@@ -16,130 +16,128 @@ import SnackbarUITestSupport
 
 @MainActor
 @Suite("Buying straight from a product page", .serialized)
-/// Evans, *Domain-Driven Design* (2003), Ch. 2 — Ubiquitous Language: Buy Now is the express path.
-/// One product, one tap, and the bag is not part of it.
 struct BuyingFromAProductPageTests {
-    @Test("Tapping Buy Now buys that one product and shows the confirmation")
+    @Test("The user who taps Buy Now buys that one product and sees the confirmation")
     func buyNow() async {
-        let shopper = AShopper()
-        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let user = User()
+        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
-        #expect(shopper.confirmed.count == 1)
-        #expect(shopper.confirmed.first?.total == usd(9.99))
-        #expect(shopper.orders.orders.count == 1)
+        #expect(user.confirmed.count == 1)
+        #expect(user.confirmed.first?.total == usd(9.99))
+        #expect(user.orders.orders.count == 1)
     }
 
-    @Test("Buy Now charges the price on the page, once")
+    @Test("The user who taps Buy Now is charged the price on the page, once")
     func chargesThePriceShown() async {
-        let shopper = AShopper()
-        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 24.50))
+        let user = User()
+        let button = user.buyNowButton(for: .fixture(id: 1, price: 24.50))
 
         await button.tapAndSettle()
 
-        #expect(shopper.till.amountsAskedFor == [usd(24.50)])
+        #expect(user.till.amountsAskedFor == [usd(24.50)])
     }
 
-    @Test("Buy Now leaves the bag alone — that is the whole point of it")
+    @Test("The user who taps Buy Now finds their bag left alone — that is the whole point of it")
     func doesNotTouchTheBag() async {
-        let shopper = AShopper()
-        shopper.putInBag(2, at: 5)
-        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let user = User()
+        user.putInBag(2, at: 5)
+        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
-        #expect(shopper.bag.bag.items.map(\.productId) == [pid(2)])
+        #expect(user.bag.bag.items.map(\.productId) == [pid(2)])
     }
 
-    @Test("A guest is asked to sign in, and the order goes through once they have")
+    @Test("The user who taps Buy Now as a guest is asked to sign in, and the order goes through once they have")
     func guestIsAskedToSignIn() async {
-        let shopper = AShopper()
-        shopper.isSignedIn = false
-        shopper.signIn.signsIn = true
-        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let user = User()
+        user.isSignedIn = false
+        user.signIn.signsIn = true
+        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
-        #expect(shopper.signIn.timesAsked == 1)
-        #expect(shopper.confirmed.count == 1)
+        #expect(user.signIn.timesAsked == 1)
+        #expect(user.confirmed.count == 1)
     }
 
-    @Test("A guest who backs out of signing in buys nothing and is not nagged")
+    @Test("The user who backs out of signing in as a guest buys nothing and is not nagged")
     func guestWhoBacksOut() async {
-        let shopper = AShopper()
-        shopper.isSignedIn = false
-        shopper.signIn.signsIn = false
-        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let user = User()
+        user.isSignedIn = false
+        user.signIn.signsIn = false
+        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
-        #expect(shopper.confirmed.isEmpty)
-        #expect(shopper.orders.orders.isEmpty)
-        #expect(shopper.snackbars.shown.isEmpty)
+        #expect(user.confirmed.isEmpty)
+        #expect(user.orders.orders.isEmpty)
+        #expect(user.snackbars.shown.isEmpty)
     }
 
-    @Test("A declined payment says so and leaves no order")
+    @Test("The user whose payment is declined is told so and has no order")
     func declined() async {
-        let shopper = AShopper()
-        shopper.till.outcome = .failure(.declined)
-        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let user = User()
+        user.till.outcome = .failure(.declined)
+        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
-        #expect(shopper.confirmed.isEmpty)
-        #expect(shopper.orders.orders.isEmpty)
-        #expect(shopper.snackbars.shown.first?.title == "Payment Declined")
+        #expect(user.confirmed.isEmpty)
+        #expect(user.orders.orders.isEmpty)
+        #expect(user.snackbars.shown.first?.title == "Payment Declined")
     }
 
-    @Test("A till that cannot be reached offers to try again")
+    @Test("The user whose till cannot be reached is offered another try")
     func unavailableOffersRetry() async {
-        let shopper = AShopper()
-        shopper.till.outcome = .failure(.unavailable)
-        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let user = User()
+        user.till.outcome = .failure(.unavailable)
+        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
 
         await button.tapAndSettle()
 
-        #expect(shopper.snackbars.shown.first?.title == "That Didn't Go Through")
-        #expect(shopper.snackbars.shown.first?.action != nil)
+        #expect(user.snackbars.shown.first?.title == "That Didn't Go Through")
+        #expect(user.snackbars.shown.first?.action != nil)
     }
 
-    @Test("Trying again after the till could not be reached is the same payment, not a second one")
+    @Test("The user who tries Buy Now again after the till could not be reached makes the same payment, not a second one")
     func retryingIsOnePayment() async {
-        let shopper = AShopper()
-        shopper.till.outcome = .failure(.unavailable)
-        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let user = User()
+        user.till.outcome = .failure(.unavailable)
+        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
 
         await button.tapAndSettle()
-        shopper.till.outcome = .success(PaymentReference(rawValue: "ref"))
+        user.till.outcome = .success(PaymentReference(rawValue: "ref"))
         await button.tapAndSettle()
 
-        #expect(shopper.till.attemptsAskedAbout.count == 2)
-        #expect(Set(shopper.till.attemptsAskedAbout).count == 1)
-        #expect(shopper.orders.orders.all.count == 1)
+        #expect(user.till.attemptsAskedAbout.count == 2)
+        #expect(Set(user.till.attemptsAskedAbout).count == 1)
+        #expect(user.orders.orders.all.count == 1)
     }
 
-    @Test("Paying again after a decline is a new payment")
+    @Test("The user who pays again after a decline makes a new payment")
     func afterADeclineIsANewPayment() async {
-        let shopper = AShopper()
-        shopper.till.outcome = .failure(.declined)
-        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let user = User()
+        user.till.outcome = .failure(.declined)
+        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
 
         await button.tapAndSettle()
         await button.tapAndSettle()
 
-        #expect(Set(shopper.till.attemptsAskedAbout).count == 2)
+        #expect(Set(user.till.attemptsAskedAbout).count == 2)
     }
 
-    @Test("Buying the same thing again after it went through is a new payment")
+    @Test("The user who buys the same thing again after it went through makes a new payment")
     func buyingAgainIsANewPayment() async {
-        let shopper = AShopper()
-        let button = shopper.buyNowButton(for: .fixture(id: 1, price: 9.99))
+        let user = User()
+        let button = user.buyNowButton(for: .fixture(id: 1, price: 9.99))
 
         await button.tapAndSettle()
         await button.tapAndSettle()
 
-        #expect(Set(shopper.till.attemptsAskedAbout).count == 2)
-        #expect(shopper.orders.orders.all.count == 2)
+        #expect(Set(user.till.attemptsAskedAbout).count == 2)
+        #expect(user.orders.orders.all.count == 2)
     }
 }

@@ -7,79 +7,76 @@ import Money
 
 @MainActor
 @Suite("Coming back to the bag", .timeLimit(.minutes(1)))
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: the shopper leaves and returns,
-/// so what is asserted is what was actually written and read back — through the real store, the
-/// real DTOs and real JSON on disk. A fake store here would prove the bag survives a dictionary.
 struct ComingBackToTheBagTests {
-    @Test("A shopper's bag is still there, and still worth the same, when they come back")
+    @Test("The user still has their bag, and it is still worth the same, when they come back")
     func bagSurvivesLeaving() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
-        await shopper.choose(productId: 2, atPrice: 49.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
+        await user.choose(productId: 2, atPrice: 49.99)
 
-        let returning = await shopper.leaveAndComeBack()
+        let returning = await user.leaveAndComeBack()
 
         #expect(returning.bag.items.map(\.id) == [pid(2), pid(1)])
         #expect(returning.bag.total == usd(59.98))
     }
 
-    @Test("A bag read back off disk totals to exactly what it totalled before")
+    @Test("The user comes back to a bag that totals to exactly what it totalled before")
     func totalSurvivesStorage() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
-        await shopper.choose(productId: 2, atPrice: 0.07)
-        await shopper.changeQuantity(ofProductId: 2, to: 3)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
+        await user.choose(productId: 2, atPrice: 0.07)
+        await user.changeQuantity(ofProductId: 2, to: 3)
 
-        let returning = await shopper.leaveAndComeBack()
+        let returning = await user.leaveAndComeBack()
 
         #expect(returning.bag.total == usd(10.20))
     }
 
-    @Test("A burst of changes ends as the bag the shopper actually left")
+    @Test("The user who makes a burst of changes comes back to the bag they actually left")
     func lastChangeWins() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 1)
-        await shopper.choose(productId: 2, atPrice: 2)
-        await shopper.remove(productId: 1)
-        await shopper.changeQuantity(ofProductId: 2, to: 4)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 1)
+        await user.choose(productId: 2, atPrice: 2)
+        await user.remove(productId: 1)
+        await user.changeQuantity(ofProductId: 2, to: 4)
 
-        let returning = await shopper.leaveAndComeBack()
+        let returning = await user.leaveAndComeBack()
 
         #expect(returning.bag.items.map(\.id) == [pid(2)])
         #expect(returning.bag.total == usd(8))
     }
 
-    @Test("Signing in swaps the guest's bag for the shopper's own")
+    @Test("The user who signs in swaps the guest's bag for their own")
     func signingInSwapsTheBag() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
 
-        await shopper.signIn(asUserId: 42)
+        await user.signIn(asUserId: 42)
 
-        #expect(shopper.bag.isEmpty)
+        #expect(user.bag.isEmpty)
 
-        await shopper.choose(productId: 9, atPrice: 5)
-        #expect(shopper.bag.total == usd(5))
+        await user.choose(productId: 9, atPrice: 5)
+        #expect(user.bag.total == usd(5))
     }
 
-    @Test("A shopper who signs out gets their guest bag back, not the one they just had")
+    @Test("The user who signs out gets their guest bag back, not the one they just had")
     func signingOutRestoresTheGuestBag() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
-        await shopper.writesToSettle()
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
+        await user.writesToSettle()
 
-        await shopper.signIn(asUserId: 42)
-        await shopper.choose(productId: 9, atPrice: 5)
-        await shopper.writesToSettle()
-        await shopper.signOut()
+        await user.signIn(asUserId: 42)
+        await user.choose(productId: 9, atPrice: 5)
+        await user.writesToSettle()
+        await user.signOut()
 
-        #expect(shopper.bag.items.map(\.id) == [pid(1)])
-        #expect(shopper.bag.total == usd(9.99))
+        #expect(user.bag.items.map(\.id) == [pid(1)])
+        #expect(user.bag.total == usd(9.99))
     }
 
-    @Test("Two shoppers' bags never mix, because they are filed under who they belong to")
+    @Test("The user never finds another user's bag mixed with theirs, because each is filed under who it belongs to")
     func bagsAreKeptApart() async {
-        let first = Shopper(signedInAs: 1)
+        let first = User(signedInAs: 1)
         await first.choose(productId: 1, atPrice: 1)
         await first.writesToSettle()
 
@@ -94,7 +91,7 @@ struct ComingBackToTheBagTests {
         #expect(first.bag.items.map(\.id) == [pid(2)])
     }
 
-    @Test("A bag left by an older build is put right on the way in, not trusted as it is")
+    @Test("The user whose bag was left by an older build has it put right on the way in, not trusted as it is")
     func repairsWhatItIsHanded() async throws {
         let directory = URL.newTemporaryDirectory
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -114,14 +111,14 @@ struct ComingBackToTheBagTests {
         }
         """.write(to: directory.appending(path: "guest.json"), atomically: true, encoding: .utf8)
 
-        let shopper = await Shopper(in: directory).opensTheApp()
+        let user = await User(in: directory).opensTheApp()
 
-        #expect(shopper.bag.items.map(\.id) == [pid(3), pid(1)])
-        #expect(shopper.bag.quantity(of: pid(1)) == 2)
-        #expect(shopper.bag.total == usd(20))
+        #expect(user.bag.items.map(\.id) == [pid(3), pid(1)])
+        #expect(user.bag.quantity(of: pid(1)) == 2)
+        #expect(user.bag.total == usd(20))
     }
 
-    @Test("A bag left by a build that kept what the shop had changed still opens, and keeps every line")
+    @Test("The user whose bag was left by a build that kept what the shop had changed still opens it, with every line")
     func opensABagThatStillListsChanges() async throws {
         let directory = URL.newTemporaryDirectory
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -140,23 +137,23 @@ struct ComingBackToTheBagTests {
         }
         """.write(to: directory.appending(path: "guest.json"), atomically: true, encoding: .utf8)
 
-        let shopper = await Shopper(in: directory).opensTheApp()
+        let user = await User(in: directory).opensTheApp()
 
-        #expect(shopper.bag.items.map(\.id) == [pid(1)])
-        #expect(shopper.bag.total == usd(19.98))
+        #expect(user.bag.items.map(\.id) == [pid(1)])
+        #expect(user.bag.total == usd(19.98))
     }
 
-    @Test("A bag that could not be written at first is kept once the disk allows it")
+    @Test("The user keeps a bag that could not be written at first, once the disk allows it")
     func aFailedWriteIsTriedAgain() async {
-        let shopper = Shopper(theDiskRefusesTheFirst: 2)
+        let user = User(theDiskRefusesTheFirst: 2)
 
-        await shopper.choose(productId: 1, atPrice: 9.99)
-        let returning = await shopper.leaveAndComeBack()
+        await user.choose(productId: 1, atPrice: 9.99)
+        let returning = await user.leaveAndComeBack()
 
         #expect(returning.bag.items.map(\.id) == [pid(1)])
     }
 
-    @Test("A disk that cannot be written to says so rather than keeping quiet")
+    @Test("The user whose bag cannot be written to disk is not left with a write that kept quiet")
     func aFailedWriteIsReported() async {
         #expect(await aDiskThatCannotBeWrittenToSaysSo())
     }

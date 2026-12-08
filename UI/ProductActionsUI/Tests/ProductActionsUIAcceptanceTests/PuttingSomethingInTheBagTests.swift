@@ -7,24 +7,21 @@ import Product
 
 @MainActor
 @Suite("Putting something in the bag")
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: a shopper in front of a
-/// product, driven through the same view models the app builds. Nothing here names a repository or
-/// a store.
 struct PuttingSomethingInTheBagTests {
-    @Test("A shopper taps the bag and it is in their bag, with somewhere to go and see it")
+    @Test("The user taps the bag and it is in their bag, with somewhere to go and see it")
     func addsToBag() async {
-        let shown = AProduct()
+        let user = User()
 
-        await shown.bagButton().didTap(in: .screen("product_details"))
+        await user.bagButton().didTap(in: .screen("product_details"))
 
-        #expect(shown.bagContains == [pid(1)])
-        #expect(shown.snackbarTitles == ["In the Bag"])
+        #expect(user.bagContains == [pid(1)])
+        #expect(user.snackbarTitles == ["In the Bag"])
     }
 
-    @Test("The count on the button follows what is in the bag")
+    @Test("The user sees the count on the button follow what is in the bag")
     func theCountFollows() async {
-        let shown = AProduct()
-        let button = await shown.bagButton()
+        let user = User()
+        let button = await user.bagButton()
 
         button.didTap(in: .screen("product_details"))
         button.didTap(in: .screen("product_details"))
@@ -32,13 +29,13 @@ struct PuttingSomethingInTheBagTests {
         #expect(button.quantity == 2)
     }
 
-    @Test("A bag button can never put in something the shop cannot supply")
+    @Test("The user can never put in the bag something the shop cannot supply")
     func neverAddsWhatCannotBeSupplied() async {
-        let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
+        let user = User(.fixture(id: 1, availability: .outOfStock))
 
-        await shown.bagButton().didTap(in: .screen("product_details"))
+        await user.bagButton().didTap(in: .screen("product_details"))
 
-        #expect(shown.bagContains.isEmpty)
-        #expect(shown.snackbarTitles.isEmpty)
+        #expect(user.bagContains.isEmpty)
+        #expect(user.snackbarTitles.isEmpty)
     }
 }

@@ -3,101 +3,96 @@ import Testing
 
 @MainActor
 @Suite("Coming back to a search")
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: a whole feature wired as the
-/// composition root wires it, driven only through the use cases the UI is given.
-///
-/// Evans, *Domain-Driven Design* (2003) — Ubiquitous Language: the tests are named in the shopper's
-/// words, so a failure reads as a broken journey rather than a broken method.
 struct SearchingAgainTests {
-    @Test("A shopper who has searched for nothing yet is offered nothing")
+    @Test("The user who has searched for nothing yet is offered nothing")
     func nothingSearchedYet() {
-        #expect(Searcher().recentSearches.isEmpty)
+        #expect(User().recentSearches.isEmpty)
     }
 
-    @Test("A shopper's recent searches are waiting for them, most recent first")
+    @Test("The user finds their recent searches waiting for them, most recent first")
     func recentSearchesAreRemembered() {
-        let shopper = Searcher()
+        let user = User()
 
-        shopper.search(for: "mascara")
-        shopper.search(for: "red dress")
+        user.search(for: "mascara")
+        user.search(for: "red dress")
 
-        #expect(shopper.recentSearches == ["red dress", "mascara"])
+        #expect(user.recentSearches == ["red dress", "mascara"])
     }
 
-    @Test("Running the same search again moves it back to the top rather than repeating it")
+    @Test("The user who runs the same search again moves it back to the top rather than repeating it")
     func repeatedSearch() {
-        let shopper = Searcher()
+        let user = User()
 
-        shopper.search(for: "mascara")
-        shopper.search(for: "sofa")
-        shopper.search(for: "MASCARA")
+        user.search(for: "mascara")
+        user.search(for: "sofa")
+        user.search(for: "MASCARA")
 
-        #expect(shopper.recentSearches == ["MASCARA", "sofa"])
+        #expect(user.recentSearches == ["MASCARA", "sofa"])
     }
 
-    @Test("Spaces either side of what they typed do not make it a different search")
+    @Test("The user who types spaces either side of a search has not made a different search")
     func surroundingSpaceIsNotASearch() {
-        let shopper = Searcher()
+        let user = User()
 
-        shopper.search(for: "sofa")
-        shopper.search(for: "  sofa  ")
+        user.search(for: "sofa")
+        user.search(for: "  sofa  ")
 
-        #expect(shopper.recentSearches == ["sofa"])
+        #expect(user.recentSearches == ["sofa"])
     }
 
-    @Test("Words that only differ inside are different searches")
+    @Test("The user who searches for words that only differ inside has made different searches")
     func differentWordsAreDifferentSearches() {
-        let shopper = Searcher()
+        let user = User()
 
-        shopper.search(for: "sofa")
-        shopper.search(for: "sofas")
+        user.search(for: "sofa")
+        user.search(for: "sofas")
 
-        #expect(shopper.recentSearches == ["sofas", "sofa"])
+        #expect(user.recentSearches == ["sofas", "sofa"])
     }
 
-    @Test("Tapping search with nothing typed leaves the list alone")
+    @Test("The user who taps search with nothing typed leaves the recent searches alone")
     func blankSearch() {
-        let shopper = Searcher()
-        shopper.search(for: "mascara")
+        let user = User()
+        user.search(for: "mascara")
 
-        shopper.search(for: "  ")
-        shopper.search(for: "")
+        user.search(for: "  ")
+        user.search(for: "")
 
-        #expect(shopper.recentSearches == ["mascara"])
+        #expect(user.recentSearches == ["mascara"])
     }
 
-    @Test("Only the last ten are kept, however many a shopper runs")
+    @Test("The user keeps only the last ten searches, however many they run")
     func onlyTheLastTen() {
-        let shopper = Searcher()
+        let user = User()
 
         for i in 1...15 {
-            shopper.search(for: "search \(i)")
+            user.search(for: "search \(i)")
         }
 
-        #expect(shopper.recentSearches.count == 10)
-        #expect(shopper.recentSearches.first == "search 15")
-        #expect(shopper.recentSearches.last == "search 6")
+        #expect(user.recentSearches.count == 10)
+        #expect(user.recentSearches.first == "search 15")
+        #expect(user.recentSearches.last == "search 6")
     }
 
-    @Test("Clearing forgets everything, and the next search starts a fresh list")
+    @Test("The user who clears their searches has none left, and the next search starts a fresh list")
     func clearing() {
-        let shopper = Searcher()
-        shopper.search(for: "mascara")
+        let user = User()
+        user.search(for: "mascara")
 
-        shopper.clearHistory()
+        user.clearHistory()
 
-        #expect(shopper.recentSearches.isEmpty)
+        #expect(user.recentSearches.isEmpty)
 
-        shopper.search(for: "sofa")
-        #expect(shopper.recentSearches == ["sofa"])
+        user.search(for: "sofa")
+        #expect(user.recentSearches == ["sofa"])
     }
 
-    @Test("Recent searches are still there on the shopper's next visit")
+    @Test("The user still has their recent searches on their next visit")
     func survivesLeaving() {
-        let shopper = Searcher()
-        shopper.search(for: "mascara")
-        shopper.search(for: "sofa")
+        let user = User()
+        user.search(for: "mascara")
+        user.search(for: "sofa")
 
-        #expect(shopper.leaveAndComeBack().recentSearches == ["sofa", "mascara"])
+        #expect(user.leaveAndComeBack().recentSearches == ["sofa", "mascara"])
     }
 }

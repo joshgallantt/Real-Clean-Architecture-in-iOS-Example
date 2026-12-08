@@ -5,27 +5,27 @@ import TrackingData
 @MainActor
 @Suite("A shopper who has not agreed to be tracked is not")
 struct AskingFirstTests {
-    @Test("Nothing is reported until they are asked, and what they did while waiting is reported, in order, if they agree")
+    @Test("The user is not reported on until they are asked, and what they did while waiting is reported, in order, if they agree")
     func agreeing() async {
-        let analyst = Analyst(shopperHasSaid: .notDetermined, andWillSay: .granted)
+        let user = User(hasSaid: .notDetermined, andWillSay: .granted)
 
-        analyst.screenIsViewed("home")
-        analyst.buttonIsTapped("retry", on: "home")
-        #expect(analyst.events.isEmpty)
+        user.views("home")
+        user.taps("retry", on: "home")
+        #expect(user.events.isEmpty)
 
-        await analyst.shopperIsAskedAboutTracking()
+        await user.isAskedAboutTracking()
 
-        #expect(analyst.events.map(\.name) == ["screen_view", "select_content"])
+        #expect(user.events.map(\.name) == ["screen_view", "select_content"])
     }
 
-    @Test("A shopper who says no is never reported on, before or after")
+    @Test("The user who says no is never reported on, before or after")
     func declining() async {
-        let analyst = Analyst(shopperHasSaid: .notDetermined, andWillSay: .denied)
+        let user = User(hasSaid: .notDetermined, andWillSay: .denied)
 
-        analyst.screenIsViewed("home")
-        await analyst.shopperIsAskedAboutTracking()
-        analyst.buttonIsTapped("retry", on: "home")
+        user.views("home")
+        await user.isAskedAboutTracking()
+        user.taps("retry", on: "home")
 
-        #expect(analyst.events.isEmpty)
+        #expect(user.events.isEmpty)
     }
 }

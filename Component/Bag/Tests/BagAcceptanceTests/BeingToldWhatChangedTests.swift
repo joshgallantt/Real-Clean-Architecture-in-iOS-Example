@@ -8,169 +8,162 @@ import Product
 
 @MainActor
 @Suite("Being told what the shop changed")
-/// Evans, *Domain-Driven Design* (2003), Ch. 2 — Ubiquitous Language: what the shopper is *shown*
-/// when they look — the bag as it truthfully is, and what changed since they last saw it — through
-/// the same use cases the bag screen is given.
 struct BeingToldWhatChangedTests {
-    @Test("A shop asking the same prices has nothing to tell anyone")
+    @Test("The user is told nothing by a shop asking the same prices")
     func nothingChanged() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
 
-        shopper.theShopNowSells(shopSells(1, at: 9.99))
-        await shopper.looks()
+        user.theShopNowSells(shopSells(1, at: 9.99))
+        await user.looks()
 
-        #expect(shopper.shown.changes.isEmpty)
-        #expect(shopper.shown.bag.total == usd(9.99))
+        #expect(user.shown.changes.isEmpty)
+        #expect(user.shown.bag.total == usd(9.99))
     }
 
-    @Test("A shopper is told a price went up, and the bag they are shown is worth the new price")
+    @Test("The user is told a price went up, and the bag they are shown is worth the new price")
     func priceWentUp() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
 
-        shopper.theShopNowSells(shopSells(1, at: 12.99))
-        await shopper.looks()
+        user.theShopNowSells(shopSells(1, at: 12.99))
+        await user.looks()
 
-        #expect(shopper.shown.changes == [.priceWentUp(productId: pid(1), from: usd(9.99), to: usd(12.99))])
-        #expect(shopper.shown.bag.total == usd(12.99))
+        #expect(user.shown.changes == [.priceWentUp(productId: pid(1), from: usd(9.99), to: usd(12.99))])
+        #expect(user.shown.bag.total == usd(12.99))
     }
 
-    @Test("A price that came down is passed on — the shopper should get the better one")
+    @Test("The user is passed on a price that came down, and gets the better one")
     func priceWentDown() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
 
-        shopper.theShopNowSells(shopSells(1, at: 4.99))
-        await shopper.looks()
+        user.theShopNowSells(shopSells(1, at: 4.99))
+        await user.looks()
 
-        #expect(shopper.shown.changes == [.priceWentDown(productId: pid(1), from: usd(9.99), to: usd(4.99))])
-        #expect(shopper.shown.bag.total == usd(4.99))
+        #expect(user.shown.changes == [.priceWentDown(productId: pid(1), from: usd(9.99), to: usd(4.99))])
+        #expect(user.shown.bag.total == usd(4.99))
     }
 
-    @Test("A shopper is told something has sold out, and it is not in the bag they are shown")
+    @Test("The user is told something has sold out, and it is not in the bag they are shown")
     func soldOut() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
 
-        shopper.theShopNowSells(shopHasSoldOutOf(1))
-        await shopper.looks()
+        user.theShopNowSells(shopHasSoldOutOf(1))
+        await user.looks()
 
-        #expect(shopper.shown.changes == [.soldOut(productId: pid(1))])
-        #expect(shopper.shown.bag.isEmpty)
+        #expect(user.shown.changes == [.soldOut(productId: pid(1))])
+        #expect(user.shown.bag.isEmpty)
     }
 
-    @Test("Something the shop no longer answers about leaves the bag, and says nothing")
+    @Test("The user loses from the bag something the shop no longer answers about, and is told nothing")
     func stoppedSelling() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
 
-        /// Asked about, and not described. That silence is the whole signal — and there is nothing
-        /// a shopper can do about it, so it is not put in front of them.
-        shopper.theShopNowSells()
-        await shopper.looks()
+        user.theShopNowSells()
+        await user.looks()
 
-        #expect(shopper.shown.bag.isEmpty)
-        #expect(shopper.shown.changes.isEmpty)
+        #expect(user.shown.bag.isEmpty)
+        #expect(user.shown.changes.isEmpty)
     }
 
-    @Test("A sell-out is news; something stopped is not, because only one can be waited for")
+    @Test("The user is told of a sell-out and not of something stopped, because only one can be waited for")
     func toldApart() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
-        await shopper.choose(productId: 2, atPrice: 5)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
+        await user.choose(productId: 2, atPrice: 5)
 
-        shopper.theShopNowSells(shopHasSoldOutOf(1))
-        await shopper.looks()
+        user.theShopNowSells(shopHasSoldOutOf(1))
+        await user.looks()
 
-        #expect(shopper.shown.changes == [.soldOut(productId: pid(1))])
-        #expect(shopper.shown.bag.isEmpty)
+        #expect(user.shown.changes == [.soldOut(productId: pid(1))])
+        #expect(user.shown.bag.isEmpty)
     }
 
-    @Test("What something's price did on the way out is not worth saying")
+    @Test("The user is not told what something's price did on the way out")
     func soldOutAndRepriced() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
 
-        /// Sold out, and dearer than the shopper last saw. What its price did on the way out is not
-        /// something they can act on, so they are told the one thing they can.
-        shopper.theShopNowSells(shopHasSoldOutOf(1, at: 12.99))
-        await shopper.looks()
+        user.theShopNowSells(shopHasSoldOutOf(1, at: 12.99))
+        await user.looks()
 
-        #expect(shopper.shown.changes == [.soldOut(productId: pid(1))])
+        #expect(user.shown.changes == [.soldOut(productId: pid(1))])
     }
 
-    @Test("A look that never reached the shop concludes nothing about anything")
+    @Test("The user whose look never reached the shop is told nothing about anything")
     func theShopWasNotReached() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
-        await shopper.choose(productId: 2, atPrice: 49.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
+        await user.choose(productId: 2, atPrice: 49.99)
 
-        await shopper.looksWhileTheShopCannotBeReached()
+        await user.looksWhileTheShopCannotBeReached()
 
-        #expect(shopper.shown.changes.isEmpty)
-        #expect(shopper.shown.bag.total == usd(59.98))
+        #expect(user.shown.changes.isEmpty)
+        #expect(user.shown.bag.total == usd(59.98))
     }
 
-    @Test("Being asked about and not described is what stopped selling looks like")
+    @Test("The user sees something asked about and not described as something the shop stopped selling")
     func silenceMeansStopped() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
-        await shopper.choose(productId: 2, atPrice: 49.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
+        await user.choose(productId: 2, atPrice: 49.99)
 
-        shopper.theShopNowSells(shopSells(2, at: 49.99))
-        await shopper.looks()
+        user.theShopNowSells(shopSells(2, at: 49.99))
+        await user.looks()
 
-        #expect(shopper.shown.bag.items.map(\.id) == [pid(2)])
-        #expect(shopper.shown.bag.total == usd(49.99))
-        #expect(shopper.shown.changes.isEmpty)
+        #expect(user.shown.bag.items.map(\.id) == [pid(2)])
+        #expect(user.shown.bag.total == usd(49.99))
+        #expect(user.shown.changes.isEmpty)
     }
 
-    @Test("A bag the shop has emptied is empty, and says why")
+    @Test("The user whose bag the shop has emptied sees it empty, and is told why")
     func everythingWent() async {
-        let shopper = Shopper()
-        await shopper.choose(productId: 1, atPrice: 9.99)
-        await shopper.choose(productId: 2, atPrice: 49.99)
+        let user = User()
+        await user.choose(productId: 1, atPrice: 9.99)
+        await user.choose(productId: 2, atPrice: 49.99)
 
-        shopper.theShopNowSells(shopHasSoldOutOf(1), shopHasSoldOutOf(2))
-        await shopper.looks()
+        user.theShopNowSells(shopHasSoldOutOf(1), shopHasSoldOutOf(2))
+        await user.looks()
 
-        #expect(shopper.shown.bag.isEmpty)
-        #expect(shopper.shown.bag.total == nil)
-        #expect(Set(shopper.shown.changes) == [.soldOut(productId: pid(1)), .soldOut(productId: pid(2))])
+        #expect(user.shown.bag.isEmpty)
+        #expect(user.shown.bag.total == nil)
+        #expect(Set(user.shown.changes) == [.soldOut(productId: pid(1)), .soldOut(productId: pid(2))])
     }
 
-    @Test("A shopper away a long time hears about everything that moved, and nothing that did not")
+    @Test("The user away a long time hears about everything that moved, and nothing that did not")
     func aLotHasHappened() async {
-        let shopper = Shopper()
+        let user = User()
         for (id, price) in [(1, Decimal(9.99)), (2, 49.99), (3, 19.99), (4, 5.99)] {
-            await shopper.choose(productId: id, atPrice: price)
+            await user.choose(productId: id, atPrice: price)
         }
 
-        shopper.theShopNowSells(
+        user.theShopNowSells(
             shopSells(1, at: 12.99),
             shopHasSoldOutOf(2),
             shopSells(3, at: 19.99),
             shopHasSoldOutOf(4)
         )
-        await shopper.looks()
+        await user.looks()
 
-        #expect(Set(shopper.shown.changes) == [
+        #expect(Set(user.shown.changes) == [
             .priceWentUp(productId: pid(1), from: usd(9.99), to: usd(12.99)),
             .soldOut(productId: pid(2)),
             .soldOut(productId: pid(4))
         ])
-        #expect(Set(shopper.shown.bag.items.map(\.id)) == [pid(1), pid(3)])
+        #expect(Set(user.shown.bag.items.map(\.id)) == [pid(1), pid(3)])
     }
 
-    @Test("An empty bag has nothing to be told about")
+    @Test("The user with an empty bag has nothing to be told about")
     func emptyBag() async {
-        let shopper = Shopper()
+        let user = User()
 
-        shopper.theShopNowSells(shopHasSoldOutOf(1))
-        await shopper.looks()
+        user.theShopNowSells(shopHasSoldOutOf(1))
+        await user.looks()
 
-        #expect(shopper.shown.bag.isEmpty)
-        #expect(shopper.shown.changes.isEmpty)
+        #expect(user.shown.bag.isEmpty)
+        #expect(user.shown.changes.isEmpty)
     }
 }

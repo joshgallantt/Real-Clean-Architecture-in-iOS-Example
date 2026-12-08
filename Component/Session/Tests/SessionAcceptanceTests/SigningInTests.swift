@@ -5,52 +5,52 @@ import Session
 @MainActor
 @Suite("Signing in")
 struct SigningInTests {
-    @Test("A shopper signs in with the account they made")
+    @Test("The user signs in with the account they made")
     func signsIn() async {
-        let shopper = Account()
-        await shopper.createAccount(email: "ada@example.com", password: "hunter2")
-        await shopper.logOut()
+        let user = User()
+        await user.createAccount(email: "ada@example.com", password: "hunter2")
+        await user.logOut()
 
-        await shopper.logIn(email: "ada@example.com", password: "hunter2")
+        await user.logIn(email: "ada@example.com", password: "hunter2")
 
-        #expect(shopper.isSignedIn)
-        #expect(shopper.nameOnScreen == "Ada Lovelace")
+        #expect(user.isSignedIn)
+        #expect(user.nameOnScreen == "Ada Lovelace")
     }
 
-    @Test("The wrong password does not sign anybody in")
+    @Test("The user who gives the wrong password is not signed in")
     func wrongPassword() async {
-        let shopper = Account()
-        await shopper.createAccount(email: "ada@example.com", password: "hunter2")
-        await shopper.logOut()
+        let user = User()
+        await user.createAccount(email: "ada@example.com", password: "hunter2")
+        await user.logOut()
 
-        let outcome = await shopper.logIn(email: "ada@example.com", password: "hunter3")
+        let outcome = await user.logIn(email: "ada@example.com", password: "hunter3")
 
         #expect(outcome.failure == .invalidCredentials)
-        #expect(!shopper.isSignedIn)
+        #expect(!user.isSignedIn)
     }
 
-    @Test("An address with no account behind it does not sign anybody in")
+    @Test("The user who gives an address with no account behind it is not signed in")
     func unknownAddress() async {
-        let shopper = Account()
+        let user = User()
 
-        let outcome = await shopper.logIn(email: "nobody@example.com", password: "hunter2")
+        let outcome = await user.logIn(email: "nobody@example.com", password: "hunter2")
 
         #expect(outcome.failure == .invalidCredentials)
-        #expect(!shopper.isSignedIn)
+        #expect(!user.isSignedIn)
     }
 
-    @Test("A shopper still mid-way through typing is told what is wrong, not refused by the shop")
+    @Test("The user still mid-way through typing is told what is wrong, not refused by the shop")
     func halfTyped() async {
-        let shopper = Account()
+        let user = User()
 
-        #expect(await shopper.logIn(email: "ada@").failure == .invalidEmail)
-        #expect(await shopper.logIn(password: "abc").failure == .invalidPassword)
+        #expect(await user.logIn(email: "ada@").failure == .invalidEmail)
+        #expect(await user.logIn(password: "abc").failure == .invalidPassword)
     }
 
-    @Test("The address is checked before the password, so the shopper fixes one thing at a time")
+    @Test("The user signing in has the address checked before the password, so they fix one thing at a time")
     func addressFirst() async {
-        let shopper = Account()
+        let user = User()
 
-        #expect(await shopper.logIn(email: "nope", password: "x").failure == .invalidEmail)
+        #expect(await user.logIn(email: "nope", password: "x").failure == .invalidEmail)
     }
 }

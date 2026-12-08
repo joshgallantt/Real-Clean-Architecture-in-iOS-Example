@@ -10,7 +10,7 @@ import StockAlertTestSupport
 @testable import StockAlertUITestSupport
 
 @MainActor
-final class AWaiter {
+final class User {
     private let repository = FakeStockAlertRepository()
     private let clearing = SpySetProductStockAlertUseCase()
     let shop = FakeLookUpProductsUseCase()

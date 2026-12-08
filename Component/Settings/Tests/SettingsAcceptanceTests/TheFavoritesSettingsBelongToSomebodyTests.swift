@@ -4,52 +4,38 @@ import Settings
 
 @MainActor
 @Suite("The favorites setting belongs to somebody")
-/// Requiring an account is a business rule, so it is met here as a shopper meets it — as an answer
-/// from the operation they attempted, not as a check they had to remember to make first. Mirrors
-/// `Wishlist`'s own "a wishlist belongs to somebody" suite: the favorites setting describes a section
-/// of a tab a guest cannot open at all, so there is nobody for it to belong to yet.
 struct TheFavoritesSettingsBelongToSomebodyTests {
-    // SettingsMenu-05: A guest is asked to sign in rather than quietly having a favorites setting
-    // ignored.
     @Test(
-        "A guest is asked to sign in rather than quietly having a favorites setting ignored",
+        "The user who is a guest is asked to sign in rather than quietly having a favorites setting ignored",
         arguments: [SettingKey.favoritesStockAlertsSection]
     )
     func guestIsAskedToSignIn(_ key: SettingKey) async {
-        let shopper = Shopper()
+        let user = User()
 
-        let outcome = await shopper.turn(key, false)
+        let outcome = await user.turn(key, false)
 
         #expect(outcome.failure == .unauthenticated)
-        /// That the refusal left the record exactly as it was is asserted in `SetSettingUseCaseTests`
-        /// rather than here. A guest is not shown this setting at all, so there is nothing a shopper
-        /// could look at to see it — and a suite that speaks their language cannot assert on a value
-        /// no shopper is ever handed.
-        #expect(await shopper.isOn(key) == nil)
+        #expect(await user.isOn(key) == nil)
     }
 
-    // SettingsMenu-06: Signing in after being refused, the shopper can now change the setting they
-    // were after.
-    @Test("Signing in after being refused, the shopper can now change the setting they were after")
+    @Test("The user who signs in after being refused can now change the setting they were after")
     func signingInThenChanging() async {
-        let shopper = Shopper()
-        #expect(await shopper.turn(.favoritesStockAlertsSection, false).failure == .unauthenticated)
+        let user = User()
+        #expect(await user.turn(.favoritesStockAlertsSection, false).failure == .unauthenticated)
 
-        shopper.signIn(asUserId: 42)
+        user.signIn(asUserId: 42)
 
-        #expect(await shopper.turn(.favoritesStockAlertsSection, false).failure == nil)
-        #expect(await shopper.isOn(.favoritesStockAlertsSection) == false)
+        #expect(await user.turn(.favoritesStockAlertsSection, false).failure == nil)
+        #expect(await user.isOn(.favoritesStockAlertsSection) == false)
     }
 
-    // SettingsMenu-07: Signing back out refuses the favorites setting again — the rule follows the
-    // session, not a single ask.
-    @Test("Signing back out refuses the favorites setting again")
+    @Test("The user who signs back out is refused the favorites setting again")
     func signingOutRefusesAgain() async {
-        let shopper = Shopper(signedInAs: 42)
-        await shopper.turn(.favoritesStockAlertsSection, false)
+        let user = User(signedInAs: 42)
+        await user.turn(.favoritesStockAlertsSection, false)
 
-        shopper.signOut()
+        user.signOut()
 
-        #expect(await shopper.turn(.favoritesStockAlertsSection, true).failure == .unauthenticated)
+        #expect(await user.turn(.favoritesStockAlertsSection, true).failure == .unauthenticated)
     }
 }

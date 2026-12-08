@@ -4,18 +4,12 @@ import Product
 import Foundation
 
 @Suite("Shopping the catalog")
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: a whole feature wired as the
-/// composition root wires it, driven only through the use cases the UI is given. What no layer test
-/// can show is that the layers fit together.
-///
-/// Evans, *Domain-Driven Design* (2003) — Ubiquitous Language: the tests are named in the shopper's
-/// words, so a failure reads as a broken journey rather than a broken method.
 struct ShoppingTheCatalogTests {
-    @Test("A shopper opens the app and sees the first page of products")
+    @Test("The user opens the app and sees the first page of products")
     func opensTheApp() async {
-        let shop = Shop()
+        let user = User()
 
-        let firstPage = await shop.browse(page: 0, pageSize: 3)
+        let firstPage = await user.browse(page: 0, pageSize: 3)
 
         #expect(firstPage.success?.map(\.title) == [
             "Mascara Lash Princess",
@@ -24,12 +18,12 @@ struct ShoppingTheCatalogTests {
         ])
     }
 
-    @Test("Scrolling to the end brings the next page, and nothing already seen")
+    @Test("The user who scrolls to the end gets the next page, and nothing already seen")
     func scrollsToTheNextPage() async {
-        let shop = Shop()
+        let user = User()
 
-        let firstPage = await shop.browse(page: 0, pageSize: 3)
-        let secondPage = await shop.browse(page: 1, pageSize: 3)
+        let firstPage = await user.browse(page: 0, pageSize: 3)
+        let secondPage = await user.browse(page: 1, pageSize: 3)
 
         #expect(secondPage.success?.map(\.title) == [
             "Red Lipstick",
@@ -40,70 +34,70 @@ struct ShoppingTheCatalogTests {
         #expect(seen.isDisjoint(with: Set(secondPage.success?.map(\.id) ?? [])))
     }
 
-    @Test("A shopper picks a category from the list and sees only that category's products")
+    @Test("The user picks a category from the list and sees only that category's products")
     func narrowsToACategory() async throws {
-        let shop = Shop()
+        let user = User()
 
-        let categories = await shop.categories()
+        let categories = await user.categories()
         #expect(categories.success?.map(\.name) == ["Beauty", "Fragrances", "Furniture"])
 
         let fragrances = try #require(categories.success?.first { $0.name == "Fragrances" })
-        let products = await shop.browse(fragrances)
+        let products = await user.browse(fragrances)
 
         #expect(products.success?.map(\.title) == ["Calvin Klein CK One", "Dolce Shine Eau de"])
     }
 
-    @Test("A shopper searches for something the shop stocks and sees the matches")
+    @Test("The user searches for something the shop stocks and sees the matches")
     func searches() async {
-        let shop = Shop()
+        let user = User()
 
-        let results = await shop.search("Annibale")
+        let results = await user.search("Annibale")
 
         #expect(results.success?.map(\.title) == ["Annibale Colombo Bed", "Annibale Colombo Sofa"])
     }
 
-    @Test("Spaces either side of what they typed are not part of what they searched for")
+    @Test("The user who types spaces either side of a search has not searched for the spaces")
     func searchIgnoresSurroundingSpace() async {
-        let shop = Shop()
+        let user = User()
 
-        let padded = await shop.search("  Annibale  ")
+        let padded = await user.search("  Annibale  ")
 
         #expect(padded.success?.map(\.title) == ["Annibale Colombo Bed", "Annibale Colombo Sofa"])
     }
 
-    @Test("Tapping search with nothing typed searches for nothing")
+    @Test("The user who taps search with nothing typed searches for nothing")
     func searchesForNothing() async {
-        let shop = Shop()
+        let user = User()
 
-        #expect(await shop.search("   ").success == [])
+        #expect(await user.search("   ").success == [])
     }
 
-    @Test("A product the shop lists without a brand is still a product")
+    @Test("The user can open a product the shop lists without a brand")
     func productWithoutABrand() async throws {
-        let shop = Shop(catalog: FakeCatalog(items: [
+        let user = User(shopSells: [
             CatalogItem(id: 1, title: "Annibale Colombo Bed", category: "furniture", brand: nil)
-        ]))
+        ])
 
-        let product = try #require(await shop.open(productId: 1).success)
+        let product = try #require(await user.open(productId: 1).success)
 
         #expect(product.title == "Annibale Colombo Bed")
     }
 
-    @Test("A shopper opens a product from the grid and sees its details")
+    @Test("The user opens a product from the grid and sees its details")
     func opensAProduct() async {
-        let shop = Shop()
+        let user = User()
 
-        let product = await shop.open(productId: 5)
+        let product = await user.open(productId: 5)
 
         #expect(product.success?.title == "Calvin Klein CK One")
         #expect(product.success?.price == Money(amount: 49.99, currency: .usd))
     }
 
-    @Test("A shopper returns to a screen that remembered ids and gets the products back, in order")
+    @Test("The user returns to a screen that remembered ids and gets the products back, in order")
     func returnsToASavedSet() async {
-        let shop = Shop()
+        let user = User()
 
-        let products = await shop.products(withIds: [6, 1, 8])
+        let products = await user.products(withIds: [6, 1, 8])
 
         #expect(products.success?.map(\.title) == [
             "Dolce Shine Eau de",
@@ -112,57 +106,57 @@ struct ShoppingTheCatalogTests {
         ])
     }
 
-    @Test("A shopper sees what the shop can and cannot supply, and which absences are temporary")
+    @Test("The user sees what the shop can and cannot supply, and which absences are temporary")
     func seesWhatIsAvailable() async throws {
-        let shop = Shop(catalog: FakeCatalog(items: [
+        let user = User(shopSells: [
             CatalogItem(id: 1, title: "In Stock", category: "beauty", stock: 4),
             CatalogItem(id: 2, title: "Back Soon", category: "beauty", stock: 0)
-        ]))
+        ])
 
-        let products = try #require(await shop.browse().success)
+        let products = try #require(await user.browse().success)
 
         #expect(products.map(\.availability) == [.inStock(remaining: 4), .outOfStock])
     }
 
-    @Test("A shopper who cannot reach the shop is told, rather than shown an empty catalog")
+    @Test("The user who cannot reach the shop is told, rather than shown an empty catalog")
     func cannotReachTheShop() async {
-        let shop = Shop()
-        await shop.catalog.goOffline()
+        let user = User()
+        await user.losesSignal()
 
-        #expect(await shop.browse() == .failure(.unavailable))
+        #expect(await user.browse() == .failure(.unavailable))
     }
 
-    @Test("A shopper who goes offline mid-session sees the failure on their next action, not stale results")
+    @Test("The user who goes offline mid-session sees the failure on their next action, not stale results")
     func goesOfflineMidSession() async {
-        let shop = Shop()
+        let user = User()
 
-        let beforeLosingSignal = await shop.browse(page: 0, pageSize: 3)
-        await shop.catalog.goOffline()
-        let afterLosingSignal = await shop.browse(page: 1, pageSize: 3)
+        let beforeLosingSignal = await user.browse(page: 0, pageSize: 3)
+        await user.losesSignal()
+        let afterLosingSignal = await user.browse(page: 1, pageSize: 3)
 
         #expect(beforeLosingSignal.success?.count == 3)
         #expect(afterLosingSignal == .failure(.unavailable))
     }
 
     @Test(
-        "Every way the shop can fail to answer reads the same to a shopper: it is not available",
-        arguments: [FakeCatalog.Trouble.noSignal, .shopIsBroken, .answersNonsense]
+        "The user reads every way the shop can fail to answer the same: it is not available",
+        arguments: [User.Trouble.noSignal, .shopIsBroken, .answersNonsense]
     )
-    func troubleReadsAsUnavailable(_ trouble: FakeCatalog.Trouble) async {
-        let shop = Shop()
-        await shop.catalog.runInto(trouble)
+    func troubleReadsAsUnavailable(_ trouble: User.Trouble) async {
+        let user = User()
+        await user.runsInto(trouble)
 
-        #expect(await shop.browse() == .failure(.unavailable))
-        #expect(await shop.categories() == .failure(.unavailable))
+        #expect(await user.browse() == .failure(.unavailable))
+        #expect(await user.categories() == .failure(.unavailable))
     }
 
-    @Test("A product the shop no longer lists is gone, which is not the same as being unreachable")
+    @Test("The user is told a product the shop no longer lists is gone, which is not the same as unreachable")
     func productIsGone() async {
-        let shop = Shop()
+        let user = User()
 
-        #expect(await shop.open(productId: 999) == .failure(.notFound))
+        #expect(await user.open(productId: 999) == .failure(.notFound))
 
-        await shop.catalog.goOffline()
-        #expect(await shop.open(productId: 1) == .failure(.unavailable))
+        await user.losesSignal()
+        #expect(await user.open(productId: 1) == .failure(.unavailable))
     }
 }

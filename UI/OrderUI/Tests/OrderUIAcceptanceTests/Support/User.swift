@@ -18,7 +18,7 @@ import SnackbarUI
 @testable import OrderUI
 
 @MainActor
-final class AShopper {
+final class User {
     let orders = FakeOrderRepository()
     let bag = FakeBagRepository()
     let till = SpyPaymentService()
@@ -33,15 +33,17 @@ final class AShopper {
 
     var isSignedIn: Bool {
         get { sessions.session != .guest }
-        set { sessions.session = newValue ? .authenticated(AShopper.shopper) : .guest }
+        set { sessions.session = newValue ? User.signedIn : .guest }
     }
 
-    private let sessions = StubGetSessionUseCase(.authenticated(AShopper.shopper))
+    private let sessions = StubGetSessionUseCase(User.signedIn)
 
-    private static let shopper = User(
-        id: UserID(rawValue: 1),
-        email: Email("shopper@example.com"),
-        name: PersonName(first: "Ada", last: nil)
+    private static let signedIn = Session.authenticated(
+        .init(
+            id: UserID(rawValue: 1),
+            email: Email("shopper@example.com"),
+            name: PersonName(first: "Ada", last: nil)
+        )
     )
 
     private var placeOrder: PlaceOrderUseCase {

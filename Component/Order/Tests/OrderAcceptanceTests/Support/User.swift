@@ -12,7 +12,7 @@ import SessionTestSupport
 import TestClock
 
 @MainActor
-final class Buyer {
+final class User {
     private let directory: URL
     private let sessions: MainBroadcast<Session>
     private let di: OrderDI
@@ -63,14 +63,14 @@ final class Buyer {
         await seesTheOrders()
     }
 
-    func opensTheApp() async -> Buyer {
+    func opensTheApp() async -> User {
         await seesTheOrders()
         return self
     }
 
-    func leaveAndComeBack() async -> Buyer {
+    func leaveAndComeBack() async -> User {
         await writesToSettle()
-        return await Buyer(in: directory, signedInAs: signedInUserId).opensTheApp()
+        return await User(in: directory, signedInAs: signedInUserId).opensTheApp()
     }
 
     func writesToSettle() async {
@@ -97,7 +97,7 @@ final class Buyer {
     private static func session(forUserId userId: Int?) -> Session {
         guard let userId else { return .guest }
         return .authenticated(
-            User(
+            .init(
                 id: UserID(rawValue: userId),
                 email: Email("shopper@example.com"),
                 name: PersonName(first: "Ada", last: nil)

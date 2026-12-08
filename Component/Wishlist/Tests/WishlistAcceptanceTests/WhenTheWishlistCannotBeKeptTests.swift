@@ -6,44 +6,42 @@ import Wishlist
 
 @MainActor
 @Suite("When the wishlist cannot be kept")
-/// The shopper is not told which layer failed, because they cannot act on that. They are told the
-/// change did not happen, which they can.
 struct WhenTheWishlistCannotBeKeptTests {
-    @Test("A save that could not be kept is reported, not quietly forgotten")
+    @Test("The user is told when a save could not be kept, rather than having it quietly forgotten")
     func savingFails() async throws {
-        let shopper = Saver(in: try .unwritableDirectory(), signedInAs: 42)
+        let user = User(in: try .unwritableDirectory(), signedInAs: 42)
 
-        #expect(await shopper.save(productId: 1).failure == .unavailable)
+        #expect(await user.save(productId: 1).failure == .unavailable)
     }
 
-    @Test("A list that could not be saved does not appear as though it was")
+    @Test("The user does not see a list that could not be saved as though it was")
     func theListDoesNotPretend() async throws {
-        let shopper = Saver(in: try .unwritableDirectory(), signedInAs: 42)
-        await shopper.watchTheHeart(onProductId: 1)
+        let user = User(in: try .unwritableDirectory(), signedInAs: 42)
+        await user.watchTheHeart(onProductId: 1)
 
-        await shopper.save(productId: 1)
+        await user.save(productId: 1)
 
-        #expect(shopper.wishlist.isEmpty)
-        #expect(shopper.heartIsFilled[pid(1)] == false)
+        #expect(user.wishlist.isEmpty)
+        #expect(user.heartIsFilled[pid(1)] == false)
     }
 
-    @Test("Removing something that cannot be kept leaves it where it was")
+    @Test("The user who removes something that cannot be kept finds it left where it was")
     func removingFails() async throws {
-        let shopper = Saver(signedInAs: 42)
-        await shopper.save(productId: 1)
+        let user = User(signedInAs: 42)
+        await user.save(productId: 1)
 
-        let unlucky = Saver(in: try .unwritableDirectory(), signedInAs: 42)
+        let unlucky = User(in: try .unwritableDirectory(), signedInAs: 42)
         await unlucky.save(productId: 2)
 
         #expect(await unlucky.unsave(productId: 2).failure == .unavailable)
     }
 
-    @Test("Not being signed in and not being able to save are different answers")
+    @Test("The user gets different answers for not being signed in and for a saved list that cannot be kept")
     func differentAnswers() async throws {
-        let guest = Saver(in: try .unwritableDirectory())
-        let shopper = Saver(in: try .unwritableDirectory(), signedInAs: 42)
+        let guest = User(in: try .unwritableDirectory())
+        let user = User(in: try .unwritableDirectory(), signedInAs: 42)
 
         #expect(await guest.save(productId: 1).failure == .unauthenticated)
-        #expect(await shopper.save(productId: 1).failure == .unavailable)
+        #expect(await user.save(productId: 1).failure == .unavailable)
     }
 }

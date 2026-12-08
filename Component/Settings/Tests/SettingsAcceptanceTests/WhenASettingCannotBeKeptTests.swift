@@ -4,34 +4,29 @@ import Settings
 
 @MainActor
 @Suite("When a setting cannot be kept")
-/// The shopper is not told which layer failed, because they cannot act on that. They are told the
-/// change did not happen, which they can.
 struct WhenASettingCannotBeKeptTests {
-    // SettingsMenu-11: A change that could not be written is reported, not quietly forgotten.
-    @Test("A change that could not be written is reported, not quietly forgotten")
+    @Test("The user is told when a change could not be written, rather than having it quietly forgotten")
     func changeFails() async throws {
-        let shopper = Shopper(in: try .unwritableDirectory())
+        let user = User(in: try .unwritableDirectory())
 
-        #expect(await shopper.turn(.pushNotifications, true).failure == .unavailable)
+        #expect(await user.turn(.pushNotifications, true).failure == .unavailable)
     }
 
-    // SettingsMenu-12: A setting that could not be kept does not appear as though it was changed.
-    @Test("A setting that could not be kept does not appear as though it was changed")
+    @Test("The user does not see a setting that could not be kept as though it was changed")
     func theSettingDoesNotPretend() async throws {
-        let shopper = Shopper(in: try .unwritableDirectory())
+        let user = User(in: try .unwritableDirectory())
 
-        await shopper.turn(.pushNotifications, true)
+        await user.turn(.pushNotifications, true)
 
-        #expect(await shopper.isOn(.pushNotifications) == false)
+        #expect(await user.isOn(.pushNotifications) == false)
     }
 
-    // SettingsMenu-13: Not being signed in and not being able to save are different answers.
-    @Test("Not being signed in and not being able to save are different answers")
+    @Test("The user gets different answers for not being signed in and for a setting that cannot be saved")
     func differentAnswers() async throws {
-        let guest = Shopper(in: try .unwritableDirectory())
-        let shopper = Shopper(in: try .unwritableDirectory(), signedInAs: 42)
+        let guest = User(in: try .unwritableDirectory())
+        let user = User(in: try .unwritableDirectory(), signedInAs: 42)
 
         #expect(await guest.turn(.favoritesStockAlertsSection, false).failure == .unauthenticated)
-        #expect(await shopper.turn(.pushNotifications, true).failure == .unavailable)
+        #expect(await user.turn(.pushNotifications, true).failure == .unavailable)
     }
 }

@@ -8,7 +8,7 @@ import Session
 import SessionTestSupport
 
 @MainActor
-final class Searcher {
+final class User {
     private let defaults: UserDefaults
     private let sessions: MainBroadcast<Session>
     private let di: SearchHistoryDI
@@ -43,19 +43,19 @@ final class Searcher {
         sessions.send(.guest)
     }
 
-    func leaveAndComeBack() -> Searcher {
-        Searcher(sharing: defaults, signedInAs: signedInUserId)
+    func leaveAndComeBack() -> User {
+        User(sharing: defaults, signedInAs: signedInUserId)
     }
 
     private var signedInUserId: Int? {
-        if case .authenticated(let user) = sessions.value { return user.id.rawValue }
+        if case .authenticated(let signedIn) = sessions.value { return signedIn.id.rawValue }
         return nil
     }
 
     private static func session(forUserId userId: Int?) -> Session {
         guard let userId else { return .guest }
         return .authenticated(
-            User(
+            .init(
                 id: UserID(rawValue: userId),
                 email: Email("shopper@example.com"),
                 name: PersonName(first: "Ada", last: nil)

@@ -11,7 +11,7 @@ import WishlistTestSupport
 @testable import WishlistUITestSupport
 
 @MainActor
-final class AKeeper {
+final class User {
     private let wishlist = StubObserveWishlistUseCase()
     private var kept: [ProductID] = []
     let shop = FakeLookUpProductsUseCase()

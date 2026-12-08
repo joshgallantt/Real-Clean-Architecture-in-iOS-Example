@@ -7,7 +7,7 @@ import SettingsData
 import SettingsDI
 
 @MainActor
-final class Shopper {
+final class User {
     private let directory: URL
     private let sessions: MainBroadcast<Session>
     private let di: SettingsDI
@@ -72,8 +72,8 @@ final class Shopper {
         sessions.send(.guest)
     }
 
-    func leaveAndComeBack() -> Shopper {
-        Shopper(in: directory, signedInAs: signedInUserId)
+    func leaveAndComeBack() -> User {
+        User(in: directory, signedInAs: signedInUserId)
     }
 
     private var signedInUserId: Int? {
@@ -84,7 +84,7 @@ final class Shopper {
     private static func session(forUserId userId: Int?) -> Session {
         guard let userId else { return .guest }
         return .authenticated(
-            User(
+            .init(
                 id: UserID(rawValue: userId),
                 email: Email("shopper@example.com"),
                 name: PersonName(first: "Ada", last: nil)

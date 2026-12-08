@@ -6,7 +6,6 @@ import Settings
 import SettingsTestSupport
 import TestClock
 import Testing
-import TrackingTestSupport
 import Bag
 import Money
 import Product
@@ -28,20 +27,11 @@ struct HidingWhatChangedTests {
         )
         self.settings = settings
         self.shop = shop
-        self.viewModel = BagScreenViewModel(
-            navigation: SpyBagNavigation(),
-            observeBag: shop.observeBag,
-            setBagItem: shop.setBagItem,
-            checkBag: shop.checkBag,
-            observeSetting: settings,
-            trackScreenView: SpyTrackScreenViewUseCase(),
-            trackElementView: SpyTrackElementViewUseCase(),
-            trackElementInteraction: SpyTrackElementInteractionUseCase(),
-            trackEvent: SpyTrackEventUseCase()
-        )
+        let user = User(shop: shop, settings: settings)
+        self.viewModel = user.bagScreen
     }
 
-    @Test("With the section switched off nothing is listed, and the lines are still the truth")
+    @Test("The user who switched the changes section off sees nothing listed, and lines that are still the truth")
     func switchedOff() async {
         await viewModel.onAppear()
 
@@ -51,7 +41,7 @@ struct HidingWhatChangedTests {
         #expect(viewModel.total == usd(12.99))
     }
 
-    @Test("Switching it back on shows what changed, without leaving the bag")
+    @Test("The user who switches the changes section back on sees what changed, without leaving the bag")
     func switchedBackOn() async {
         await viewModel.onAppear()
 
@@ -64,7 +54,7 @@ struct HidingWhatChangedTests {
         ])
     }
 
-    @Test("Switching it off hides a list that was showing")
+    @Test("The user who switches the changes section off no longer sees a list that was showing")
     func switchedOffWhileShowing() async {
         settings.turn(.bagChangesSection, on: true)
         await viewModel.onAppear()
@@ -76,7 +66,7 @@ struct HidingWhatChangedTests {
         #expect(viewModel.hasChanges == false)
     }
 
-    @Test("A hidden section still counts as seen once the shopper leaves")
+    @Test("The user who leaves with the changes section hidden has still seen them")
     func leavingStillKeepsTheBagAsSeen() async {
         await viewModel.onAppear()
 
@@ -89,7 +79,7 @@ struct HidingWhatChangedTests {
         #expect(viewModel.hasChanges == false)
     }
 
-    @Test("Another setting being off does not hide it")
+    @Test("The user who has another setting off still sees the changes section")
     func anotherSettingDoesNotHideIt() async {
         settings.turn(.bagChangesSection, on: true)
         settings.turn(.favoritesStockAlertsSection, on: false)

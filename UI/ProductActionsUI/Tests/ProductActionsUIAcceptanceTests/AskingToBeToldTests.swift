@@ -9,22 +9,22 @@ import Product
 @MainActor
 @Suite("Asking to be told when something is back")
 struct AskingToBeToldTests {
-    @Test("A shopper taps the bell and the ask is recorded, not just acknowledged")
+    @Test("The user taps the bell and the ask is recorded, not just acknowledged")
     func recordsTheAsk() async {
-        let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
-        let bell = await shown.stockAlertButton()
+        let user = User(.fixture(id: 1, availability: .outOfStock))
+        let bell = await user.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
 
-        #expect(shown.waitingFor == [pid(1)])
-        #expect(shown.snackbarTitles == ["You're on the List"])
+        #expect(user.waitingFor == [pid(1)])
+        #expect(user.snackbarTitles == ["You're on the List"])
     }
 
-    @Test("The bell shows whether they have asked, so they are not left guessing")
+    @Test("The user sees on the bell whether they have asked, so they are not left guessing")
     func theBellShowsTheAsk() async {
-        let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
-        let bell = await shown.stockAlertButton()
+        let user = User(.fixture(id: 1, availability: .outOfStock))
+        let bell = await user.stockAlertButton()
 
         #expect(bell.isWaiting == false)
 
@@ -35,10 +35,10 @@ struct AskingToBeToldTests {
         #expect(bell.isWaiting == true)
     }
 
-    @Test("Tapping it again is changing their mind, and it stops")
+    @Test("The user who taps the bell again is changing their mind, and it stops")
     func changesTheirMind() async {
-        let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
-        let bell = await shown.stockAlertButton()
+        let user = User(.fixture(id: 1, availability: .outOfStock))
+        let bell = await user.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
@@ -47,48 +47,48 @@ struct AskingToBeToldTests {
         await bell.inFlight?.value
         await until { !bell.isWaiting }
 
-        #expect(shown.waitingFor.isEmpty)
+        #expect(user.waitingFor.isEmpty)
         #expect(bell.isWaiting == false)
-        #expect(shown.snackbarTitles == ["You're on the List", "Off the List"])
+        #expect(user.snackbarTitles == ["You're on the List", "Off the List"])
     }
 
-    @Test("A second tap before the first is answered is not a change of mind, so they stay on the list")
+    @Test("The user who taps the bell a second time before the first is answered has not changed their mind, so they stay on the list")
     func tappingAgainBeforeTheAnswer() async {
-        let shown = AProduct(.fixture(id: 1, availability: .outOfStock))
-        let bell = await shown.stockAlertButton()
+        let user = User(.fixture(id: 1, availability: .outOfStock))
+        let bell = await user.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
         await until { bell.isWaiting }
 
-        #expect(shown.waitingFor == [pid(1)])
+        #expect(user.waitingFor == [pid(1)])
         #expect(bell.isWaiting == true)
-        #expect(shown.snackbarTitles == ["You're on the List"])
+        #expect(user.snackbarTitles == ["You're on the List"])
     }
 
-    @Test("A guest is asked to sign in, because there is nowhere to tell them otherwise")
+    @Test("The user who taps the bell as a guest is asked to sign in, because there is nowhere to tell them otherwise")
     func guestIsAskedToSignIn() async {
-        let shown = AProduct(.fixture(id: 1, availability: .outOfStock), signedIn: false)
-        let bell = await shown.stockAlertButton()
+        let user = User(.fixture(id: 1, availability: .outOfStock), signedIn: false)
+        let bell = await user.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
 
-        #expect(shown.wasAskedToSignIn)
-        #expect(shown.waitingFor.isEmpty)
-        #expect(shown.snackbarTitles.isEmpty)
+        #expect(user.wasAskedToSignIn)
+        #expect(user.waitingFor.isEmpty)
+        #expect(user.snackbarTitles.isEmpty)
     }
 
-    @Test("A guest who dismisses the sheet is not left thinking they will be told")
+    @Test("The user who dismisses the sign-in sheet as a guest is not left thinking they will be told")
     func guestWhoWalksAwayIsNotPromisedAnything() async {
-        let shown = AProduct(.fixture(id: 1, availability: .outOfStock), signedIn: false)
-        let bell = await shown.stockAlertButton()
+        let user = User(.fixture(id: 1, availability: .outOfStock), signedIn: false)
+        let bell = await user.stockAlertButton()
 
         bell.didTap(in: .screen("product_details"))
         await bell.inFlight?.value
 
         #expect(bell.isWaiting == false)
-        #expect(shown.snackbarTitles.isEmpty)
+        #expect(user.snackbarTitles.isEmpty)
     }
 }

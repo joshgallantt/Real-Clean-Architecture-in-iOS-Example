@@ -8,7 +8,7 @@ import SettingsTestSupport
 @testable import SettingsUI
 
 @MainActor
-final class Shopper {
+final class User {
     private let shop: MainBroadcast<FakeShopperSettings>
     private let setSetting: FakeSetSettingUseCaseThatKeeps
 

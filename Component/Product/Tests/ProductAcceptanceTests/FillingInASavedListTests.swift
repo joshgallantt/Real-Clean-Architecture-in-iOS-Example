@@ -2,21 +2,19 @@ import Testing
 import Product
 
 @Suite("Coming back to a list of things the shopper saved")
-/// The bag and the wishlist keep ids, not products. Filling that list back in is where a shop that
-/// has moved on since is met, so what a shopper sees when it has is decided here.
 struct FillingInASavedListTests {
-    @Test("A list of nothing needs nothing from the shop")
+    @Test("The user who saved nothing needs nothing from the shop")
     func nothingSaved() async {
-        let shop = Shop()
+        let user = User()
 
-        #expect(await shop.products(withIds: []).success == [])
+        #expect(await user.products(withIds: []).success == [])
     }
 
-    @Test("The list comes back in the order the shopper saved it, not the order the shop answered")
+    @Test("The user gets a saved list back in the order they saved it, not the order the shop answered")
     func keepsTheShoppersOrder() async {
-        let shop = Shop()
+        let user = User()
 
-        let products = await shop.products(withIds: [6, 1, 8])
+        let products = await user.products(withIds: [6, 1, 8])
 
         #expect(products.success?.map(\.title) == [
             "Dolce Shine Eau de",
@@ -25,46 +23,46 @@ struct FillingInASavedListTests {
         ])
     }
 
-    @Test("Something delisted since the shopper saved it drops out, and the rest still arrive")
+    @Test("The user who saved something since delisted gets the rest of the list without it")
     func delistedDropsOut() async {
-        let shop = Shop()
+        let user = User()
 
-        let products = await shop.products(withIds: [1, 999, 8])
+        let products = await user.products(withIds: [1, 999, 8])
 
         #expect(products.success?.map(\.title) == ["Mascara Lash Princess", "Annibale Colombo Sofa"])
     }
 
-    @Test("A list of nothing but delisted things is an empty list, not a broken one")
+    @Test("The user whose saved list is nothing but delisted things gets an empty list, not a broken one")
     func everythingDelisted() async {
-        let shop = Shop()
+        let user = User()
 
-        #expect(await shop.products(withIds: [998, 999]).success == [])
+        #expect(await user.products(withIds: [998, 999]).success == [])
     }
 
-    @Test("One product the shopper cannot be told about fails the list rather than quietly shortening it")
+    @Test("The user who cannot be told about one saved product is told the list failed, not handed a shorter one")
     func oneUnreachableFailsTheList() async {
-        let shop = Shop()
-        await shop.catalog.goOffline()
+        let user = User()
+        await user.losesSignal()
 
-        #expect(await shop.products(withIds: [1, 8]) == .failure(.unavailable))
+        #expect(await user.products(withIds: [1, 8]) == .failure(.unavailable))
     }
 
-    @Test("A saved list longer than a page comes back in full")
+    @Test("The user gets a saved list longer than a page back in full")
     func longerThanAPage() async {
-        let shop = Shop()
+        let user = User()
 
-        let products = await shop.products(withIds: Array(1...8).reversed())
+        let products = await user.products(withIds: Array(1...8).reversed())
 
         #expect(products.success?.map(\.id.rawValue) == Array(1...8).reversed())
     }
 
-    @Test("A list far longer than the shop is asked about at once still comes back whole, and in order")
+    @Test("The user gets a saved list far longer than the shop is asked about at once back whole, and in order")
     func longerThanTheShopIsAskedAtOnce() async {
         let many = (1...60).map { CatalogItem(id: $0, title: "Product \($0)", category: "beauty") }
-        let shop = Shop(catalog: FakeCatalog(items: many))
+        let user = User(shopSells: many)
 
         let wanted = Array((1...60).reversed())
-        let products = await shop.products(withIds: wanted)
+        let products = await user.products(withIds: wanted)
 
         #expect(products.success?.map(\.id.rawValue) == wanted)
     }

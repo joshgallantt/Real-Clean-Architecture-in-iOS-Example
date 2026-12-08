@@ -9,7 +9,7 @@ import StockAlertData
 import StockAlertDI
 
 @MainActor
-final class Shopper {
+final class User {
     private let directory: URL
     private let legacyDirectory: URL
     private let sessions: MainBroadcast<Session>
@@ -111,13 +111,13 @@ final class Shopper {
         await looks()
     }
 
-    func opensTheApp() async -> Shopper {
+    func opensTheApp() async -> User {
         await looks()
         return self
     }
 
-    func leaveAndComeBack() async -> Shopper {
-        await Shopper(in: directory, legacyDirectory: legacyDirectory, signedInAs: signedInUserId).opensTheApp()
+    func leaveAndComeBack() async -> User {
+        await User(in: directory, legacyDirectory: legacyDirectory, signedInAs: signedInUserId).opensTheApp()
     }
 
     private func looks() async {
@@ -141,7 +141,7 @@ final class Shopper {
     private static func session(forUserId userId: Int?) -> Session {
         guard let userId else { return .guest }
         return .authenticated(
-            User(
+            .init(
                 id: UserID(rawValue: userId),
                 email: Email("shopper@example.com"),
                 name: PersonName(first: "Ada", last: nil)

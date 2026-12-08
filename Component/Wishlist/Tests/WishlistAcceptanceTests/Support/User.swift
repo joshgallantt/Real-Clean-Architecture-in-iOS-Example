@@ -9,7 +9,7 @@ import WishlistData
 import WishlistDI
 
 @MainActor
-final class Saver {
+final class User {
     private let directory: URL
     private let sessions: MainBroadcast<Session>
     private let di: WishlistDI
@@ -80,8 +80,8 @@ final class Saver {
         await looks()
     }
 
-    func leaveAndComeBack() async -> Saver {
-        let returning = Saver(in: directory, signedInAs: signedInUserId)
+    func leaveAndComeBack() async -> User {
+        let returning = User(in: directory, signedInAs: signedInUserId)
         await returning.looks()
         return returning
     }
@@ -107,7 +107,7 @@ final class Saver {
     private static func session(forUserId userId: Int?) -> Session {
         guard let userId else { return .guest }
         return .authenticated(
-            User(
+            .init(
                 id: UserID(rawValue: userId),
                 email: Email("shopper@example.com"),
                 name: PersonName(first: "Ada", last: nil)

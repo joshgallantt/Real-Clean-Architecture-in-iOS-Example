@@ -7,76 +7,76 @@ import Wishlist
 @MainActor
 @Suite("A wishlist belongs to somebody")
 struct AWishlistBelongsToSomebodyTests {
-    @Test("A guest is asked to sign in rather than quietly saving nothing")
+    @Test("The user who is a guest is asked to sign in rather than quietly saving nothing")
     func guestIsAskedToSignIn() async {
-        let shopper = Saver()
+        let user = User()
 
-        let outcome = await shopper.save(productId: 1)
+        let outcome = await user.save(productId: 1)
 
         #expect(outcome.failure == .unauthenticated)
-        #expect(shopper.wishlist.isEmpty)
+        #expect(user.wishlist.isEmpty)
     }
 
-    @Test("A guest cannot unsave either — there is no list of theirs to change")
+    @Test("The user who is a guest cannot unsave either — there is no list of theirs to change")
     func guestCannotUnsave() async {
-        let shopper = Saver()
+        let user = User()
 
-        #expect(await shopper.unsave(productId: 1).failure == .unauthenticated)
+        #expect(await user.unsave(productId: 1).failure == .unauthenticated)
     }
 
-    @Test("Signing in after being asked, the shopper can save what they were after")
+    @Test("The user who signs in after being asked can save what they were after")
     func signingInThenSaving() async {
-        let shopper = Saver()
-        #expect(await shopper.save(productId: 1).failure == .unauthenticated)
+        let user = User()
+        #expect(await user.save(productId: 1).failure == .unauthenticated)
 
-        await shopper.signIn(asUserId: 42)
+        await user.signIn(asUserId: 42)
 
-        #expect(await shopper.save(productId: 1).failure == nil)
-        #expect(shopper.wishlist.items.map(\.id) == [pid(1)])
+        #expect(await user.save(productId: 1).failure == nil)
+        #expect(user.wishlist.items.map(\.id) == [pid(1)])
     }
 
-    @Test("A shopper's saved products are still there when they come back")
+    @Test("The user still has their saved products when they come back")
     func listSurvivesLeaving() async {
-        let shopper = Saver(signedInAs: 42)
-        await shopper.save(productId: 1)
-        await shopper.save(productId: 2)
+        let user = User(signedInAs: 42)
+        await user.save(productId: 1)
+        await user.save(productId: 2)
 
-        let returning = await shopper.leaveAndComeBack()
+        let returning = await user.leaveAndComeBack()
 
         #expect(returning.wishlist.items.map(\.id) == [pid(2), pid(1)])
     }
 
-    @Test("Two shoppers do not see each other's saved products")
+    @Test("The user does not see another user's saved products")
     func listsAreNotShared() async {
-        let shopper = Saver(signedInAs: 1)
-        await shopper.save(productId: 7)
+        let user = User(signedInAs: 1)
+        await user.save(productId: 7)
 
-        await shopper.signIn(asUserId: 2)
+        await user.signIn(asUserId: 2)
 
-        #expect(shopper.wishlist.isEmpty)
+        #expect(user.wishlist.isEmpty)
 
-        await shopper.signIn(asUserId: 1)
-        #expect(shopper.wishlist.items.map(\.id) == [pid(7)])
+        await user.signIn(asUserId: 1)
+        #expect(user.wishlist.items.map(\.id) == [pid(7)])
     }
 
     @Test("The user who signs out while a save is still being written leaves nothing on screen for whoever is next")
     func signingOutWhileASaveIsBeingWritten() async {
-        let shopper = Saver(signedInAs: 42)
-        let saving = await shopper.startsSavingWhileTheDiskIsSlow(productId: 1)
+        let user = User(signedInAs: 42)
+        let saving = await user.startsSavingWhileTheDiskIsSlow(productId: 1)
 
-        await shopper.signOut()
-        await shopper.theDiskFinishes(saving)
+        await user.signOut()
+        await user.theDiskFinishes(saving)
 
-        #expect(shopper.wishlist.isEmpty)
+        #expect(user.wishlist.isEmpty)
     }
 
-    @Test("Signing out leaves nothing of the shopper's list on screen")
+    @Test("The user who signs out leaves nothing of their saved list on screen")
     func signingOutClearsTheList() async {
-        let shopper = Saver(signedInAs: 42)
-        await shopper.save(productId: 1)
+        let user = User(signedInAs: 42)
+        await user.save(productId: 1)
 
-        await shopper.signOut()
+        await user.signOut()
 
-        #expect(shopper.wishlist.isEmpty)
+        #expect(user.wishlist.isEmpty)
     }
 }

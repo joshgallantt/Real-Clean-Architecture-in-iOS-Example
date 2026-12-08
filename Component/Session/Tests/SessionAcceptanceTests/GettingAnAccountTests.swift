@@ -4,101 +4,96 @@ import Session
 
 @MainActor
 @Suite("Getting an account")
-/// Martin, *Clean Architecture* (2017), Ch. 28 — The Test Boundary: a whole feature wired as the
-/// composition root wires it, driven only through the use cases the UI is given.
-///
-/// Evans, *Domain-Driven Design* (2003) — Ubiquitous Language: the tests are named in the shopper's
-/// words, so a failure reads as a broken journey rather than a broken method.
 struct GettingAnAccountTests {
-    @Test("A shopper signs up and is signed in straight away, without signing in again")
+    @Test("The user signs up and is signed in straight away, without signing in again")
     func signsUp() async {
-        let shopper = Account()
+        let user = User()
 
-        await shopper.createAccount()
+        await user.createAccount()
 
-        #expect(shopper.isSignedIn)
-        #expect(shopper.nameOnScreen == "Ada Lovelace")
+        #expect(user.isSignedIn)
+        #expect(user.nameOnScreen == "Ada Lovelace")
     }
 
-    @Test("Plenty of people have one name, and the shop takes them as they are")
+    @Test("The user who has one name is taken as they are")
     func oneName() async {
-        let shopper = Account()
+        let user = User()
 
-        let outcome = await shopper.createAccount(firstName: "Prince", lastName: nil)
+        let outcome = await user.createAccount(firstName: "Prince", lastName: nil)
 
         #expect(outcome.failure == nil)
-        #expect(shopper.nameOnScreen == "Prince")
+        #expect(user.nameOnScreen == "Prince")
     }
 
-    @Test("A last name left blank is absence, not an empty one trailing the shopper around")
+    @Test("The user who leaves the last name blank has none, not an empty one trailing them around")
     func blankLastName() async {
-        let shopper = Account()
+        let user = User()
 
-        await shopper.createAccount(firstName: "Prince", lastName: "   ")
+        await user.createAccount(firstName: "Prince", lastName: "   ")
 
-        #expect(shopper.nameOnScreen == "Prince")
+        #expect(user.nameOnScreen == "Prince")
     }
 
-    @Test("A shopper who gives no first name is asked for one")
+    @Test("The user who gives no first name is asked for one")
     func noFirstName() async {
-        let shopper = Account()
+        let user = User()
 
-        #expect(await shopper.createAccount(firstName: " ").failure == .nameIsMissing)
-        #expect(!shopper.isSignedIn)
+        #expect(await user.createAccount(firstName: " ").failure == .nameIsMissing)
+        #expect(!user.isSignedIn)
     }
 
     @Test(
-        "Something that is not an address is refused, and the shopper is told which thing is wrong",
+        "The user who signs up with something that is not an address is refused, and told which thing is wrong",
         arguments: ["", "ada", "ada@", "@example.com", "ada@example", "ada @example.com", "ada@example..com"]
     )
     func notAnAddress(_ typed: String) async {
-        let shopper = Account()
+        let user = User()
 
-        #expect(await shopper.createAccount(email: typed).failure == .invalidEmail)
+        #expect(await user.createAccount(email: typed).failure == .invalidEmail)
     }
 
-    @Test("An ordinary address is accepted", arguments: ["ada@example.com", "ada.b+tag@sub.example.co.uk"])
+    @Test("The user who signs up with an ordinary address is accepted", arguments: ["ada@example.com", "ada.b+tag@sub.example.co.uk"])
     func ordinaryAddress(_ typed: String) async {
-        let shopper = Account()
+        let user = User()
 
-        #expect(await shopper.createAccount(email: typed).failure == nil)
+        #expect(await user.createAccount(email: typed).failure == nil)
     }
 
-    @Test("A password too short to be one is refused")
+    @Test("The user who signs up with a password too short to be one is refused")
     func shortPassword() async {
-        let shopper = Account()
+        let user = User()
 
-        #expect(await shopper.createAccount(password: "abc").failure == .invalidPassword)
+        #expect(await user.createAccount(password: "abc").failure == .invalidPassword)
     }
 
-    @Test("A passphrase is a password — spaces are the shopper's business")
+    @Test("The user can sign up with a passphrase, because spaces in a password are their business")
     func passphrase() async {
-        let shopper = Account()
+        let user = User()
 
-        #expect(await shopper.createAccount(password: "correct horse battery").failure == nil)
+        #expect(await user.createAccount(password: "correct horse battery").failure == nil)
     }
 
-    @Test("A shopper is told one thing at a time, starting with their name")
+    @Test("The user signing up is told one thing at a time, starting with their name")
     func oneThingAtATime() async {
-        let shopper = Account()
+        let user = User()
 
-        let everythingWrong = await shopper.createAccount(firstName: "", email: "nope", password: "x")
+        let everythingWrong = await user.createAccount(firstName: "", email: "nope", password: "x")
 
         #expect(everythingWrong.failure == .nameIsMissing)
 
-        let nameFixed = await shopper.createAccount(email: "nope", password: "x")
+        let nameFixed = await user.createAccount(email: "nope", password: "x")
         #expect(nameFixed.failure == .invalidEmail)
 
-        let emailFixed = await shopper.createAccount(password: "x")
+        let emailFixed = await user.createAccount(password: "x")
         #expect(emailFixed.failure == .invalidPassword)
     }
 
-    @Test("Signing up with an address that already has an account is said plainly")
+    @Test("The user who signs up with an address that already has an account is told so plainly")
     func addressAlreadyUsed() async {
-        let shopper = Account()
-        await shopper.createAccount(email: "ada@example.com")
+        let user = User()
+        await user.createAccount(email: "ada@example.com")
 
-        let again = await shopper.leaveAndComeBack().createAccount(email: "ada@example.com")
+        let again = await user.leaveAndComeBack().createAccount(email: "ada@example.com")
 
         #expect(again.failure == .emailAlreadyInUse)
     }
