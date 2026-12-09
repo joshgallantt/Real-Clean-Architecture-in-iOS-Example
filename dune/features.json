@@ -380,7 +380,8 @@
       "proof": [
         "see Name, Ada",
         "see Email, ada@example.com",
-        "see Log Out"
+        "see Log Out",
+        "gone You're just looking right now."
       ]
     },
     {
@@ -462,7 +463,9 @@
       "proof": [
         "see My Faves",
         "see Stoneware Mug",
-        "see View All (1)"
+        "see View All (1)",
+        "see US$12.00",
+        "gone Keep Your Faves"
       ]
     },
     {
