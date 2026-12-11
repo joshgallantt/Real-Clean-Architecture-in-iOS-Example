@@ -1112,17 +1112,18 @@ The UI packages other than `BagUI`, `HomeUI`, `OrderUI`, `ProductActionsUI`, `Se
 
 ```
 CleanShop (App)
-├── SessionDI    ──▶  Session ◀── SessionData
+├── SessionDI    ──▶  Session
+│                ──▶  SessionData  ──▶  Session
 ├── ProductDI    ──▶  Product ──▶ Money
-│                ◀──  ProductData  ──▶  Networking
+│                ──▶  ProductData  ──▶  Product, Networking
 ├── SearchHistoryDI ──▶ SearchHistory ──▶ Product
-│                    ◀── SearchHistoryData ──▶ Session
+│                    ──▶ SearchHistoryData ──▶ SearchHistory, Session
 ├── WishlistDI   ──▶  Wishlist ──▶ Product, Session
-│                ◀──  WishlistData
+│                ──▶  WishlistData  ──▶  Wishlist
 ├── BagDI        ──▶  Bag      ──▶  Product, Money
-│                ◀──  BagData  ──▶  Session
+│                ──▶  BagData  ──▶  Bag, Session
 ├── OrderDI      ──▶  Order    ──▶  Product, Money, Session
-│                ◀──  OrderData
+│                ──▶  OrderData  ──▶  Order
 ├── HomeDI       ──▶  Home     ──▶  Product
 ├── SheetUIDI    ──▶  SheetUI
 ├── SnackbarUIDI ──▶  SnackbarUI
